@@ -1,0 +1,40 @@
+import { execFileSync } from "node:child_process";
+import { test, expect } from "@playwright/test";
+
+test("search a real PDF, refine keywords and clear the source", async ({page}) => {
+  const buffer = execFileSync("python", ["-c", [
+    "import pymupdf, sys",
+    "doc = pymupdf.open()",
+    "doc.new_page().insert_text((50, 50), 'Index trees have leaves.')",
+    "sys.stdout.buffer.write(doc.tobytes())",
+  ].join("\n")]);
+  await page.goto("/");
+  const submit = page.getByRole("button", {name: "Search document"});
+  await expect(submit).toBeDisabled();
+  if (process.env.CAPTURE_README && test.info().project.name === "desktop") {
+    await page.screenshot({ path: "../docs/research-library.png" });
+  }
+  await page.getByLabel("Choose PDF").setInputFiles({ name: "Notes.pdf", mimeType: "application/pdf", buffer });
+  await page.getByLabel("Search terms").fill("index trees");
+  await submit.click();
+  await expect(page.getByText("Index trees have leaves.")).toBeVisible({timeout: 25000});
+  await expect(page.getByText("Page 1", {exact: true})).toBeVisible();
+  await expect(page.getByText("2 of 2 terms matched")).toBeVisible();
+  expect(await page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByLabel("Search terms").fill("banking");
+  await submit.click();
+  await expect(page.getByText("No matching passages")).toBeVisible();
+  await page.getByRole("button", {name: "Remove"}).click();
+  await expect(submit).toBeDisabled();
+  await expect(page.getByText("Find the source")).toBeVisible();
+});
+
+test("show an error for a renamed file", async ({page}) => {
+  await page.goto("/");
+  await page.getByLabel("Choose PDF").setInputFiles({
+    name: "wrong.pdf", mimeType: "application/pdf", buffer: Buffer.from("invalid")
+  });
+  await page.getByLabel("Search terms").fill("index");
+  await page.getByRole("button", {name: "Search document"}).click();
+  await expect(page.locator("form").getByRole("alert")).toHaveText("This file has no PDF header.");
+});

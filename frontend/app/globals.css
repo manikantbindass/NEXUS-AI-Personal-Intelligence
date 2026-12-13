@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+:root { color-scheme: dark; --lime: #cbdf93; }
+body { background: #10120f; color: #f4f1e8; font-family: Arial, Helvetica, sans-serif; }
+.wrap { width: min(1120px, 91%); margin: auto; }
+.hero { padding: clamp(40px, 5vw, 72px) 0 42px; }
+.wave { position: absolute; width: 48%; right: 0; top: 4%; color: #a5bf65; opacity: .65;
+  mask-image: linear-gradient(90deg, transparent, black 45%, black 72%, transparent); }
+.eyebrow { color: var(--lime); font: 600 11px/1.5 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .14em; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1.15; letter-spacing: -.055em; margin: 12px 0; }
+h2 { display: flex; align-items: center; gap: 12px; font-size: 19px; letter-spacing: -.025em; font-weight: 500; }
+h2 svg { width: 20px; color: var(--lime); }
+.muted { color: #b1b6a9; }
+.panel { background: linear-gradient(140deg, #1e221c, #191b18 75%); border: 1px solid #34392f; border-radius: 20px; min-width: 0; }
+.drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 156px;
+  border-radius: 12px; border: 1px dashed #666f54; background: #242a20; margin: 24px 0; padding: 18px; text-align: center; }
+.drop svg, .drop .underline { color: var(--lime); }
+.drop:hover, .drop.active { border-color: var(--lime); background: #2b3225; }
+#terms { width: 100%; padding: 13px 16px; margin-top: 8px; border-radius: 10px; background: #121410; border: 1px solid #42473e; }
+#terms::placeholder { color: #969d90; }
+button:enabled { cursor: pointer; }
+.submit { width: 100%; border-radius: 10px; padding: 14px; background: var(--lime); color: #18200d; display: flex;
+  align-items: center; justify-content: center; gap: 10px; font-weight: 600; margin-top: 22px; }
+.submit:enabled:hover { background: #dff3a5; }
+.submit:disabled { opacity: .68; }
+.symbol { padding: 20px; border-radius: 50%; background: #2a3023; color: var(--lime); box-shadow: 0 0 0 9px #23281f; }
+.term { padding: 4px 10px; font-size: 13px; background: #313928; border-radius: 6px; color: var(--lime); overflow-wrap: anywhere; }
+:focus-visible, .drop:focus-within { outline: 2px solid var(--lime); outline-offset: 4px; }
+@media (max-width: 980px) { .wave { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
