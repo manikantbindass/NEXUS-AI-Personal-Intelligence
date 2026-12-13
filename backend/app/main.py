@@ -1,0 +1,80 @@
+from typing import Annotated
+from urllib.parse import unquote
+
+import anyio
+from fastapi import FastAPI, Header, HTTPException, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import ValidationError
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from app.agents.research import DocumentError, SearchRequest, SearchResult
+from app.coordinator import dispatch
+
+MAX_BYTES = 5 * 1024 * 1024
+app = FastAPI(title="NEXUS AI", version="0.1.0", docs_url=None, redoc_url=None)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://127.0.0.1:3001", "http://localhost:3001"],
+    allow_methods=["POST"],
+    allow_headers=["Content-Type", "X-Filename", "X-Query"],
+)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+slots = anyio.CapacityLimiter(2)
+
+
+@app.get("/health")
+async def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@app.post(
+    "/v1/research/search",
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {
+                "application/pdf": {"schema": {"type": "string", "format": "binary"}}
+            },
+        }
+    },
+)
+async def research(
+    request: Request,
+    response: Response,
+    x_filename: Annotated[str, Header()],
+    x_query: Annotated[str, Header()],
+) -> SearchResult:
+    if request.headers.get("content-type") != "application/pdf":
+        raise HTTPException(415, "Choose a PDF file.")
+    try:
+        params = SearchRequest(
+            filename=unquote(x_filename).replace("\\", "/").split("/")[-1],
+            query=unquote(x_query),
+        )
+    except ValidationError as exc:
+        raise HTTPException(
+            422, "Check the filename and enter 1–200 characters."
+        ) from exc
+
+    try:
+        slots.acquire_nowait()
+    except anyio.WouldBlock as exc:
+        raise HTTPException(429, "Search is busy. Try again shortly.") from exc
+    try:
+        data = bytearray()
+        async for chunk in request.stream():
+            if len(data) + len(chunk) > MAX_BYTES:
+                raise HTTPException(413, "Choose a PDF up to 5 MiB.")
+            data.extend(chunk)
+        if not data.startswith(b"%PDF-"):
+            raise HTTPException(415, "This file has no PDF header.")
+        response.headers["Cache-Control"] = "no-store"
+        return await dispatch("research.search", params, bytes(data))
+    except DocumentError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except TimeoutError as exc:
+        raise HTTPException(504, "Search timed out. Try a shorter PDF.") from exc
+    except anyio.BrokenWorkerProcess as exc:
+        raise HTTPException(503, "PDF worker unavailable. Try again.") from exc
+    finally:
+        slots.release()
