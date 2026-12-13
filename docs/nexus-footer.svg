@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 144" width="1200" height="144" role="img" aria-labelledby="title">
+  <title id="title">NEXUS AI</title>
+  <style>
+    @keyframes wave { 0%, 100% { transform: translateX(-22px) } 50% { transform: translateX(20px) } }
+    @keyframes travel { to { stroke-dashoffset: -900 } }
+    @media (prefers-reduced-motion: no-preference) {
+      .wave { animation: wave 8s ease-in-out infinite }
+      .light { animation: travel 6s linear infinite }
+    }
+  </style>
+  <defs>
+    <clipPath id="frame"><rect width="1200" height="144" rx="18"/></clipPath>
+    <linearGradient id="color">
+      <stop stop-color="#52663c"/><stop offset=".5" stop-color="#cbe98b"/><stop offset="1" stop-color="#89a65a"/>
+    </linearGradient>
+    <g id="lines" fill="none" stroke="url(#color)" stroke-width="1" opacity=".8">
+      <path d="M-60 25 C155 188 206 -64 360 75 S505 80 600 72"/>
+      <path d="M-60 29 C155 180 206 -56 360 76 S505 78 600 72"/>
+      <path d="M-60 33 C155 172 206 -48 360 77 S505 76 600 72"/>
+      <path d="M-60 37 C155 164 206 -40 360 78 S505 74 600 72"/>
+      <path d="M-60 41 C155 156 206 -32 360 79 S505 72 600 72"/>
+      <path d="M-60 45 C155 148 206 -24 360 80 S505 70 600 72"/>
+      <path d="M-60 49 C155 140 206 -16 360 81 S505 68 600 72"/>
+      <path d="M-60 53 C155 132 206 -8 360 82 S505 66 600 72"/>
+      <path d="M-60 57 C155 124 206 0 360 83 S505 64 600 72"/>
+      <path d="M-60 61 C155 116 206 8 360 84 S505 62 600 72"/>
+      <path d="M-60 65 C155 108 206 16 360 85 S505 60 600 72"/>
+      <path d="M-60 69 C155 100 206 24 360 86 S505 58 600 72"/>
+      <path d="M-60 73 C155 92 206 32 360 87 S505 56 600 72"/>
+      <path d="M-60 77 C155 84 206 40 360 88 S505 54 600 72"/>
+      <path d="M-60 81 C155 76 206 48 360 89 S505 52 600 72"/>
+      <path d="M-60 85 C155 68 206 56 360 90 S505 50 600 72"/>
+      <path d="M-60 89 C155 60 206 64 360 91 S505 48 600 72"/>
+      <path d="M-60 93 C155 52 206 72 360 92 S505 46 600 72"/>
+      <path d="M-60 97 C155 44 206 80 360 93 S505 44 600 72"/>
+      <path d="M-60 101 C155 36 206 88 360 94 S505 42 600 72"/>
+      <path d="M-60 105 C155 28 206 96 360 95 S505 40 600 72"/>
+      <path d="M-60 109 C155 20 206 104 360 96 S505 38 600 72"/>
+      <path d="M-60 113 C155 12 206 112 360 97 S505 36 600 72"/>
+      <path d="M-60 117 C155 4 206 120 360 98 S505 34 600 72"/>
+      <path d="M-60 85 C155 68 206 56 360 90 S505 50 600 72" stroke="#f2ffce" stroke-dasharray="38 412" stroke-width="3" class="light"/>
+    </g>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="144" fill="#101410"/>
+    <g class="wave"><use xlink:href="#lines"/><use xlink:href="#lines" transform="translate(1200 144) rotate(180)"/></g>
+    <g transform="translate(600 72)">
+      <circle r="51" fill="#101410" stroke="#51633e"/>
+      <circle r="43" fill="#1d291c" stroke="#779450"/>
+      <g transform="scale(1.35)"><path d="M-12 12V-12L13 12V-12M-12 0L0 12M1-12L13 0" fill="none" stroke="#d6ee98" stroke-width="4" stroke-linejoin="round"/></g>
+    </g>
+  </g>
+</svg>
