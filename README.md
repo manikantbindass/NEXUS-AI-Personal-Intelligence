@@ -11,6 +11,7 @@
 </p>
 <p align="center">
   <a href="#quick-start">Quick start</a> &nbsp; · &nbsp;
+  <a href="#a-morning-with-nexus-intelligence">Daily briefing</a> &nbsp; · &nbsp;
   <a href="#agent-roadmap">Seven agents</a> &nbsp; · &nbsp;
   <a href="#deployment-checklist">Setup checklist</a> &nbsp; · &nbsp;
   <a href="#student-budget">Budget</a> &nbsp; · &nbsp;
@@ -22,11 +23,38 @@
 
 NEXUS AI is a personal workspace for students and early-career developers balancing exam preparation, job applications and software projects. The first tool, **Research Library**, helps you find the exact page behind a fact in your notes, a technical manual or an RBI report.
 
-The longer-term goal is to coordinate seven specialist agents around a single request. Imagine asking, *“I have an interview on Friday. Which skills in the job description should I revise, and where can I fit two practice sessions around GATE prep?”* The career agent would compare the role with your resume. The planner would check your availability and suggest times. You would review the evidence and decide whether to add the sessions to your calendar.
-
-That workflow is on the [roadmap](docs/roadmap/implementation-roadmap.md). **Today you can search a PDF locally** without connecting a mailbox, sharing a calendar or setting up a model provider.
+**Today you can search a PDF locally** without connecting a mailbox, sharing a calendar or setting up a model provider. The [roadmap](docs/roadmap/implementation-roadmap.md) brings seven specialist agents together so you can ask one question about your day and follow up on the work that matters most.
 
 ![The NEXUS AI Research Library with a PDF drop area, keyword search and passages panel](docs/research-library.png)
+
+## A morning with NEXUS Intelligence
+
+*Illustrative conversation for a future release. The counts and updates below are examples. Phase 1 supports local PDF search only.*
+
+> **You**
+>
+> Good morning. What should I focus on today?
+
+**NEXUS**
+
+Good morning! I'd start with **DBMS revision**, then review the **two strongest job matches**.
+
+| Area | Morning briefing |
+| --- | --- |
+| **Career** | Three new roles match your technical profile. Two are open to freshers. |
+| **RBI Grade B** | I've added two financial developments to your current affairs library. |
+| **GATE** | Today's topic is database management systems (DBMS). Five practice questions are ready. |
+| **Development** | Codex finished running the backend test suite. The results are ready for your review. |
+
+> **You**
+>
+> Prepare the application for the second job and create an interview preparation kit.
+
+**NEXUS**
+
+I compared your resume with the second role's requirements and drafted the application. Your interview kit includes practice questions and prompts for explaining how your projects demonstrate the skills the role calls for.
+
+**Awaiting your review.** Nothing has been submitted. I'll need your explicit approval before sending the application.
 
 ## Try a search
 
