@@ -27,6 +27,12 @@ The development role needs permission to create tables and test schemas in this 
 | `COOKIE_SECURE` | Defaults to true when absent. The generated file explicitly disables it for local HTTP. |
 | `INTERNAL_API_URL` | Next.js server only. Compose sets it to http://api:8015/v1. Native development uses http://127.0.0.1:8015/v1. The browser always connects to the latter. |
 
+## Phase 4 upgrade
+
+Keep your existing database, encryption key and root environment file. Install the updated requirements because the HTTP client is now a runtime dependency. Run the migration commands below against the same database you used in Phase 3. Revision `0003` creates the owner-protected `chat_runs` table and enables local registry entries. Downgrading it discards run traces and disables the new capabilities. Back up your database first.
+
+Use **Assistant** to try a local plan. Leave `NEXUS_PROVIDER` unset or set to `local` for the default. No provider account is required. See [all optional settings and privacy boundaries](../architecture/orchestration.md#optional-provider-configuration).
+
 ## Apply migrations
 
 Use Python 3.13 and the [native setup commands](../../README.md#native-development). Activate the virtual environment, install `backend/requirements-dev.txt` and run these commands from `backend/`.

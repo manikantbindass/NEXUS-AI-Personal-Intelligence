@@ -7,10 +7,11 @@
 </h1>
 
 <p align="center">
-  <strong>Phase 3 · Personal command center</strong> &nbsp; / &nbsp; Next.js + FastAPI + PostgreSQL &nbsp; / &nbsp; No model key required
+  <strong>Phase 4 · Central AI orchestrator</strong> &nbsp; / &nbsp; Next.js + FastAPI + PostgreSQL &nbsp; / &nbsp; No model key required
 </p>
 <p align="center">
   <a href="#quick-start">Quick start</a> &nbsp; · &nbsp;
+  <a href="#ask-nexus">Ask NEXUS</a> &nbsp; · &nbsp;
   <a href="#inside-the-command-center">Command center</a> &nbsp; · &nbsp;
   <a href="#agent-roadmap">Seven agents</a> &nbsp; · &nbsp;
   <a href="#deployment-checklist">Setup checklist</a> &nbsp; · &nbsp;
@@ -29,13 +30,26 @@ NEXUS AI is a personal workspace for students and early-career developers balanc
 
 *Screenshots use an isolated browser test account with example tasks and study sessions. A new account starts empty.*
 
+## Ask NEXUS
+
+Open **Assistant** after signing in. Start with **“Plan GATE revision and tomorrow’s priorities.”** NEXUS runs the study and task checks in parallel, then shows the plan, selected agents, status and sources. Follow up with **“What about today?”** to change the date. The default setup works locally without a model key.
+
+![Assistant showing a study and priorities plan in a test account](docs/assistant.png)
+
+For a dependent workflow, ask **“Find suitable jobs and prepare an application strategy.”** NEXUS filters saved listings, compares your recorded skills, looks for company references in your library and suggests next steps. Empty or disconnected sources are identified in the answer.
+
+**“Review completed tasks”** creates an expiring proposal when there are completed tasks. Only the signed-in owner can approve or reject the exact deletion in Approvals. Chat cannot approve itself or execute external writes.
+
+[Orchestrator guide and architecture diagram](docs/architecture/orchestration.md) · [Provider configuration](docs/architecture/orchestration.md#optional-provider-configuration)
+
 ### Inside the command center
 
-[Phase 3 delivery report](docs/phase-3-completion.md) · [Database upgrade](docs/setup/local-development.md#apply-migrations)
+[Phase 4 delivery report](docs/phase-4-completion.md) · [Phase 3 report](docs/phase-3-completion.md) · [Database upgrade](docs/setup/local-development.md#phase-4-upgrade)
 
 | Page | What you can do today |
 | --- | --- |
 | Overview | Review priorities, study totals, pending approvals, enabled capabilities, recent activity and any saved reports. |
+| Assistant | Route instructions, inspect plans and evidence, cancel active runs and reopen private conversations. |
 | Tasks | Add, edit, categorize, complete and delete private tasks. Send a batch of completed tasks for review. |
 | Career Intelligence | Save jobs with original links, filter roles, track application stages and record interview notes. Compare comma-separated skills with Settings using exact, case-insensitive matching. |
 | GATE Preparation | Plan study dates, track subject completion, log mocks and revisions, and inspect entries below 60% accuracy. Only completed sessions add minutes. |
@@ -48,7 +62,7 @@ NEXUS AI is a personal workspace for students and early-career developers balanc
 | Audit Logs | Filter your account events by action or resource ID and load older entries. |
 | Settings | Update your account, theme, skills, daily target, in-app alerts and research excerpt limit. Review connection status and privacy information. |
 
-Live job discovery, resume scoring, publication feeds, GitHub activity, external calendars, mailbox access and AI orchestration remain outside this release. The [roadmap](docs/roadmap/implementation-roadmap.md) tracks planned work.
+Live job discovery, resume scoring, publication feeds, GitHub activity, external calendars, mailbox access and generative document retrieval remain outside this release. The [roadmap](docs/roadmap/implementation-roadmap.md) tracks planned work.
 
 <details>
 <summary>Explore study tracking, mobile, PDF search and sign-in</summary>
@@ -65,7 +79,7 @@ Live job discovery, resume scoring, publication feeds, GitHub activity, external
 
 ## A morning with NEXUS Intelligence
 
-*Illustrative conversation for a future release. Phase 3 summarizes local records. Automated discovery, generated advice and submissions are unavailable.*
+*Illustrative conversation for a future release. Phase 4 works with local records. Automated discovery, generated advice and submissions are unavailable.*
 
 > **You**
 >
@@ -116,7 +130,7 @@ git clone https://github.com/manikantbindass/NEXUS-AI-Personal-Intelligence.git
 cd NEXUS-AI-Personal-Intelligence
 ```
 
-Use the Phase 3 checkout for this preview. If you already have Phase 2 installed, keep the same database and `.env` and follow the [upgrade instructions](docs/setup/local-development.md#apply-migrations). For a fresh installation, generate a local `.env` **once**. The script refuses to replace an existing file. Keep its encryption key private and stable.
+Use the Phase 4 checkout for this preview. If you already have Phase 2 or 3 installed, keep the same database and `.env` and follow the [upgrade instructions](docs/setup/local-development.md#apply-migrations). For a fresh installation, generate a local `.env` **once**. The script refuses to replace an existing file. Keep its encryption key private and stable.
 
 ```sh
 python scripts/init_env.py
@@ -183,23 +197,17 @@ The match count measures word overlap. It cannot establish whether a passage ans
 
 ## Agent roadmap
 
-Only the research capability is active. The remaining registry entries describe planned agents. Tasks and approvals are manual.
-
-| Agent | Example task | Availability |
+| Agent | Current capability | Still unavailable |
 | --- | --- | --- |
-| **Research and knowledge** | Find pages that mention `inflation outlook` and show the source passages. | **Local search** |
-| **Career intelligence** | Compare a resume with entry-level roles in India, flag missing skills and keep the original listing links. | Planned |
-| **GATE preparation** | Turn mistakes from a mock test into a revision plan. Keep official previous-year questions separate from generated practice. | Planned |
-| **RBI Grade B** | Summarize a policy release with its source, publication date and the period each figure covers. | Planned |
-| **Developer intelligence** | Review the week's GitHub changes, find gaps in test coverage and suggest portfolio improvements. | Planned |
-| **Email intelligence** | Identify an interview invitation, extract its deadline and prepare a reply for review. | Planned |
-| **Personal productivity** | Fit study blocks around commitments and compare planned hours with completed sessions. | Planned |
+| Research | Saved reference search and separate local PDF citations | Web discovery and generative RAG |
+| Career | Saved job filters, skill overlap, application strategy | Job feeds, resume parsing and submission |
+| GATE | Daily targets, planned topics and weak-topic revision | Generated exams and verified question banks |
+| RBI | Dated, user-supplied financial references | Live policy verification |
+| Developer | Local portfolio review and coding priorities | GitHub synchronization |
+| Email | Intent detection and disconnected state | Reading, drafting and sending email |
+| Productivity | Priorities and completed-task review proposals | External calendar changes |
 
-### How the agents will work together
-
-The coordinator will select the relevant agent, share only the context it needs and check the sources it returns. For an interview-planning request, the planner may need a deadline and the length of a session. The rest of the email can stay private.
-
-Before sending mail, submitting an application, changing a calendar event or pushing code, the proposed approval center will show the target, affected data and exact change. Approval will expire and permissions will be checked again at execution. See the [security model](docs/security/security-model.md).
+Six agents have local capabilities. The optional provider only helps classify unclear requests when the user opts in. Messages, sources and answers persist in the private account, so keep secrets out of chat. See the [security model](docs/security/security-model.md) and [execution limits](docs/architecture/orchestration.md#request-path).
 
 ## Deployment checklist
 
@@ -220,7 +228,7 @@ This tracks the project's setup on this branch. Unchecked items are optional or 
 
 ## Student budget
 
-Phase 3 runs on local PostgreSQL without a paid API or hosting plan. Check current limits before provisioning a service.
+Phase 4 runs on local PostgreSQL without a paid API or hosting plan. Check current limits before provisioning a service.
 
 | Component | Start here | Revisit when |
 | --- | --- | --- |
@@ -243,6 +251,9 @@ Phase 3 runs on local PostgreSQL without a paid API or hosting plan. Check curre
 | `POST /v1/dashboard/{section}` | Create a record in `jobs`, `study`, `sources` or `projects`. Use PUT or DELETE at `/{section}/{id}` under the same prefix. |
 | `PUT /v1/dashboard/preferences` | Replace workspace preferences. |
 | `GET /v1/dashboard/audit?offset=0` | Read up to 50 more events for the signed-in user. |
+| `POST /v1/chat/messages` | Queue a validated instruction with an idempotency UUID. |
+| `GET /v1/chat/conversations` and `GET /v1/chat/agents` | List private threads and inspect tool availability. |
+| `GET /v1/chat/runs/{id}` | Poll status, steps, evidence and results. POST to `/v1/chat/runs/{id}/cancel` to cancel active work. [Full API](docs/architecture/orchestration.md#api) |
 | `GET /v1/agents` and `GET /v1/agents/{key}` | Read the shared capability registry. |
 | `/v1/approvals` and `/v1/approvals/{id}` | Create and inspect owned cleanup requests. POST to `/{id}/decision` to approve or reject. |
 | `POST /v1/research/search` | Send raw PDF bytes with `Content-Type: application/pdf`. Use percent-encoded UTF-8 values for `X-Filename` and `X-Query`. Returns filename, page count, distinct term count and citations. |
@@ -284,7 +295,7 @@ Playwright starts both services, exercises the dashboard at desktop, tablet and 
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) before editing. Use a feature branch, include tests and documentation, and open a pull request with check results. Phase 4 orchestration requires separate approval.
+Read [AGENTS.md](AGENTS.md) before editing. Use a feature branch, include tests and documentation, and open a pull request with check results. Phase 5 and deployment require separate approval.
 
 <p align="center">
   <a href="#nexus-ai">Back to top ↑</a> &nbsp; · &nbsp;
