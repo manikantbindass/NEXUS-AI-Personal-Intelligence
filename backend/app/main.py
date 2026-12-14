@@ -7,18 +7,32 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from app import auth, guards, workspace
 from app.agents.research import DocumentError, SearchRequest, SearchResult
+from app.config import ORIGIN
 from app.coordinator import dispatch
 
 MAX_BYTES = 5 * 1024 * 1024
-app = FastAPI(title="NEXUS AI", version="0.1.0", docs_url=None, redoc_url=None)
+app = FastAPI(
+    title="NEXUS AI",
+    version="0.2.0",
+    docs_url=None,
+    redoc_url=None,
+    description="Send X-Nexus-Request: 1 on writes. Register or login to obtain the session cookie.",
+)
+guards.install(app)
+app.include_router(auth.router)
+app.include_router(workspace.router)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://127.0.0.1:3001", "http://localhost:3001"],
-    allow_methods=["POST"],
-    allow_headers=["Content-Type", "X-Filename", "X-Query"],
+    allow_origins=[ORIGIN],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
+    allow_headers=["Content-Type", "X-Filename", "X-Query", "X-Nexus-Request"],
 )
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+app.add_middleware(
+    TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "api"]
+)
 slots = anyio.CapacityLimiter(2)
 
 
@@ -41,6 +55,7 @@ async def health() -> dict[str, str]:
 async def research(
     request: Request,
     response: Response,
+    active: auth.Active,
     x_filename: Annotated[str, Header()],
     x_query: Annotated[str, Header()],
 ) -> SearchResult:

@@ -1,0 +1,3 @@
+Run Alembic from backend/ with the root .env configured. See docs/setup/local-development.md.
+Review generated revisions for ownership policies and encrypted fields before applying.
+Revision 0001 is the initial schema. Downgrading to base drops all application data.

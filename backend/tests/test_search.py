@@ -8,7 +8,16 @@ from app.agents.research import SearchRequest
 from app.coordinator import dispatch
 from app.main import MAX_BYTES, app
 
-client = TestClient(app, base_url="http://127.0.0.1")
+client = TestClient(app, base_url="http://127.0.0.1", headers={"X-Nexus-Request": "1"})
+
+
+@pytest.fixture(scope="module", autouse=True)
+def signed_in() -> None:
+    from tests.conftest import register
+
+    register(client)
+
+
 endpoint = "/v1/research/search"
 headers = {
     "Content-Type": "application/pdf",

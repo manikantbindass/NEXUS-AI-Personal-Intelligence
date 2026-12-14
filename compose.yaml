@@ -1,6 +1,35 @@
 services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Run python scripts/init_env.py}
+      NEXUS_USER: ${POSTGRES_USER:?}
+      NEXUS_PASSWORD: ${POSTGRES_PASSWORD:?}
+      NEXUS_DB: ${POSTGRES_DB:?}
+    volumes:
+      - nexus-data:/var/lib/postgresql/data
+      - ./infra/init.sql:/docker-entrypoint-initdb.d/01-nexus.sql:ro
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
   api:
     build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: ${POSTGRES_DB:?}
+      INTEGRATION_KEY: ${INTEGRATION_KEY:?}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    command: ["sh", "-c", "alembic upgrade head && exec python -m uvicorn app.main:app --host 0.0.0.0 --port 8015 --no-access-log --no-proxy-headers"]
     ports:
       - "127.0.0.1:8015:8015"
     mem_limit: 1g
@@ -8,7 +37,12 @@ services:
       - no-new-privileges:true
   web:
     build: ./frontend
+    environment:
+      INTERNAL_API_URL: http://api:8015/v1
     ports:
       - "127.0.0.1:3001:3000"
     security_opt:
       - no-new-privileges:true
+
+volumes:
+  nexus-data:
