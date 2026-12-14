@@ -1,10 +1,59 @@
 from typing import Any
+from uuid import uuid4
 
 import pytest
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import text
+from sqlalchemy.schema import CreateSchema
 
+from app import database
 from tests.conftest import browser, register
 
 ROOT = "/v1/dashboard"
+
+
+def test_upgrade_preserves_existing_profile_and_task() -> None:
+    # Closing the connection rolls back this entire temporary schema.
+    schema = "upgrade_" + uuid4().hex
+    with database.engine.connect() as conn:
+        conn.execute(CreateSchema(schema))
+        conn.exec_driver_sql(f"SET LOCAL search_path TO {schema}")
+        cfg = Config("alembic.ini")
+        cfg.attributes["connection"] = conn
+        command.upgrade(cfg, "0001")
+        owner = uuid4()
+        conn.execute(
+            text(
+                "INSERT INTO users (id, email, password_hash) VALUES (:id, :email, :digest)"
+            ),
+            {"id": owner, "email": f"{owner}@example.org", "digest": uuid4().hex},
+        )
+        conn.execute(
+            text("SELECT set_config('nexus.owner_id', :owner, true)"),
+            {"owner": str(owner)},
+        )
+        conn.execute(
+            text(
+                "INSERT INTO user_profiles (id, owner_id, display_name, timezone) "
+                "VALUES (:id, :owner, 'Reader', 'Asia/Kolkata')"
+            ),
+            {"id": uuid4(), "owner": owner},
+        )
+        conn.execute(
+            text(
+                "INSERT INTO tasks (id, owner_id, title, completed) "
+                "VALUES (:id, :owner, 'Original', true)"
+            ),
+            {"id": uuid4(), "owner": owner},
+        )
+        command.upgrade(cfg, "head")
+        assert conn.execute(
+            text("SELECT display_name, timezone, preferences FROM user_profiles")
+        ).one() == ("Reader", "Asia/Kolkata", {})
+        assert conn.execute(
+            text("SELECT title, completed, category, due_date FROM tasks")
+        ).one() == ("Original", True, "Personal", None)
 
 
 @pytest.mark.parametrize(
