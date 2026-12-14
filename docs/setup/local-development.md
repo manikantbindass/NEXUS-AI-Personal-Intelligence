@@ -1,0 +1,70 @@
+# Local development and migrations
+
+[README](../../README.md) · [Architecture](../architecture/system-design.md) · [Security](../security/security-model.md)
+
+## Choose one database
+
+From the root, run `python scripts/init_env.py` once. This uses only the Python standard library and fills the blank values in [.env.example](../../.env.example). The generated root `.env` stays outside Git and both Docker build contexts. Keep its contents out of screenshots, command history and logs.
+
+**Compose** · Run `docker compose up -d --wait db` for PostgreSQL alone or `docker compose up --build` for the entire app. The first database startup runs [init.sql](../../infra/init.sql) to create the application role and its database. Changing credentials in the file later does not update an existing volume. Keep the original secrets or change the PostgreSQL credentials separately. Never remove a volume containing data you need.
+
+**Existing installation** · Use an empty local PostgreSQL database. In a privileged local psql session, create a dedicated login and database. Use the generated `POSTGRES_PASSWORD` at the interactive password prompt. If an appropriate role and database already exist, configure those values instead.
+
+```sql
+CREATE ROLE nexus LOGIN NOSUPERUSER NOBYPASSRLS;
+\password nexus
+CREATE DATABASE nexus OWNER nexus;
+```
+
+The development role needs permission to create tables and test schemas in this database. Do not use a superuser or a role with BYPASSRLS. The test suite checks this property. Use separate migration and application roles before hosting.
+
+| Variable | Purpose |
+| --- | --- |
+| `POSTGRES_HOST`, `POSTGRES_PORT` | Native API defaults to 127.0.0.1 and 5432. The container API uses db and 5432. |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Application database, login and secret. SQLAlchemy constructs the connection URL from these parts. |
+| `POSTGRES_ADMIN_PASSWORD` | Separate bootstrap secret for the Compose database only. |
+| `INTEGRATION_KEY` | URL-safe base64 Fernet key for credential fields. Keep the same key across restarts and store it separately from backups. |
+| `COOKIE_SECURE` | Defaults to true when absent. The generated file explicitly disables it for local HTTP. |
+| `INTERNAL_API_URL` | Next.js server only. Compose sets it to http://api:8015/v1. Native development uses http://127.0.0.1:8015/v1. The browser always connects to the latter. |
+
+## Apply migrations
+
+Use Python 3.13 and the [native setup commands](../../README.md#native-development). Activate the virtual environment, install `backend/requirements-dev.txt` and run these commands from `backend/`.
+
+```sh
+alembic upgrade head
+alembic current
+alembic check
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8015 --no-access-log --no-proxy-headers
+```
+
+Revision `0001` creates the 13 application tables, indexes, policies and seven registry rows. Compose applies pending migrations when starting the API. Native development requires an explicit upgrade. The test suite exercises upgrade, downgrade to base and re-upgrade in a fresh schema. **Downgrading this initial migration drops all application tables.** Back up any valued database before a schema change. Do not test downgrades on your working database.
+
+Open a second terminal and run `npm ci` then `npm run dev` from `frontend/`. Browse to [the workspace](http://127.0.0.1:3001). Use 127.0.0.1 consistently. The API allows this exact web origin only. Do not mix localhost and 127.0.0.1 or expose these ports.
+
+## API example
+
+With the virtual environment active, run this in a local Python session after registration. The password is prompted without echoing it. Keep the client cookie jar in memory.
+
+```python
+from getpass import getpass
+import httpx
+
+with httpx.Client(base_url="http://127.0.0.1:8015/v1/",
+                  headers={"X-Nexus-Request": "1"}) as api:
+    api.post("auth/login", json={"email": input("Email "), "password": getpass()}).raise_for_status()
+    task = api.post("tasks", json={"title": "Review the source page"}).raise_for_status().json()
+    api.patch("tasks/" + task["id"], json={"completed": True}).raise_for_status()
+    review = api.post("approvals", json={"action": "tasks.clear_completed"}).raise_for_status().json()
+    # Reject the example review so no tasks are removed.
+    api.post("approvals/" + review["id"] + "/decision", json={"decision": "reject"}).raise_for_status()
+    api.post("auth/logout").raise_for_status()
+```
+
+Registration requires `display_name`, `email` and `password`. Login and registration set an HttpOnly cookie. Refresh rotates the cookie. A profile update requires both `display_name` and an IANA `timezone`. Task and approval lists accept a zero-based `offset` and return up to 50 items. PDF requests send the file bytes plus percent-encoded `X-Query` and `X-Filename` headers. No bearer token or vendor key is needed.
+
+API failures return a JSON `detail` string. Expect 401 for an absent or expired session, 403 for a missing write header or disallowed origin, 404 for a missing or unowned item, 409 for conflicts, 413 for oversized input, 415 for invalid PDF media, 422 for validation, 429 for throttling and 503 for database or worker errors. Search timeouts return 504. [OpenAPI](http://127.0.0.1:8015/openapi.json) lists operations and types. The health route checks API liveness only.
+
+## Verification
+
+Follow [the checks](../../README.md#verification) with the same virtual environment active in both terminals. The database must be available. Browser tests start the production web build and API on ports 3001 and 8015. Both test suites create random, isolated schemas and remove them on normal exit. Avoid pointing development or test tools at production databases.
