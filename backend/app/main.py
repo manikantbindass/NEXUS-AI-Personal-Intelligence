@@ -10,12 +10,12 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from app import auth, dashboard, guards, workspace
 from app.agents.research import DocumentError, SearchRequest, SearchResult
 from app.config import ORIGIN
-from app.coordinator import dispatch
+from app.coordinator import chat_router, dispatch
 
 MAX_BYTES = 5 * 1024 * 1024
 app = FastAPI(
     title="NEXUS AI",
-    version="0.3.0",
+    version="0.4.0",
     docs_url=None,
     redoc_url=None,
     description="Send X-Nexus-Request: 1 on writes. Register or login to obtain the session cookie.",
@@ -24,6 +24,7 @@ guards.install(app)
 app.include_router(auth.router)
 app.include_router(workspace.router)
 app.include_router(dashboard.router)
+app.include_router(chat_router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[ORIGIN],

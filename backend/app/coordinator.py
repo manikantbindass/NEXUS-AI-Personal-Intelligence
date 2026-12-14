@@ -1,4 +1,4 @@
-"""The explicit route determines intent until more agents are available."""
+"""FastAPI entry point for typed chat plans and isolated PDF dispatch."""
 
 import logging
 from uuid import uuid4
@@ -7,6 +7,9 @@ import anyio
 from anyio import to_process
 
 from app.agents.research import SearchRequest, SearchResult, search
+from app.orchestration.chat import router as chat_router
+
+__all__ = ["dispatch", "chat_router"]
 
 log = logging.getLogger("uvicorn.error")
 
