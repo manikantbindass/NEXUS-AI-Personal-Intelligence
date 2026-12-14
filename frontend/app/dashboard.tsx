@@ -29,6 +29,7 @@ import {
   type Tab,
 } from "./center/data";
 import Editor from "./center/editor";
+import Chat from "./center/chat";
 import Overview from "./center/overview";
 import { Career, Gate, Developer, References } from "./center/records";
 import { Calendar, InboxView, Settings, Audit } from "./center/workspace";
@@ -441,6 +442,7 @@ export default function Dashboard({ initial }: { initial: Profile }) {
               </div>
             )}
             {tab === "overview" && <Overview />}
+            {tab === "chat" && <Chat refresh={load} />}
             {tab === "career" && <Career />}
             {tab === "gate" && <Gate />}
             {tab === "rbi" && <References rbiOnly />}

@@ -25,11 +25,22 @@ def main() -> int:
         node = shutil.which("node")
         if not node:
             raise RuntimeError("Node.js is required")
-        return subprocess.call(
-            [node, "node_modules/@playwright/test/cli.js", "test"],
-            cwd=Path(__file__).resolve().parents[2] / "frontend",
-            env={**os.environ, "PGOPTIONS": f"-csearch_path={schema}"},
-        )
+        # Each viewport starts its own API process. Do not let a preceding
+        # project's traffic exhaust the loopback request budget for the next.
+        for project in ("desktop", "phone"):
+            status = subprocess.call(
+                [
+                    node,
+                    "node_modules/@playwright/test/cli.js",
+                    "test",
+                    f"--project={project}",
+                ],
+                cwd=Path(__file__).resolve().parents[2] / "frontend",
+                env={**os.environ, "PGOPTIONS": f"-csearch_path={schema}"},
+            )
+            if status:
+                return status
+        return 0
     finally:
         with engine.begin() as conn:
             conn.execute(DropSchema(schema, cascade=True))
