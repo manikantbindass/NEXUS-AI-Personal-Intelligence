@@ -1,0 +1,37 @@
+import { test, expect } from "@playwright/test";
+import { signUp } from "./account";
+
+test("account, durable tasks, approval and logout", async ({page}) => {
+  const credentials = await signUp(page);
+  expect(await page.evaluate(()=>document.cookie)).not.toContain("nexus_session");
+  await page.getByRole("button",{name:"Account"}).click();
+  await page.getByLabel("Display name").fill("Nexus reader");
+  await page.getByText("Save profile").click();
+  await expect(page.getByText("Profile saved.")).toBeVisible();
+  await page.getByText("Extend session").click();
+  await expect(page.getByText(/Session renewed/)).toBeVisible();
+  await page.getByRole("button",{name:"Tasks",exact:true}).click();
+  await expect(page.getByText(/No tasks yet/)).toBeVisible();
+  await page.getByLabel("Task title").fill("Read chapter one");
+  await page.getByRole("button",{name:"Add",exact:true}).click();
+  await page.getByRole("checkbox",{name:"Read chapter one"}).check();
+  await page.getByRole("button",{name:"Review completed tasks"}).click();
+  await page.getByText("Reject",{exact:true}).click();
+  await expect(page.getByText(/· rejected/)).toBeVisible();
+  await page.getByRole("button",{name:"Sign out"}).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/login$/);
+  await page.getByLabel("Email").fill(credentials.email);
+  await page.getByLabel("Password").fill(credentials.password);
+  await page.getByRole("button",{name:"Sign in",exact:true}).click();
+  await page.getByRole("button",{name:"Account"}).click();
+  await expect(page.getByLabel("Display name")).toHaveValue("Nexus reader");
+  await page.getByRole("button",{name:"Tasks",exact:true}).click();
+  await expect(page.getByRole("checkbox",{name:"Read chapter one"})).toBeChecked();
+  await page.getByRole("button",{name:"Review completed tasks"}).click();
+  await page.getByText("Approve deletion").click();
+  await expect(page.getByText(/No tasks yet/)).toBeVisible();
+  await expect(page.getByText(/· approved/)).toBeVisible();
+  expect(await page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true);
+});
