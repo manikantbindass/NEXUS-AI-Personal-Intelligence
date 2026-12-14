@@ -1,0 +1,51 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { ArrowRight, LockKeyhole, UserRoundPlus } from "lucide-react";
+import { request } from "../api";
+
+export default function Login() {
+  const [join, setJoin] = useState(false);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const fields = Object.fromEntries(new FormData(event.currentTarget));
+      await request(join ? "/auth/register" : "/auth/login", "POST", fields);
+      localStorage.setItem("nexus-session-event", String(Date.now()));
+      window.location.replace("/");
+    } catch (e) {
+      setError((e as Error).message);
+      setBusy(false);
+    }
+  }
+
+  return <div className="login-grid">
+    <section className="relative">
+      <p className="eyebrow">Personal intelligence system</p>
+      <h1 className="mt-5">Your research.<br/><span className="accent">Your next steps.</span></h1>
+      <p className="muted max-w-96 leading-7">Find a passage, check the source and turn what you learn into a task in your private workspace.</p>
+      <svg className="login-orbit" viewBox="0 0 480 178" fill="none" aria-hidden="true">
+        {Array.from({length: 32}, (_, i) =>
+          <path key={i} stroke="currentColor" strokeWidth=".85"
+            d={`M-10 ${62+i*3} C110 ${255-i*9} 162 ${-85+i*8} 266 ${66+i*2} S420 ${150-i*5} 500 ${53+i*3}`}/>)}
+      </svg>
+    </section>
+    <form className="panel form-panel" onSubmit={submit}>
+      <h2>{join ? <UserRoundPlus/> : <LockKeyhole/>}{join ? "Create an account" : "Sign in"}</h2>
+      {join && <label>Display name<input name="display_name" required maxLength={80} autoComplete="name"/></label>}
+      <label>Email<input name="email" type="email" required maxLength={254} autoComplete="email"/></label>
+      <label>Password<input name="password" type="password" required minLength={join ? 12 : 1} maxLength={128} autoComplete={join ? "new-password" : "current-password"}/></label>
+      {join && <p className="muted text-xs mt-2">Use 12–128 characters.</p>}
+      {error && <p role="alert" className="error">{error}</p>}
+      <button className="submit" disabled={busy}>{busy ? "Please wait…" : join ? "Create account" : "Sign in"}<ArrowRight size={17}/></button>
+      <button type="button" disabled={busy} className="accent block mx-auto text-sm mt-6"
+        onClick={()=>{setJoin(!join);setError("");}}>{join ? "Already registered? Sign in" : "New here? Create an account"}</button>
+    </form>
+  </div>;
+}

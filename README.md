@@ -2,12 +2,12 @@
 <h1 align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/nexus-header-still.png">
-    <img src="docs/nexus-header.svg" width="100%" alt="NEXUS AI — Personal Intelligence System">
+    <img src="docs/nexus-header.svg" width="100%" alt="NEXUS AI — Personal Intelligence System. Find the page. Plan the day.">
   </picture>
 </h1>
 
 <p align="center">
-  <strong>Phase 1 · Local PDF research</strong> &nbsp; / &nbsp; Next.js + FastAPI &nbsp; / &nbsp; No API key required
+  <strong>Phase 2 · Private workspaces</strong> &nbsp; / &nbsp; Next.js + FastAPI + PostgreSQL &nbsp; / &nbsp; No model key required
 </p>
 <p align="center">
   <a href="#quick-start">Quick start</a> &nbsp; · &nbsp;
@@ -23,13 +23,20 @@
 
 NEXUS AI is a personal workspace for students and early-career developers balancing exam preparation, job applications and software projects. The first tool, **Research Library**, helps you find the exact page behind a fact in your notes, a technical manual or an RBI report.
 
-**Today you can search a PDF locally** without connecting a mailbox, sharing a calendar or setting up a model provider. The [roadmap](docs/roadmap/implementation-roadmap.md) brings seven specialist agents together so you can ask one question about your day and follow up on the work that matters most.
+**Today you can sign in, search a local PDF and manage your own tasks.** Review completed tasks before clearing them, change your display name or time zone, and manage your password and session. The [roadmap](docs/roadmap/implementation-roadmap.md) describes seven planned specialists. No external account or model provider is connected.
 
 ![The NEXUS AI Research Library with a PDF drop area, keyword search and passages panel](docs/research-library.png)
 
+<details>
+<summary>Preview the Phase 2 sign-in screen</summary>
+
+![Sign-in form for the private workspace](docs/sign-in.png)
+
+</details>
+
 ## A morning with NEXUS Intelligence
 
-*Illustrative conversation for a future release. The counts and updates below are examples. Phase 1 supports local PDF search only.*
+*Illustrative conversation for a future release. Phase 2 does not generate briefings or submit applications.*
 
 > **You**
 >
@@ -73,14 +80,25 @@ NEXUS returns up to five excerpts with matched terms and PDF page numbers. A pas
 
 ## Quick start
 
-Use Python 3.13 and Node.js 24 with npm. If you already have the project, start in the repository root. Otherwise, clone it first.
+Use Python 3.13 and Docker Compose. For native development also install Node.js 24 with npm. Start at the repository root. If you need a checkout, clone it first.
 
 ```sh
 git clone https://github.com/manikantbindass/NEXUS-AI-Personal-Intelligence.git
 cd NEXUS-AI-Personal-Intelligence
 ```
 
-If you're previewing Phase 1 before it lands on `main`, run `git switch codex/phase-1-research` after cloning.
+For the Phase 2 preview, use `git switch codex/phase-2-foundation`. Generate a local `.env` **once**. The script refuses to replace an existing file. Keep its encryption key private and stable.
+
+```sh
+python scripts/init_env.py
+docker compose up --build
+```
+
+Compose provisions PostgreSQL on a named volume, migrates it, and starts the API and web app. Open [NEXUS AI](http://127.0.0.1:3001), select **New here? Create an account** and register with a 12–128 character password. Use the exact loopback address for the session cookie. Stop with `docker compose down`. Removing the database volume also removes your accounts and tasks.
+
+### Native development
+
+Generate the same `.env` once and start only the database with `docker compose up -d --wait db`. Alternatively, follow the [existing PostgreSQL setup and migration guide](docs/setup/local-development.md). Leave the Compose API and frontend stopped for this path.
 
 **1. Start the API** in a terminal. On Windows PowerShell, run the following.
 
@@ -89,7 +107,8 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r backend/requirements-dev.txt
 cd backend
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8015
+alembic upgrade head
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8015 --no-access-log --no-proxy-headers
 ```
 
 <details>
@@ -100,7 +119,8 @@ python3.13 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r backend/requirements-dev.txt
 cd backend
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8015
+alembic upgrade head
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8015 --no-access-log --no-proxy-headers
 ```
 
 </details>
@@ -113,15 +133,15 @@ npm ci
 npm run dev
 ```
 
-**3. Open [Research Library](http://127.0.0.1:3001)** and choose an unlocked PDF with selectable text. The limits are 5 MiB, 100 pages and one million normalized characters. Enter up to 200 characters of search terms. Use **Remove** to clear the chosen source and results.
+**3. Open [NEXUS AI](http://127.0.0.1:3001)**, sign in and choose an unlocked PDF with selectable text. The limits are 5 MiB, 100 pages and one million normalized characters. Enter up to 200 characters of search terms. Use **Remove** to clear the chosen source and results.
 
-Alternatively, run `docker compose up --build` from the repository root with Docker running. Open the same address. Use `docker compose down` to stop the services. Both setups use fixed loopback ports and require no environment file.
+Under **Tasks**, mark a task complete and choose **Review completed tasks**. Review the proposed deletion and approve or reject it within ten minutes. Edits invalidate the pending request. Under **Account**, use **Extend session** to renew the 30-minute session within its eight-hour maximum.
 
 ## How search works
 
 ```mermaid
 flowchart LR
-    A[Next.js interface] --> B[FastAPI validation]
+    A[Signed-in Next.js interface] --> B[FastAPI session and input validation]
     B --> C[Coordinator allowlist]
     C --> D[PyMuPDF worker]
     D --> E[Rank passages per page]
@@ -134,7 +154,7 @@ The match count measures word overlap. It cannot establish whether a passage ans
 
 ## Agent roadmap
 
-Each row describes a question the system is designed to help with. Only the first row works in Phase 1.
+Only the research capability is active. The remaining registry entries describe planned agents. Tasks and approvals are manual.
 
 | Agent | Example task | Availability |
 | --- | --- | --- |
@@ -171,7 +191,7 @@ This tracks the project's setup on this branch. Unchecked items are optional or 
 
 ## Student budget
 
-Phase 1 runs without a paid API or hosting plan. Keep the development setup small and check current limits before provisioning a service.
+Phase 2 runs on local PostgreSQL without a paid API or hosting plan. Check current limits before provisioning a service.
 
 | Component | Start here | Revisit when |
 | --- | --- | --- |
@@ -187,21 +207,24 @@ Phase 1 runs without a paid API or hosting plan. Keep the development setup smal
 | Endpoint | Contract |
 | --- | --- |
 | [`GET /health`](http://127.0.0.1:8015/health) | Returns `{"status":"ok"}` when the API is listening. |
+| `POST /v1/auth/{register,login,refresh,logout,password}` | Register or sign in, rotate or revoke a session, or change a password. |
+| `GET / PUT /v1/profile` | Read the signed-in account or update its display name and IANA time zone. |
+| `/v1/tasks` and `/v1/tasks/{id}` | List, create, read, patch and delete owned tasks. |
+| `GET /v1/agents` and `GET /v1/agents/{key}` | Read the shared capability registry. |
+| `/v1/approvals` and `/v1/approvals/{id}` | Create and inspect owned cleanup requests. POST to `/{id}/decision` to approve or reject. |
 | `POST /v1/research/search` | Send raw PDF bytes with `Content-Type: application/pdf`. Use percent-encoded UTF-8 values for `X-Filename` and `X-Query`. Returns filename, page count, distinct term count and citations. |
 | [`GET /openapi.json`](http://127.0.0.1:8015/openapi.json) | Machine-readable request and response schemas. |
 
-```sh
-curl -X POST http://127.0.0.1:8015/v1/research/search -H "Content-Type: application/pdf" -H "X-Filename: notes.pdf" -H "X-Query: inflation%20outlook" --data-binary "@notes.pdf"
-```
-
-Use `curl.exe` in Windows PowerShell. Replace `notes.pdf` with your own file. The service rejects oversized uploads (413), invalid media (415) and unreadable documents or invalid queries (422). If both workers are busy (429), retry later. A worker failure (503) or timeout (504) may require a shorter file.
+Use a cookie-aware client. Every write requires `X-Nexus-Request: 1`. Only registration, login, liveness and the schema are public. See [API examples, configuration and errors](docs/setup/local-development.md).
 
 ## Verification
 
-Activate the Python environment first. Stop running development servers before browser tests. Each block starts at the repository root.
+Activate the Python environment first and keep PostgreSQL running with the non-superuser database owner. Stop running development servers before browser tests. Both suites use separate temporary schemas. Each block starts at the repository root.
 
 ```sh
 cd backend
+alembic upgrade head
+alembic check
 ruff check .
 ruff format --check .
 mypy app tests
@@ -228,7 +251,7 @@ Playwright starts both services and tests desktop and phone layouts against a ge
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) before editing. Use a feature branch, include tests and documentation, and open a pull request with check results. The next proposed phase is identity, data ownership and approvals. It requires owner approval before implementation.
+Read [AGENTS.md](AGENTS.md) before editing. Use a feature branch, include tests and documentation, and open a pull request with check results. Phase 3 retrieval and orchestration require separate approval.
 
 <p align="center">
   <a href="#nexus-ai">Back to top ↑</a> &nbsp; · &nbsp;

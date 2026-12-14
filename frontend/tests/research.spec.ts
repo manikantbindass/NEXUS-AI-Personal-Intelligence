@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { test, expect } from "@playwright/test";
+import { signUp } from "./account";
 
 test("search a real PDF, refine keywords and clear the source", async ({page}) => {
   const buffer = execFileSync("python", ["-c", [
@@ -8,7 +9,7 @@ test("search a real PDF, refine keywords and clear the source", async ({page}) =
     "doc.new_page().insert_text((50, 50), 'Index trees have leaves.')",
     "sys.stdout.buffer.write(doc.tobytes())",
   ].join("\n")]);
-  await page.goto("/");
+  await signUp(page);
   const submit = page.getByRole("button", {name: "Search document"});
   await expect(submit).toBeDisabled();
   if (process.env.CAPTURE_README && test.info().project.name === "desktop") {
@@ -30,7 +31,7 @@ test("search a real PDF, refine keywords and clear the source", async ({page}) =
 });
 
 test("show an error for a renamed file", async ({page}) => {
-  await page.goto("/");
+  await signUp(page);
   await page.getByLabel("Choose PDF").setInputFiles({
     name: "wrong.pdf", mimeType: "application/pdf", buffer: Buffer.from("invalid")
   });

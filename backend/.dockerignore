@@ -2,4 +2,7 @@
 !requirements.txt
 !app/
 !app/**/*.py
+!alembic.ini
+!migrations/
+!migrations/**/*.py
 **/__pycache__

@@ -2,7 +2,40 @@
 
 [Overview](../../README.md) · [Security model](../security/security-model.md) · [Delivery plan](../roadmap/implementation-roadmap.md)
 
-## Phase 1 request path
+## Phase 2 foundation
+
+Phase 2 extends the local Research Library. The app still uses a single FastAPI process with a separate PDF worker. The web server checks the session with the API before rendering the dashboard. Every private API operation independently verifies the cookie. The public sign-in screen handles account creation and login.
+
+```mermaid
+flowchart LR
+    UI[Next.js on 3001] -->|Session cookie| API[FastAPI on 8015]
+    API --> Identity[Account and session lookup]
+    Identity -->|Transaction-local owner| Data[Tasks, profile and approvals]
+    Identity --> Search[Research coordinator]
+    Data --> DB[(PostgreSQL)]
+    Identity --> DB
+    Search --> Worker[PDF worker]
+```
+
+### Database boundary
+
+SQLAlchemy 2 maps the following tables. [Alembic revision 0001](../../backend/migrations/versions/0001_create_account_and_workspace_tables.py) defines the schema and registry seed. All application rows have UUIDs and creation and update timestamps.
+
+| Tables | Ownership and behavior |
+| --- | --- |
+| `users`, `sessions` | Unique normalized email and Argon2id password hash. Sessions reference a user, store a unique token digest and track both deadlines. These tables support identity lookup before owner context exists. |
+| `agents` | Shared read-only registry. Only research is enabled. |
+| `user_profiles`, `tasks` | One profile per user. Owner and completion indexes support private task queries. |
+| `approvals`, `audit_logs` | A request stores its action, owner, task snapshot, status, expiry and decision time. Audit rows record event type, owner if known and optional target ID. |
+| `conversations`, `messages` | A composite foreign key requires the message and conversation to have the same owner. No chat endpoint yet. |
+| `research_reports`, `knowledge_documents` | Agent-linked reports and per-owner document hashes are schema foundations. Local search does not populate these tables. |
+| `integrations`, `scheduled_jobs` | Encrypted credential field per owner and provider. Jobs reference agents and have per-owner execution keys. No external providers or scheduler are running. |
+
+For protected records the API filters by the authenticated owner and sets a transaction-local PostgreSQL owner for forced row-level policies. Audit entries are appended in the same transaction as changes. A rejected, expired or changed batch leaves tasks intact. An approved batch deletes only the reviewed tasks under row locks. Individual task deletion remains a direct user command.
+
+See [local configuration, API examples and migration commands](../setup/local-development.md) and the [security model](../security/security-model.md).
+
+## Preserved PDF request path
 
 ```mermaid
 sequenceDiagram
@@ -20,7 +53,7 @@ sequenceDiagram
     A-->>U: Up to five citations or explicit error
 ```
 
-The Next.js client holds one file in browser memory and posts it directly to the loopback API on each search. The API has two concurrent search slots per process. AnyIO can terminate a worker when its 20-second search deadline expires. The coordinator exposes only a fixed research operation. Its policy denies unknown capabilities. There is no tool execution based on document text.
+The Next.js client holds one file in browser memory and posts it directly to the loopback API on each signed-in search. The API has two concurrent search slots per process. AnyIO can terminate a worker when its 20-second search deadline expires. The coordinator exposes only a fixed research operation. Its policy denies unknown capabilities. There is no tool execution based on document text.
 
 **Research contract** · The agent accepts a validated filename, query and PDF bytes. It has one tool, PyMuPDF text extraction. It collapses whitespace and splits each page into 60-word windows with a 15-word overlap. It compares case-folded word tokens, counting each distinct query term once. The earliest highest-scoring window wins per page. Ties between pages preserve PDF order. Pages without matches drop out. An empty list means there was no exact token match in extractable text. The API supplies no probability or external source URL. No automatic retries occur.
 

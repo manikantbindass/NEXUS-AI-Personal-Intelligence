@@ -1,0 +1,203 @@
+"""Opaque login sessions, account management and request authentication."""
+
+from datetime import UTC, datetime, timedelta
+from hashlib import sha256
+from secrets import token_urlsafe
+from typing import Annotated
+from uuid import UUID
+
+from argon2 import PasswordHasher
+from argon2.exceptions import VerifyMismatchError
+from fastapi import APIRouter, Depends, HTTPException, Response, Security
+from fastapi.security import APIKeyCookie
+from sqlalchemy import delete, select
+from sqlalchemy.dialects.postgresql import insert
+
+from app.config import COOKIE, SECURE_COOKIE
+from app.database import DB, audit, set_owner
+from app.models import LoginSession, User, UserProfile
+from app.schemas import Login, PasswordChange, Profile, ProfileUpdate, Register
+
+router = APIRouter(prefix="/v1", tags=["Account"])
+hasher = PasswordHasher()
+dummy_hash = hasher.hash(token_urlsafe(32))
+cookie = APIKeyCookie(name=COOKIE, auto_error=False)
+LIFETIME = timedelta(hours=8)
+WINDOW = timedelta(minutes=30)
+
+
+def now() -> datetime:
+    return datetime.now(UTC)
+
+
+def digest(token: str) -> str:
+    return sha256(token.encode()).hexdigest()
+
+
+def verify(encoded: str, password: str) -> bool:
+    try:
+        return hasher.verify(encoded, password)
+    except VerifyMismatchError:
+        return False
+
+
+def current(db: DB, token: Annotated[str | None, Security(cookie)]) -> LoginSession:
+    if token:
+        active = db.scalar(
+            select(LoginSession).where(LoginSession.digest == digest(token))
+        )
+        if active:
+            set_owner(db, active.owner_id)
+            if min(active.expires_at, active.absolute_expiry) > now():
+                return active
+            db.delete(active)
+            audit(db, active.owner_id, "session.expired")
+            db.commit()
+    raise HTTPException(401, "Sign in to continue.")
+
+
+Active = Annotated[LoginSession, Depends(current)]
+
+
+def rotate(response: Response, active: LoginSession) -> None:
+    token = token_urlsafe(32)
+    active.digest = digest(token)
+    start = now()
+    active.expires_at = min(start + WINDOW, active.absolute_expiry)
+    response.set_cookie(
+        COOKIE,
+        token,
+        httponly=True,
+        secure=SECURE_COOKIE,
+        samesite="strict",
+        max_age=int((active.expires_at - start).total_seconds()),
+        path="/",
+    )
+
+
+def view(db: DB, active: LoginSession) -> Profile:
+    user, details = db.execute(
+        select(User, UserProfile)
+        .join(UserProfile, UserProfile.owner_id == User.id)
+        .where(User.id == active.owner_id)
+    ).one()
+    return Profile(
+        id=user.id,
+        email=user.email,
+        display_name=details.display_name,
+        timezone=details.timezone,
+        expires_at=active.expires_at,
+        absolute_expiry=active.absolute_expiry,
+    )
+
+
+def start_session(db: DB, response: Response, owner: UUID, event: str) -> Profile:
+    set_owner(db, owner)
+    active = LoginSession(owner_id=owner, absolute_expiry=now() + LIFETIME)
+    rotate(response, active)
+    db.add(active)
+    audit(db, owner, event)
+    result = view(db, active)
+    db.commit()
+    return result
+
+
+@router.post("/auth/register", status_code=201)
+def register(data: Register, db: DB, response: Response) -> Profile:
+    owner = db.scalar(
+        insert(User)
+        .values(
+            email=data.email.lower(),
+            password_hash=hasher.hash(data.password.get_secret_value()),
+        )
+        .on_conflict_do_nothing(index_elements=[User.email])
+        .returning(User.id)
+    )
+    if owner is None:
+        audit(db, None, "registration.denied")
+        db.commit()
+        raise HTTPException(409, "Unable to register this email.")
+    set_owner(db, owner)
+    db.add(UserProfile(owner_id=owner, display_name=data.display_name))
+    return start_session(db, response, owner, "account.registered")
+
+
+@router.post("/auth/login")
+def login(data: Login, db: DB, response: Response) -> Profile:
+    user = db.scalar(
+        select(User).where(User.email == data.email.lower()).with_for_update()
+    )
+    if (
+        not verify(
+            user.password_hash if user else dummy_hash, data.password.get_secret_value()
+        )
+        or not user
+    ):
+        if user:
+            set_owner(db, user.id)
+        audit(db, user.id if user else None, "login.failed")
+        db.commit()
+        raise HTTPException(401, "Invalid email or password.")
+    return start_session(db, response, user.id, "login.succeeded")
+
+
+@router.post("/auth/logout", status_code=204)
+def logout(db: DB, active: Active, response: Response) -> None:
+    db.delete(active)
+    audit(db, active.owner_id, "session.logout")
+    db.commit()
+    response.delete_cookie(
+        COOKIE, path="/", httponly=True, secure=SECURE_COOKIE, samesite="strict"
+    )
+
+
+@router.post("/auth/refresh")
+def refresh(db: DB, active: Active, response: Response) -> Profile:
+    # Lock and re-read the digest to reject simultaneous replays.
+    locked = db.scalar(
+        select(LoginSession)
+        .where(LoginSession.digest == active.digest)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    if not locked or min(locked.expires_at, locked.absolute_expiry) <= now():
+        raise HTTPException(401, "Sign in to continue.")
+    rotate(response, locked)
+    audit(db, locked.owner_id, "session.refreshed")
+    result = view(db, locked)
+    db.commit()
+    return result
+
+
+@router.get("/profile")
+def profile(db: DB, active: Active) -> Profile:
+    return view(db, active)
+
+
+@router.put("/profile")
+def update_profile(data: ProfileUpdate, db: DB, active: Active) -> Profile:
+    details = db.scalars(
+        select(UserProfile).where(UserProfile.owner_id == active.owner_id)
+    ).one()
+    details.display_name = data.display_name
+    details.timezone = data.timezone
+    audit(db, active.owner_id, "profile.updated")
+    result = view(db, active)
+    db.commit()
+    return result
+
+
+@router.post("/auth/password")
+def change_password(
+    data: PasswordChange, db: DB, active: Active, response: Response
+) -> Profile:
+    user = db.scalars(
+        select(User).where(User.id == active.owner_id).with_for_update()
+    ).one()
+    if not verify(user.password_hash, data.current_password.get_secret_value()):
+        audit(db, user.id, "password.denied")
+        db.commit()
+        raise HTTPException(403, "Check the current password.")
+    user.password_hash = hasher.hash(data.new_password.get_secret_value())
+    db.execute(delete(LoginSession).where(LoginSession.owner_id == user.id))
+    return start_session(db, response, user.id, "password.changed")

@@ -8,7 +8,7 @@
     "start": "next start --hostname 127.0.0.1 --port 3001",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "playwright test"
+    "test": "cd ../backend && python -m tests.browser_suite"
   },
   "dependencies": {
     "lucide-react": "1.91.0",
