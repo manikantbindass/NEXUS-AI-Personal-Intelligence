@@ -129,7 +129,12 @@ export default function Tasks({ reviewsOnly }: { reviewsOnly: boolean }) {
           {pending.map((r) => (
             <article key={r.id} className="review">
               <h3>Delete these completed tasks?</h3>
-              <p>Requested by you · Local tasks · High risk · Permanent deletion</p>
+              <p>
+                {data.assistant_reviews.includes(r.id)
+                  ? "Requested through the Productivity agent"
+                  : "Requested by you"}{" "}
+                · Local tasks · High risk · Permanent deletion
+              </p>
               <ul className="my-4 list-disc pl-6 wrap-anywhere">
                 {r.snapshot.map((t) => (
                   <li key={t.id}>{t.title}</li>

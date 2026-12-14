@@ -17,6 +17,7 @@ from app.models import (
     Approval,
     AuditLog,
     Bookmark,
+    ChatRun,
     Opportunity,
     Owned,
     Project,
@@ -155,6 +156,7 @@ class Dashboard(Output):
     projects: list[ProjectView]
     tasks: list[TaskView]
     approvals: list[ApprovalView]
+    assistant_reviews: list[UUID]
     agents: list[AgentView]
     activity: list[Event]
     reports: list[Report]
@@ -208,6 +210,14 @@ def overview(db: DB, active: Active) -> Dashboard:
             projects=rows(Project),
             tasks=rows(Task),
             approvals=[approval_view(item) for item in rows(Approval)],
+            assistant_reviews=list(
+                db.scalars(
+                    select(ChatRun.approval_id).where(
+                        ChatRun.owner_id == active.owner_id,
+                        ChatRun.approval_id.is_not(None),
+                    )
+                )
+            ),
             agents=list(db.scalars(select(Agent).order_by(Agent.key))),
             activity=history(db, active),
             reports=rows(ResearchReport, 10),

@@ -73,6 +73,7 @@ test("commands, filters, preferences and responsive navigation", async ({ page }
   if (desktop) await page.setViewportSize({ width: 820, height: 1080 });
   for (const name of [
     "Audit Logs",
+    "Assistant",
     "Approvals",
     "Calendar",
     "Inbox",

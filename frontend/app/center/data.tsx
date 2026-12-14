@@ -15,10 +15,12 @@ import {
   ScrollText,
   Settings2,
   ListTodo,
+  Sparkles,
 } from "lucide-react";
 
 export const modules = {
   overview: ["Overview", LayoutGrid],
+  chat: ["Assistant", Sparkles],
   tasks: ["Tasks", ListTodo],
   career: ["Career Intelligence", BriefcaseBusiness],
   gate: ["GATE Preparation", GraduationCap],
@@ -105,6 +107,7 @@ export type Data = {
   sources: Source[];
   projects: Project[];
   approvals: Review[];
+  assistant_reviews: string[];
   activity: EventRow[];
   reports: (Row & { body: string })[];
   agents: { key: string; description: string; enabled: boolean }[];
@@ -190,6 +193,7 @@ export function eventLabel(event: string) {
     password: "Password",
     approval: "Approval",
     preferences: "Preferences",
+    chat: "Assistant run",
   };
   return (noun[name] || name) + " " + (verb || "").replaceAll("_", " ");
 }

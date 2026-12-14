@@ -117,11 +117,17 @@ def approval_view(item: Approval) -> ApprovalView:
 
 @router.post("/approvals", status_code=201)
 def request_clear(data: ApprovalRequest, db: DB, active: Active) -> ApprovalView:
+    item = propose_clear(db, active.owner_id, data)
+    db.commit()
+    return approval_view(item)
+
+
+def propose_clear(db: DB, owner_id: UUID, data: ApprovalRequest) -> Approval:
     """Prepare up to 50 completed tasks for explicit, one-time deletion."""
     items = list(
         db.scalars(
             select(Task)
-            .where(Task.owner_id == active.owner_id, Task.completed)
+            .where(Task.owner_id == owner_id, Task.completed)
             .order_by(Task.id)
             .limit(PAGE)
         )
@@ -129,16 +135,15 @@ def request_clear(data: ApprovalRequest, db: DB, active: Active) -> ApprovalView
     if not items:
         raise HTTPException(409, "There are no completed tasks to review.")
     item = Approval(
-        owner_id=active.owner_id,
+        owner_id=owner_id,
         action=data.action,
         snapshot=snapshot(items),
         expires_at=now() + timedelta(minutes=10),
     )
     db.add(item)
     db.flush()
-    audit(db, active.owner_id, "approval.requested", item.id)
-    db.commit()
-    return approval_view(item)
+    audit(db, owner_id, "approval.requested", item.id)
+    return item
 
 
 @router.get("/approvals")

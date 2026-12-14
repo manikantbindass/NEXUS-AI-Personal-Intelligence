@@ -2,7 +2,7 @@
 
 ## Local trust boundary
 
-Phase 3 supports separate accounts on a trusted computer. Keep all ports on loopback. Local registration is open. Do not expose the app on a shared network or through a tunnel.
+Phase 4 supports separate accounts on a trusted computer. Keep all ports on loopback. Local registration is open. Do not expose the app on a shared network or through a tunnel.
 
 ### Current controls
 
@@ -10,11 +10,17 @@ Phase 3 supports separate accounts on a trusted computer. Keep all ports on loop
 - The browser receives a random 32-byte token in an HttpOnly, SameSite=Strict cookie. PostgreSQL stores the SHA-256 digest. Renewal replaces the token under a lock, invalidates the old token and keeps the original eight-hour deadline. Each window lasts at most 30 minutes. Logout removes the active session. No session token is stored in Web Storage. The browser uses a timestamp only to notify other tabs.
 - Secure cookies are the server default. The local environment sets `COOKIE_SECURE=false` for HTTP loopback. HTTP cannot protect against a compromised computer or a malicious local service sharing the host. Use only the documented local URLs.
 - The browser origin must match http://127.0.0.1:3001. Non-browser callers can omit Origin. Writes require a custom header and a valid session except registration and login. JSON writes have a 16 KiB declared-size limit. Each API process allows 20 registration, login or password requests combined per client address per minute and 180 other API requests. These in-memory counters reset at restart.
-- Authorization derives ownership from the session. API lookups hide unowned resources with 404. PostgreSQL forces owner policies on fourteen tables including the profile, tasks, integrations, approvals and four new workspace tables. User, session and shared agent lookup are outside these policies. The current development database owner can modify the schema. Application code and trusted database administrators remain inside the trust boundary.
+- Authorization derives ownership from the session. API lookups hide unowned resources with 404. PostgreSQL forces owner policies on fifteen tables including the profile, tasks, integrations, approvals and workspace and chat run tables. User, session and shared agent lookup are outside these policies. The current development database owner can modify the schema. Application code and trusted database administrators remain inside the trust boundary.
 - Audit inserts record account, authentication, session, profile, task, preferences, opportunity, study, reference, project and decision events. Anonymous failures have no owner. There is no API to update audit events. Audit entries omit passwords, tokens, email addresses, task text and search terms. Approval snapshots **do** retain the reviewed task titles and IDs after task deletion. Retention and automated session cleanup remain open.
 - Integration fields use authenticated Fernet encryption through the SQLAlchemy column type. No provider is connected. Keep the environment key separate from backups. Key rotation and external secret storage are pending.
 - The only batch approval operation clears up to 50 completed local tasks at a time. The caller cannot submit arbitrary execution payloads. Approval expires in ten minutes. The server locks the owner's request and rechecks task IDs, completion states, titles and update times before deletion. The decision and changes commit together. There is no general-purpose external executor.
 - Treat job and research links as untrusted. Only HTTP and HTTPS links without embedded credentials are accepted. Links open in a separate tab with referrer and opener disabled. The API never fetches these URLs. Avoid saving secrets or private access links in notes or URL fields.
+
+### Chat execution
+
+- The server owns the plan, dependencies and tool names. The client supplies text, an optional registered agent and a request UUID. Read tools use scoped owner queries and read-only database transactions. Untrusted text never grants authority. An external write has no executable handler. Chat can propose an existing completed-task review only on a narrowly matched request.
+- Run IDs and conversation IDs are checked against the authenticated owner. A cancelled or expired run cannot publish late results. Audit events identify the owner, run and lifecycle outcome. Chat messages and traces persist separately, with no automatic deletion. They may include excerpts of private workspace records even after an original record is removed.
+- The server enforces one active run per account and twelve new runs per minute. The optional classification provider can receive only the current instruction with user opt-in when the local classifier has no match. Configure only trusted endpoints and review their privacy and pricing before enabling them. Invalid provider replies cannot select unregistered tools. See [execution limits and provider settings](../architecture/orchestration.md).
 
 ### Document processing
 
@@ -29,7 +35,7 @@ Deny by default. Enforce authenticated identity, ownership, role and active inte
 
 For a consequential operation, display the requesting agent, service, action, affected data, proposed changes, risk and expiry with **Approve** and **Reject** controls. Bind consent to the owner and immutable payload digest. Recheck identity, scope, target, expiry and payload at execution. Consume approval once atomically. Reject stale, revoked, changed or replayed requests and log the decision. Never auto-submit applications or auto-merge code.
 
-This covers sending or forwarding messages, archiving or deleting mail, submitting applications, changing important calendar events, modifying files, pushing or merging code and deploying to production. These actions remain unavailable in Phase 3.
+This covers sending or forwarding messages, archiving or deleting mail, submitting applications, changing important calendar events, modifying files, pushing or merging code and deploying to production. These actions remain unavailable in Phase 4.
 
 ## Gates before hosting
 

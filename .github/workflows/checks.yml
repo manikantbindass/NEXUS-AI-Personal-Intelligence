@@ -1,4 +1,4 @@
-name: Phase 3 checks
+name: Phase 4 checks
 on: [push, pull_request]
 permissions:
   contents: read

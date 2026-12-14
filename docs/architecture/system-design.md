@@ -2,6 +2,10 @@
 
 [Overview](../../README.md) · [Security model](../security/security-model.md) · [Delivery plan](../roadmap/implementation-roadmap.md)
 
+## Phase 4 orchestration
+
+The [orchestrator guide](orchestration.md) covers the architecture diagram, sample conversation, private run history, parallel reads, dependencies, approval boundaries and optional provider. The existing dashboard now has a thirteenth view, Assistant. The local coordinator handles natural-language instructions alongside the original explicit PDF route.
+
 ## Phase 3 command center
 
 The existing authenticated Next.js page now opens [Overview](../../frontend/app/center/overview.tsx). The [dashboard shell](../../frontend/app/dashboard.tsx) keeps the selected module in the URL fragment and the current workspace in memory. An authenticated [FastAPI router](../../backend/app/dashboard.py) returns the workspace on entry, after mutations, when the tab regains visibility and every minute while visible. A failed refresh shows an error and keeps the last snapshot. Global search filters pages and editable records locally. The PDF form stays mounted across module switches so readers can return to the same temporary document.
@@ -11,7 +15,7 @@ The snapshot includes the date in the account time zone, preferences, owned task
 - The briefing counts unfinished tasks due through today or without a deadline, outstanding study sessions today and pending approvals. The bell uses the saved alert preferences.
 - Study totals count completed sessions only. Accuracy divides total correct answers by total attempted questions on completed entries. A scored entry below 60% is flagged for review. Subject progress counts completed topics out of all recorded topics. Recharts plots daily minutes for the last seven calendar days.
 - Career skill comparisons use case-insensitive, comma-separated terms. References carry a user-selected type, topic, optional publication date, original link and notes. A bookmark never triggers a download. Project progress is entered by the user.
-- The registry indicates available capabilities. The header tracks the current tab’s PDF request from submission to completion or failure. There is no cross-session agent run stream. Only local PDF search runs. The mailbox, provider calendars, job imports, GitHub activity and publication feeds are disconnected. The calendar combines dated tasks and study entries.
+- The registry indicates available capabilities. The header tracks the current tab’s PDF request from submission to completion or failure. There is no cross-session agent run stream. The Assistant separately polls the run status API. The mailbox, provider calendars, job imports, GitHub activity and publication feeds are disconnected. The calendar combines dated tasks and study entries.
 
 ## Phase 2 foundation
 
@@ -35,11 +39,12 @@ SQLAlchemy 2 maps the following tables. [Alembic revision 0001](../../backend/mi
 | Tables | Ownership and behavior |
 | --- | --- |
 | `users`, `sessions` | Unique normalized email and Argon2id password hash. Sessions reference a user, store a unique token digest and track both deadlines. These tables support identity lookup before owner context exists. |
-| `agents` | Shared read-only registry. Only research is enabled. |
+| `agents` | Shared read-only registry. Revision 0003 enables local tools for six specialists. Email remains disabled. |
 | `user_profiles`, `tasks` | One profile per user. Owner and completion indexes support private task queries. |
 | `opportunities`, `study_entries`, `bookmarks`, `projects` | Private planning and reading records. Job URLs are unique per owner. Study entries are indexed by owner and day. |
 | `approvals`, `audit_logs` | A request stores its action, owner, task snapshot, status, expiry and decision time. Audit rows record event type, owner if known and optional target ID. |
-| `conversations`, `messages` | A composite foreign key requires the message and conversation to have the same owner. No chat endpoint yet. |
+| `conversations`, `messages` | A composite foreign key requires the message and conversation to have the same owner. The chat API stores both user instructions and assistant replies. |
+| `chat_runs` | Revision 0003 stores one owner-scoped trace per instruction, including plan, status, results, usage, request ID and optional approval ID. |
 | `research_reports`, `knowledge_documents` | Agent-linked reports and per-owner document hashes are schema foundations. Local search does not populate these tables. |
 | `integrations`, `scheduled_jobs` | Encrypted credential field per owner and provider. Jobs reference agents and have per-owner execution keys. No external providers or scheduler are running. |
 
@@ -65,7 +70,7 @@ sequenceDiagram
     A-->>U: Up to five citations or explicit error
 ```
 
-The Next.js client holds one file in browser memory and posts it directly to the loopback API on each signed-in search. The API has two concurrent search slots per process. AnyIO can terminate a worker when its 20-second search deadline expires. The coordinator exposes only a fixed research operation. Its policy denies unknown capabilities. There is no tool execution based on document text.
+The Next.js client holds one file in browser memory and posts it directly to the loopback API on each signed-in search. The API has two concurrent search slots per process. AnyIO can terminate a worker when its 20-second search deadline expires. The PDF endpoint exposes only a fixed research operation. Its policy denies unknown capabilities. There is no tool execution based on document text.
 
 **Research contract** · The agent accepts a validated filename, query and PDF bytes. It has one tool, PyMuPDF text extraction. It collapses whitespace and splits each page into 60-word windows with a 15-word overlap. It compares case-folded word tokens, counting each distinct query term once. The earliest highest-scoring window wins per page. Ties between pages preserve PDF order. Pages without matches drop out. An empty list means there was no exact token match in extractable text. The API supplies no probability or external source URL. No automatic retries occur.
 
@@ -121,6 +126,6 @@ Use unique execution keys and transactional state transitions to prevent duplica
 
 ## Interface and deployment plan
 
-The command center now includes twelve views, shared controls and a Recharts study chart. Future provider panels must distinguish locally entered records, verified imports and generated analysis. Preserve the existing disconnected states when authorization expires or a provider is unavailable.
+The command center now includes thirteen views, shared controls and a Recharts study chart. Future provider panels must distinguish locally entered records, verified imports and generated analysis. Preserve the existing disconnected states when authorization expires or a provider is unavailable.
 
-Before any public rollout, replace loopback URLs with authenticated HTTPS routing. Provision managed PostgreSQL with pgvector, Redis, private object storage, a secret manager and monitoring. Deploy Next.js to Vercel and the API, workers and a single Beat scheduler to Render or AWS. Run migrations once, verify backups, smoke-test health and permissions, and retain a tested rollback release. No cloud resources are provisioned through Phase 3.
+Before any public rollout, replace loopback URLs with authenticated HTTPS routing. Provision managed PostgreSQL with pgvector, Redis, private object storage, a secret manager and monitoring. Deploy Next.js to Vercel and the API, workers and a single Beat scheduler to Render or AWS. Run migrations once, verify backups, smoke-test health and permissions, and retain a tested rollback release. No cloud resources are provisioned through Phase 4.
