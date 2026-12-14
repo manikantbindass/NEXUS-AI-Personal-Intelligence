@@ -33,10 +33,20 @@ services:
     ports:
       - "127.0.0.1:8015:8015"
     mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8015/health', timeout=3)"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
     security_opt:
       - no-new-privileges:true
   web:
     build: ./frontend
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
     environment:
       INTERNAL_API_URL: http://api:8015/v1
     ports:

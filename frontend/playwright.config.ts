@@ -11,7 +11,7 @@ export default defineConfig({
     { name: "desktop", use: { viewport: {width: 1440, height: 900} } },
     { name: "phone", use: { viewport: {width: 375, height: 812} } },
   ],
-  webServer: [
+  webServer: process.env.NEXUS_COMPOSE_TEST === "1" ? undefined : [
     {
       command: "python -m uvicorn app.main:app --host 127.0.0.1 --port 8015",
       cwd: "../backend",
