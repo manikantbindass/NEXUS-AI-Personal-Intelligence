@@ -1,0 +1,330 @@
+"""Owner-scoped data for the command center. No third-party requests."""
+
+from datetime import date, datetime
+from typing import Annotated, Literal, Self, TypeVar
+from uuid import UUID
+from zoneinfo import ZoneInfo
+
+from fastapi import APIRouter, HTTPException, Query
+from pydantic import AfterValidator, Field, HttpUrl, TypeAdapter, model_validator
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+
+from app.auth import Active, now
+from app.database import DB, audit
+from app.models import (
+    Agent,
+    Approval,
+    AuditLog,
+    Bookmark,
+    Opportunity,
+    Owned,
+    Project,
+    ResearchReport,
+    StudyEntry,
+    Task,
+    UserProfile,
+)
+from app.schemas import AgentView, ApprovalView, Input, Name, Output, TaskView, Title
+from app.workspace import approval_view, missing
+
+router = APIRouter(prefix="/v1/dashboard", tags=["Command center"])
+
+
+def link(value: str) -> str:
+    url = TypeAdapter(HttpUrl).validate_python(value)
+    if url.username or url.password:
+        raise ValueError("Use a public link without credentials")
+    return str(url)
+
+
+Link = Annotated[str, AfterValidator(link)]
+Notes = Annotated[str, Field(max_length=3000)]
+Keywords = Annotated[str, Field(max_length=500)]
+
+
+class Preferences(Input):
+    theme: Literal["dark", "light"] = "dark"
+    deadlines: bool = True
+    approvals: bool = True
+    target: int = Field(default=60, ge=1, le=1440)
+    skills: Keywords = ""
+    passages: int = Field(default=5, ge=1, le=5)
+
+
+class JobData(Input):
+    title: Title
+    company: Name
+    location: Name
+    mode: Literal["Remote", "Hybrid", "On-site"]
+    experience: Literal["Fresher", "0–2 years", "2+ years", "Unspecified"]
+    skills: Keywords = ""
+    url: Link
+    description: Notes = ""
+    status: Literal["Saved", "Applied", "Interview", "Offer", "Closed"] = "Saved"
+    notes: Notes = ""
+
+
+class StudyData(Input):
+    subject: Name
+    title: Title
+    day: date
+    kind: Literal["Topic", "Study", "Revision", "Mock"]
+    completed: bool = False
+    minutes: int = Field(ge=0, le=1440)
+    questions: int = Field(default=0, ge=0, le=10000)
+    correct: int = Field(default=0, ge=0, le=10000)
+
+    @model_validator(mode="after")
+    def check_score(self) -> Self:
+        if self.correct > self.questions or (
+            self.completed and self.kind == "Mock" and not self.questions
+        ):
+            raise ValueError("Check the score")
+        return self
+
+
+class SourceData(Input):
+    title: Title
+    category: Literal[
+        "General",
+        "Technology",
+        "GATE",
+        "Monetary policy",
+        "RBI announcement",
+        "Banking",
+        "IMF",
+        "World Bank",
+        "Indian economy",
+        "International finance",
+    ]
+    kind: Literal["Article", "Document", "Personal notes", "AI analysis"]
+    source: Title
+    url: Link | Literal[""] = ""
+    published: date | None = None
+    tags: Keywords = ""
+    notes: Notes = ""
+    saved: bool = True
+
+
+class ProjectData(Input):
+    title: Title
+    stack: Keywords = ""
+    url: Link | Literal[""] = ""
+    documentation: Link | Literal[""] = ""
+    progress: int = Field(ge=0, le=100)
+
+
+class Identified(Output):
+    id: UUID
+    created_at: datetime
+
+
+class JobView(Identified, JobData):
+    pass
+
+
+class StudyView(Identified, StudyData):
+    pass
+
+
+class SourceView(Identified, SourceData):
+    pass
+
+
+class ProjectView(Identified, ProjectData):
+    pass
+
+
+class Event(Identified):
+    event: str
+    target_id: UUID | None
+
+
+class Report(Identified):
+    title: str
+    body: str
+
+
+class Dashboard(Output):
+    today: date
+    preferences: Preferences
+    jobs: list[JobView]
+    study: list[StudyView]
+    sources: list[SourceView]
+    projects: list[ProjectView]
+    tasks: list[TaskView]
+    approvals: list[ApprovalView]
+    agents: list[AgentView]
+    activity: list[Event]
+    reports: list[Report]
+
+
+def profile(db: DB, active: Active) -> UserProfile:
+    return db.scalars(
+        select(UserProfile).where(UserProfile.owner_id == active.owner_id)
+    ).one()
+
+
+@router.get("/audit", response_model=list[Event])
+def history(
+    db: DB, active: Active, offset: Annotated[int, Query(ge=0)] = 0
+) -> list[AuditLog]:
+    return list(
+        db.scalars(
+            select(AuditLog)
+            .where(AuditLog.owner_id == active.owner_id)
+            .order_by(AuditLog.created_at.desc(), AuditLog.id)
+            .offset(offset)
+            .limit(50)
+        )
+    )
+
+
+T = TypeVar("T", bound=Owned)
+
+
+@router.get("")
+def overview(db: DB, active: Active) -> Dashboard:
+    account = profile(db, active)
+
+    def rows(model: type[T], limit: int | None = None) -> list[T]:
+        return list(
+            db.scalars(
+                select(model)
+                .where(model.owner_id == active.owner_id)
+                .order_by(model.created_at.desc(), model.id)
+                .limit(limit)
+            )
+        )
+
+    return Dashboard.model_validate(
+        dict(
+            today=now().astimezone(ZoneInfo(account.timezone)).date(),
+            preferences=account.preferences,
+            jobs=rows(Opportunity),
+            study=rows(StudyEntry),
+            sources=rows(Bookmark),
+            projects=rows(Project),
+            tasks=rows(Task),
+            approvals=[approval_view(item) for item in rows(Approval)],
+            agents=list(db.scalars(select(Agent).order_by(Agent.key))),
+            activity=history(db, active),
+            reports=rows(ResearchReport, 10),
+        )
+    )
+
+
+@router.put("/preferences")
+def preferences(data: Preferences, db: DB, active: Active) -> Preferences:
+    profile(db, active).preferences = data.model_dump()
+    audit(db, active.owner_id, "preferences.updated")
+    db.commit()
+    return data
+
+
+MODELS: dict[str, type[Owned]] = {
+    "jobs": Opportunity,
+    "study": StudyEntry,
+    "sources": Bookmark,
+    "projects": Project,
+}
+
+
+def lookup(db: DB, active: Active, model: type[T], item_id: UUID) -> T:
+    item = db.scalar(
+        select(model)
+        .where(model.id == item_id, model.owner_id == active.owner_id)
+        .with_for_update()
+    )
+    if not item:
+        raise missing()
+    return item
+
+
+def save(
+    db: DB, active: Active, model: type[T], data: Input, item_id: UUID | None
+) -> T:
+    if item_id is None:
+        item = model(owner_id=active.owner_id, **data.model_dump())
+        db.add(item)
+    else:
+        item = lookup(db, active, model, item_id)
+        for name, value in data.model_dump().items():
+            setattr(item, name, value)
+    try:
+        db.flush()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(
+            409, "This record conflicts with an existing entry. Check the source link."
+        ) from exc
+    action = "updated" if item_id else "created"
+    audit(db, active.owner_id, f"{model.__tablename__}.{action}", item.id)
+    db.commit()
+    return item
+
+
+@router.post("/jobs", response_model=JobView)
+def create_job(data: JobData, db: DB, active: Active) -> Opportunity:
+    return save(db, active, Opportunity, data, None)
+
+
+@router.put("/jobs/{item_id}", response_model=JobView)
+def update_job(data: JobData, db: DB, active: Active, item_id: UUID) -> Opportunity:
+    return save(db, active, Opportunity, data, item_id)
+
+
+@router.post("/study", response_model=StudyView)
+def create_study(data: StudyData, db: DB, active: Active) -> StudyEntry:
+    return save_study(data, db, active, None)
+
+
+@router.put("/study/{item_id}", response_model=StudyView)
+def update_study(data: StudyData, db: DB, active: Active, item_id: UUID) -> StudyEntry:
+    return save_study(data, db, active, item_id)
+
+
+def save_study(
+    data: StudyData, db: DB, active: Active, item_id: UUID | None
+) -> StudyEntry:
+    if (
+        data.completed
+        and data.day > now().astimezone(ZoneInfo(profile(db, active).timezone)).date()
+    ):
+        raise HTTPException(422, "A future session cannot be completed.")
+    return save(db, active, StudyEntry, data, item_id)
+
+
+@router.post("/sources", response_model=SourceView)
+def create_bookmark(data: SourceData, db: DB, active: Active) -> Bookmark:
+    return save(db, active, Bookmark, data, None)
+
+
+@router.put("/sources/{item_id}", response_model=SourceView)
+def update_bookmark(
+    data: SourceData, db: DB, active: Active, item_id: UUID
+) -> Bookmark:
+    return save(db, active, Bookmark, data, item_id)
+
+
+@router.post("/projects", response_model=ProjectView)
+def create_project(data: ProjectData, db: DB, active: Active) -> Project:
+    return save(db, active, Project, data, None)
+
+
+@router.put("/projects/{item_id}", response_model=ProjectView)
+def update_project(data: ProjectData, db: DB, active: Active, item_id: UUID) -> Project:
+    return save(db, active, Project, data, item_id)
+
+
+@router.delete("/{section}/{item_id}", status_code=204)
+def remove(
+    section: Literal["jobs", "study", "sources", "projects"],
+    item_id: UUID,
+    db: DB,
+    active: Active,
+) -> None:
+    db.delete(lookup(db, active, MODELS[section], item_id))
+    audit(db, active.owner_id, f"{MODELS[section].__tablename__}.deleted", item_id)
+    db.commit()

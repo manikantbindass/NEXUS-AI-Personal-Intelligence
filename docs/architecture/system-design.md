@@ -2,6 +2,17 @@
 
 [Overview](../../README.md) · [Security model](../security/security-model.md) · [Delivery plan](../roadmap/implementation-roadmap.md)
 
+## Phase 3 command center
+
+The existing authenticated Next.js page now opens [Overview](../../frontend/app/center/overview.tsx). The [dashboard shell](../../frontend/app/dashboard.tsx) keeps the selected module in the URL fragment and the current workspace in memory. An authenticated [FastAPI router](../../backend/app/dashboard.py) returns the workspace on entry, after mutations, when the tab regains visibility and every minute while visible. A failed refresh shows an error and keeps the last snapshot. Global search filters pages and editable records locally. The PDF form stays mounted across module switches so readers can return to the same temporary document.
+
+The snapshot includes the date in the account time zone, preferences, owned tasks and approvals, opportunities, study entries, bookmarks, projects, the last 50 audit events, up to ten recent reports and the shared capability registry. Earlier audit events load in pages of 50. The remaining collections load in full for a personal workspace. Large histories will need pagination and server-side aggregation before a wider rollout.
+
+- The briefing counts unfinished tasks due through today or without a deadline, outstanding study sessions today and pending approvals. The bell uses the saved alert preferences.
+- Study totals count completed sessions only. Accuracy divides total correct answers by total attempted questions on completed entries. A scored entry below 60% is flagged for review. Subject progress counts completed topics out of all recorded topics. Recharts plots daily minutes for the last seven calendar days.
+- Career skill comparisons use case-insensitive, comma-separated terms. References carry a user-selected type, topic, optional publication date, original link and notes. A bookmark never triggers a download. Project progress is entered by the user.
+- The registry indicates available capabilities. The header tracks the current tab’s PDF request from submission to completion or failure. There is no cross-session agent run stream. Only local PDF search runs. The mailbox, provider calendars, job imports, GitHub activity and publication feeds are disconnected. The calendar combines dated tasks and study entries.
+
 ## Phase 2 foundation
 
 Phase 2 extends the local Research Library. The app still uses a single FastAPI process with a separate PDF worker. The web server checks the session with the API before rendering the dashboard. Every private API operation independently verifies the cookie. The public sign-in screen handles account creation and login.
@@ -19,13 +30,14 @@ flowchart LR
 
 ### Database boundary
 
-SQLAlchemy 2 maps the following tables. [Alembic revision 0001](../../backend/migrations/versions/0001_create_account_and_workspace_tables.py) defines the schema and registry seed. All application rows have UUIDs and creation and update timestamps.
+SQLAlchemy 2 maps the following tables. [Alembic revision 0001](../../backend/migrations/versions/0001_create_account_and_workspace_tables.py) defines the initial schema and registry seed. [Revision 0002](../../backend/migrations/versions/0002_command_center_records.py) adds workspace records, preferences, task categories and optional deadlines. All application rows have UUIDs and creation and update timestamps.
 
 | Tables | Ownership and behavior |
 | --- | --- |
 | `users`, `sessions` | Unique normalized email and Argon2id password hash. Sessions reference a user, store a unique token digest and track both deadlines. These tables support identity lookup before owner context exists. |
 | `agents` | Shared read-only registry. Only research is enabled. |
 | `user_profiles`, `tasks` | One profile per user. Owner and completion indexes support private task queries. |
+| `opportunities`, `study_entries`, `bookmarks`, `projects` | Private planning and reading records. Job URLs are unique per owner. Study entries are indexed by owner and day. |
 | `approvals`, `audit_logs` | A request stores its action, owner, task snapshot, status, expiry and decision time. Audit rows record event type, owner if known and optional target ID. |
 | `conversations`, `messages` | A composite foreign key requires the message and conversation to have the same owner. No chat endpoint yet. |
 | `research_reports`, `knowledge_documents` | Agent-linked reports and per-owner document hashes are schema foundations. Local search does not populate these tables. |
@@ -109,6 +121,6 @@ Use unique execution keys and transactional state transitions to prevent duplica
 
 ## Interface and deployment plan
 
-Expand the local Research Library into an overview, seven specialist views, knowledge base, calendar, task manager, approval center, audit logs and settings. The overview should summarize priorities, openings, applications, exam progress, current affairs, research, GitHub activity and pending approvals from actual records. Add shadcn/ui controls and Recharts when interactive reporting requires them.
+The command center now includes twelve views, shared controls and a Recharts study chart. Future provider panels must distinguish locally entered records, verified imports and generated analysis. Preserve the existing disconnected states when authorization expires or a provider is unavailable.
 
-Before any public rollout, replace loopback URLs with authenticated HTTPS routing. Provision managed PostgreSQL with pgvector, Redis, private object storage, a secret manager and monitoring. Deploy Next.js to Vercel and the API, workers and a single Beat scheduler to Render or AWS. Run migrations once, verify backups, smoke-test health and permissions, and retain a tested rollback release. No cloud resources are provisioned in Phase 1.
+Before any public rollout, replace loopback URLs with authenticated HTTPS routing. Provision managed PostgreSQL with pgvector, Redis, private object storage, a secret manager and monitoring. Deploy Next.js to Vercel and the API, workers and a single Beat scheduler to Render or AWS. Run migrations once, verify backups, smoke-test health and permissions, and retain a tested rollback release. No cloud resources are provisioned through Phase 3.

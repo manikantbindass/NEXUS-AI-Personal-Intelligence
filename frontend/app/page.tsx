@@ -7,16 +7,36 @@ export default async function Home() {
   const token = (await cookies()).get("nexus_session")?.value;
   if (!token || !/^[\w-]{43}$/.test(token)) redirect("/login");
   const origin = process.env.INTERNAL_API_URL || API;
-  const response = await fetch(origin + "/profile", {
-    headers: { Cookie: "nexus_session=" + token },
-    cache: "no-store",
-    signal: AbortSignal.timeout(8000),
-    redirect: "error",
-  }).catch(() => null);
+  const signal = AbortSignal.timeout(8000);
+  const readProfile = () =>
+    fetch(origin + "/profile", {
+      headers: { Cookie: "nexus_session=" + token },
+      cache: "no-store",
+      signal,
+      redirect: "error",
+    }).catch(() => null);
+  let response = await readProfile();
+  // One retry for a transient read failure under the same time budget.
+  // Never retry a rejected session, rate limit or mutation.
+  if (!signal.aborted && (!response || [502, 503, 504].includes(response.status))) {
+    await response?.body?.cancel();
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    if (!signal.aborted) response = await readProfile();
+  }
   if (response?.status === 401) redirect("/login");
-  if (!response?.ok) return <div className="panel my-12 p-8" role="alert">
-    <h1>Workspace unavailable</h1>
-    <p>Check the local API and database, then refresh this page.</p>
-  </div>;
-  return <Dashboard initial={await response.json()}/>;
+  if (!response?.ok)
+    return (
+      <div className="panel my-12 p-8" role="alert">
+        <h1>Workspace unavailable</h1>
+        <p>
+          {response?.status === 429
+            ? "Too many requests. Wait one minute before retrying."
+            : "Check the local API and database, then refresh this page."}
+        </p>
+        <form method="get" action="/">
+          <button className="primary mt-4">Try again</button>
+        </form>
+      </div>
+    );
+  return <Dashboard initial={await response.json()} />;
 }

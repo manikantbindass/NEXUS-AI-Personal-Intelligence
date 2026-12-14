@@ -1,108 +1,188 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CheckCheck, ListChecks, Pencil, Plus, Trash2 } from "lucide-react";
-import Hero from "./hero";
-import { request } from "./api";
+import { clock, matches, pretty, useCenter, type Task } from "./center/data";
+import { Empty, Panel, Title, Search, Status } from "./center/ui";
 
-type Task = { id: string; title: string; completed: boolean };
-type Approval = {
-  id: string; status: string; expires_at: string;
-  snapshot: {id: string; title: string}[];
-};
-
-async function pages<T>(path: string) {
-  const rows: T[] = [];
-  for (;;) {
-    const batch = await request<T[]>(path + "?offset=" + rows.length);
-    rows.push(...batch);
-    if (batch.length < 50) return rows;
-  }
+export function TaskRow({ task: t }: { task: Task }) {
+  const { data, edit, busy, run } = useCenter();
+  const [changing, setChanging] = useState<boolean>();
+  return (
+    <div className="task">
+      <label className={t.completed ? "line-through muted" : ""}>
+        <input
+          type="checkbox"
+          checked={changing ?? t.completed}
+          disabled={busy}
+          onChange={async () => {
+            setChanging(!t.completed);
+            await run("/tasks/" + t.id, "PATCH", { completed: !t.completed });
+            setChanging(undefined);
+          }}
+        />
+        <span>
+          {t.title}
+          {t.due_date && (
+            <small className={t.due_date < data.today && !t.completed ? "late" : ""}>
+              {t.due_date === data.today ? "Today" : pretty(t.due_date)}
+            </small>
+          )}
+        </span>
+      </label>
+      <Status>{t.category}</Status>
+      <button
+        aria-label={"Edit " + t.title}
+        disabled={busy}
+        onClick={() => edit({ section: "tasks", item: t })}
+      >
+        <Pencil size={15} />
+      </button>
+      <button
+        aria-label={"Delete " + t.title}
+        disabled={busy}
+        onClick={() => {
+          if (window.confirm("Delete this task? " + t.title)) void run("/tasks/" + t.id, "DELETE");
+        }}
+      >
+        <Trash2 size={15} />
+      </button>
+    </div>
+  );
 }
 
-async function load() {
-  const [tasks, reviews] = await Promise.all([pages<Task>("/tasks"), pages<Approval>("/approvals")]);
-  return {tasks, reviews};
-}
-
-export default function Tasks() {
-  const [data, setData] = useState<{tasks: Task[]; reviews: Approval[]}>();
+export default function Tasks({ reviewsOnly }: { reviewsOnly: boolean }) {
+  const { user, data, busy, run, search } = useCenter();
   const [title, setTitle] = useState("");
-  const [edit, setEdit] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    load().then(setData).catch(e => setError(e.message));
-  }, []);
-
-  async function change(path: string, method = "POST", body?: object, toggle?: Task) {
-    if (busy) return;
-    setBusy(true);
-    setError("");
-    if (toggle && data) {
-      setData({...data,tasks:data.tasks.map(t=>t.id === toggle.id ? {...t,completed:!t.completed} : t)});
-    }
-    try {
-      await request(path, method, body);
-      if (!toggle) {
-        setEdit("");
-        setTitle("");
-      }
-      setData(await load());
-    } catch(e) {
-      if (toggle) setData(data);
-      setError((e as Error).message);
-      await load().then(setData).catch(() => {});
-    } finally { setBusy(false); }
-  }
-
-  const pending = data?.reviews.filter(r=>r.status === "pending") || [];
-  return <>
-    <Hero label="Personal workspace" title="Tasks & approvals" subtitle="Keep track of your work and review completed tasks before clearing them."/>
-    {error && <p className="error mb-4" role="alert">{error} <button className="underline" onClick={()=>window.location.reload()}>Reload</button></p>}
-    {!data && !error && <p role="status">Loading tasks…</p>}
-    {data && <div className="grid lg:grid-cols-[3fr_2fr] gap-5 pb-10">
-      <section className="panel form-panel">
-        <h2><ListChecks/> My tasks</h2>
-        <form className="flex gap-2 my-5" onSubmit={e=>{
-          e.preventDefault();
-          void change(edit ? "/tasks/"+edit : "/tasks", edit ? "PATCH" : "POST", {title});
-        }}>
-          <input aria-label="Task title" placeholder="Add a task" value={title} onChange={e=>setTitle(e.target.value)} required maxLength={180}/>
-          <button className="primary" disabled={busy || !title.trim()}>{edit ? "Save" : <><Plus size={16}/>Add</>}</button>
-          {edit && <button type="button" onClick={()=>{setEdit("");setTitle("");}}>Cancel</button>}
-        </form>
-        {!data.tasks.length && <p className="muted">No tasks yet. Add one above to get started.</p>}
-        {data.tasks.map(t=><div key={t.id} className="task">
-          <label className={t.completed ? "line-through muted" : ""}>
-            <input type="checkbox" checked={t.completed} disabled={busy} onChange={()=>change("/tasks/"+t.id,"PATCH",{completed:!t.completed},t)}/>
-            {t.title}
-          </label>
-          <button aria-label={"Edit "+t.title} disabled={busy} onClick={()=>{setTitle(t.title);setEdit(t.id);}}><Pencil size={16}/></button>
-          <button aria-label={"Delete "+t.title} disabled={busy} onClick={()=>{
-            if(window.confirm("Delete this task? "+t.title)) void change("/tasks/"+t.id,"DELETE");
-          }}><Trash2 size={16}/></button>
-        </div>)}
-        {data.tasks.some(t=>t.completed) && !pending.length && <button className="mt-5 accent underline" disabled={busy}
-          onClick={()=>change("/approvals","POST",{action:"tasks.clear_completed"})}>Review completed tasks</button>}
-      </section>
-      <section className="panel form-panel">
-        <h2><CheckCheck/> Approval center</h2>
-        {!pending.length && <p className="mt-5 muted">No pending requests.</p>}
-        {pending.map(r=><article key={r.id} className="my-5">
-          <h3 className="font-semibold">Delete these completed tasks?</h3>
-          <p className="text-sm muted mt-2">Requested by you · Local tasks · Permanent deletion</p>
-          <ul className="my-4 list-disc pl-6 wrap-anywhere">{r.snapshot.map(t=><li key={t.id}>{t.title}</li>)}</ul>
-          <p className="text-sm muted">Expires at {new Date(r.expires_at).toLocaleTimeString()}</p>
-          <div className="flex gap-4 mt-3">
-            <button className="primary" disabled={busy} onClick={()=>change("/approvals/"+r.id+"/decision","POST",{decision:"approve"})}>Approve deletion</button>
-            <button disabled={busy} onClick={()=>change("/approvals/"+r.id+"/decision","POST",{decision:"reject"})}>Reject</button>
-          </div>
-        </article>)}
-        {data.reviews.filter(r=>r.status!=="pending").slice(0,5).map(r=>
-          <p key={r.id} className="text-sm muted mt-4">Clear completed tasks ({r.snapshot.length}) · {r.status}</p>)}
-      </section>
-    </div>}
-  </>;
+  const pending = data.approvals.filter((r) => r.status === "pending");
+  const found = data.tasks.filter((t) => matches(search, t.title, t.category));
+  const history = data.approvals.filter((r) => r.status !== "pending");
+  const requestReview = data.tasks.some((t) => t.completed) && !pending.length && (
+    <button
+      className="outline mt-4"
+      disabled={busy}
+      onClick={() => run("/approvals", "POST", { action: "tasks.clear_completed" })}
+    >
+      Review completed tasks
+    </button>
+  );
+  return (
+    <div className="stack">
+      {reviewsOnly ? (
+        <Title name="Approvals" description="Review exact changes and previous decisions." />
+      ) : (
+        <Title
+          name="Tasks"
+          description="Manage your priorities and deadlines."
+          add={{ section: "tasks" }}
+          label="Add with deadline"
+        />
+      )}
+      <div className="split">
+        {!reviewsOnly && (
+          <Panel title="My tasks" icon={ListChecks}>
+            <form
+              className="filters"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (await run("/tasks", "POST", { title })) setTitle("");
+              }}
+            >
+              <input
+                aria-label="Task title"
+                placeholder="Add a task"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                required
+                maxLength={180}
+              />
+              <button className="primary" disabled={busy || !title.trim()}>
+                <Plus />
+                Add
+              </button>
+            </form>
+            {(search || data.tasks.length > 4) && (
+              <div className="filters">
+                <Search placeholder="Filter tasks" />
+              </div>
+            )}
+            {!found.length && (
+              <Empty>
+                {data.tasks.length
+                  ? "No matching tasks."
+                  : "No tasks yet. Add one above to get started."}
+              </Empty>
+            )}
+            {found.map((t) => (
+              <TaskRow task={t} key={t.id} />
+            ))}
+            {requestReview}
+          </Panel>
+        )}
+        <Panel
+          title="Approval center"
+          icon={CheckCheck}
+          action={<Status>{pending.length} pending</Status>}
+        >
+          {!pending.length && <Empty>No pending requests.</Empty>}
+          {reviewsOnly && requestReview}
+          {pending.map((r) => (
+            <article key={r.id} className="review">
+              <h3>Delete these completed tasks?</h3>
+              <p>Requested by you · Local tasks · High risk · Permanent deletion</p>
+              <ul className="my-4 list-disc pl-6 wrap-anywhere">
+                {r.snapshot.map((t) => (
+                  <li key={t.id}>{t.title}</li>
+                ))}
+              </ul>
+              <p>
+                Expires {clock(r.expires_at, user.timezone)} · {user.timezone}
+              </p>
+              <div className="actions">
+                <button
+                  className="primary"
+                  disabled={busy}
+                  onClick={() =>
+                    run("/approvals/" + r.id + "/decision", "POST", { decision: "approve" })
+                  }
+                >
+                  Approve deletion
+                </button>
+                <button
+                  disabled={busy}
+                  onClick={() => run("/approvals/" + r.id + "/decision", "POST", { decision: "reject" })}
+                >
+                  Reject
+                </button>
+              </div>
+            </article>
+          ))}
+          {!reviewsOnly &&
+            history.slice(0, 5).map((r) => (
+              <p key={r.id} className="record">
+                Clear completed tasks ({r.snapshot.length}) · {r.status}
+              </p>
+            ))}
+        </Panel>
+        {reviewsOnly && (
+          <Panel title="Decision history">
+            {history.map((r) => (
+              <details key={r.id}>
+                <summary>
+                  Clear completed tasks ({r.snapshot.length}) · {r.status}
+                </summary>
+                <p>
+                  {clock(r.decided_at ?? r.expires_at, user.timezone)} · {user.timezone}
+                </p>
+                {r.snapshot.map((t) => (
+                  <p key={t.id}>{t.title}</p>
+                ))}
+              </details>
+            ))}
+            {!history.length && <Empty>No previous decisions.</Empty>}
+          </Panel>
+        )}
+      </div>
+    </div>
+  );
 }

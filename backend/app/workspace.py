@@ -55,7 +55,7 @@ def tasks(db: DB, active: Active, offset: Offset = 0) -> list[Task]:
 
 @router.post("/tasks", status_code=201, response_model=TaskView)
 def create_task(data: TaskCreate, db: DB, active: Active) -> Task:
-    item = Task(owner_id=active.owner_id, title=data.title)
+    item = Task(owner_id=active.owner_id, **data.model_dump())
     db.add(item)
     db.flush()
     audit(db, active.owner_id, "task.created", item.id)
@@ -80,8 +80,10 @@ def task(task_id: UUID, db: DB, active: Active) -> Task:
 def edit_task(task_id: UUID, data: TaskUpdate, db: DB, active: Active) -> TaskView:
     item = owned_task(db, active, task_id, True)
     changes = data.model_dump(exclude_unset=True)
-    if not changes or None in changes.values():
-        raise HTTPException(422, "Provide a title or completion state.")
+    if not changes or any(v is None and k != "due_date" for k, v in changes.items()):
+        raise HTTPException(
+            422, "Provide a title, completion state, category or deadline."
+        )
     for field, value in changes.items():
         setattr(item, field, value)
     audit(db, active.owner_id, "task.updated", item.id)

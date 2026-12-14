@@ -7,11 +7,11 @@
 </h1>
 
 <p align="center">
-  <strong>Phase 2 · Private workspaces</strong> &nbsp; / &nbsp; Next.js + FastAPI + PostgreSQL &nbsp; / &nbsp; No model key required
+  <strong>Phase 3 · Personal command center</strong> &nbsp; / &nbsp; Next.js + FastAPI + PostgreSQL &nbsp; / &nbsp; No model key required
 </p>
 <p align="center">
   <a href="#quick-start">Quick start</a> &nbsp; · &nbsp;
-  <a href="#a-morning-with-nexus-intelligence">Daily briefing</a> &nbsp; · &nbsp;
+  <a href="#inside-the-command-center">Command center</a> &nbsp; · &nbsp;
   <a href="#agent-roadmap">Seven agents</a> &nbsp; · &nbsp;
   <a href="#deployment-checklist">Setup checklist</a> &nbsp; · &nbsp;
   <a href="#student-budget">Budget</a> &nbsp; · &nbsp;
@@ -23,12 +23,41 @@
 
 NEXUS AI is a personal workspace for students and early-career developers balancing exam preparation, job applications and software projects. The first tool, **Research Library**, helps you find the exact page behind a fact in your notes, a technical manual or an RBI report.
 
-**Today you can sign in, search a local PDF and manage your own tasks.** Review completed tasks before clearing them, change your display name or time zone, and manage your password and session. The [roadmap](docs/roadmap/implementation-roadmap.md) describes seven planned specialists. No external account or model provider is connected.
+**Start on Overview.** See what needs attention today, add a task with a deadline, or check how much study time you logged this week. Use **Ctrl K** or **⌘ K** to find a page or reopen a record. The briefing summarizes your own records using the date in your profile time zone.
 
-![The NEXUS AI Research Library with a PDF drop area, keyword search and passages panel](docs/research-library.png)
+![Overview with priorities, upcoming deadlines, a seven-day study chart and account activity](docs/command-center.png)
+
+*Screenshots use an isolated browser test account with example tasks and study sessions. A new account starts empty.*
+
+### Inside the command center
+
+[Phase 3 delivery report](docs/phase-3-completion.md) · [Database upgrade](docs/setup/local-development.md#apply-migrations)
+
+| Page | What you can do today |
+| --- | --- |
+| Overview | Review priorities, study totals, pending approvals, enabled capabilities, recent activity and any saved reports. |
+| Tasks | Add, edit, categorize, complete and delete private tasks. Send a batch of completed tasks for review. |
+| Career Intelligence | Save jobs with original links, filter roles, track application stages and record interview notes. Compare comma-separated skills with Settings using exact, case-insensitive matching. |
+| GATE Preparation | Plan study dates, track subject completion, log mocks and revisions, and inspect entries below 60% accuracy. Only completed sessions add minutes. |
+| RBI Intelligence | Sort your policy and financial references by publication date. Filter by topic, format or saved status. All entries are unverified, with an explicit label for AI analysis. |
+| Developer Intelligence | Track portfolio progress, technologies, repository links, documentation and coding tasks. |
+| Research Library | Search one local PDF and maintain a separate catalog of references, dates, notes and tags. |
+| Inbox | Preview mailbox search, read states and categories. Gmail is disconnected. |
+| Calendar | Switch between day and week views of local task deadlines and study sessions. Google events and proposed changes are unavailable. |
+| Approvals | Inspect the proposed deletion, approve or reject it and review previous decisions. |
+| Audit Logs | Filter your account events by action or resource ID and load older entries. |
+| Settings | Update your account, theme, skills, daily target, in-app alerts and research excerpt limit. Review connection status and privacy information. |
+
+Live job discovery, resume scoring, publication feeds, GitHub activity, external calendars, mailbox access and AI orchestration remain outside this release. The [roadmap](docs/roadmap/implementation-roadmap.md) tracks planned work.
 
 <details>
-<summary>Preview the Phase 2 sign-in screen</summary>
+<summary>Explore study tracking, mobile, PDF search and sign-in</summary>
+
+![GATE subject progress, mock results and study history in the test account](docs/study.png)
+
+[Phone dashboard](docs/mobile.png) · [Tablet calendar](docs/calendar.png)
+
+![The NEXUS AI Research Library with a PDF drop area, keyword search and passages panel](docs/research-library.png)
 
 ![Sign-in form for the private workspace](docs/sign-in.png)
 
@@ -36,7 +65,7 @@ NEXUS AI is a personal workspace for students and early-career developers balanc
 
 ## A morning with NEXUS Intelligence
 
-*Illustrative conversation for a future release. Phase 2 does not generate briefings or submit applications.*
+*Illustrative conversation for a future release. Phase 3 summarizes local records. Automated discovery, generated advice and submissions are unavailable.*
 
 > **You**
 >
@@ -65,7 +94,7 @@ I compared your resume with the second role's requirements and drafted the appli
 
 ## Try a search
 
-After [starting the app](#quick-start), choose a PDF with selectable text. Try a few words you expect to see together.
+After [starting the app](#quick-start), open **Research Library** and choose a PDF with selectable text. Try a few words you expect to see together.
 
 | Your document | Try searching for | What to check on the source page |
 | --- | --- | --- |
@@ -76,7 +105,7 @@ After [starting the app](#quick-start), choose a PDF with selectable text. Try a
 NEXUS returns up to five excerpts with matched terms and PDF page numbers. A passage containing both words ranks above one containing just one. If neither appears, the results panel says so. [See how ranking works](#how-search-works).
 
 > [!NOTE]
-> Search looks for exact words in one file at a time. Run OCR separately for image-only scans. The app keeps no document library or query history. Use trusted PDFs on a trusted computer and keep the API local.
+> Search looks for exact words in one file at a time. Run OCR separately for image-only scans. The app saves only the references you enter explicitly. PDF contents and queries remain temporary. Use trusted PDFs on a trusted computer and keep the API local.
 
 ## Quick start
 
@@ -87,7 +116,7 @@ git clone https://github.com/manikantbindass/NEXUS-AI-Personal-Intelligence.git
 cd NEXUS-AI-Personal-Intelligence
 ```
 
-For the Phase 2 preview, use `git switch codex/phase-2-foundation`. Generate a local `.env` **once**. The script refuses to replace an existing file. Keep its encryption key private and stable.
+Use the Phase 3 checkout for this preview. If you already have Phase 2 installed, keep the same database and `.env` and follow the [upgrade instructions](docs/setup/local-development.md#apply-migrations). For a fresh installation, generate a local `.env` **once**. The script refuses to replace an existing file. Keep its encryption key private and stable.
 
 ```sh
 python scripts/init_env.py
@@ -133,9 +162,9 @@ npm ci
 npm run dev
 ```
 
-**3. Open [NEXUS AI](http://127.0.0.1:3001)**, sign in and choose an unlocked PDF with selectable text. The limits are 5 MiB, 100 pages and one million normalized characters. Enter up to 200 characters of search terms. Use **Remove** to clear the chosen source and results.
+**3. Open [NEXUS AI](http://127.0.0.1:3001)**, sign in, open **Research Library** and choose an unlocked PDF with selectable text. The limits are 5 MiB, 100 pages and one million normalized characters. Enter up to 200 characters of search terms. Use **Remove** to clear the chosen source and results.
 
-Under **Tasks**, mark a task complete and choose **Review completed tasks**. Review the proposed deletion and approve or reject it within ten minutes. Edits invalidate the pending request. Under **Account**, use **Extend session** to renew the 30-minute session within its eight-hour maximum.
+Under **Tasks**, mark a task complete and choose **Review completed tasks**. Review the proposed deletion and approve or reject it within ten minutes. Edits invalidate the pending request. Under **Settings**, use **Extend session** to renew the 30-minute session within its eight-hour maximum.
 
 ## How search works
 
@@ -191,7 +220,7 @@ This tracks the project's setup on this branch. Unchecked items are optional or 
 
 ## Student budget
 
-Phase 2 runs on local PostgreSQL without a paid API or hosting plan. Check current limits before provisioning a service.
+Phase 3 runs on local PostgreSQL without a paid API or hosting plan. Check current limits before provisioning a service.
 
 | Component | Start here | Revisit when |
 | --- | --- | --- |
@@ -210,6 +239,10 @@ Phase 2 runs on local PostgreSQL without a paid API or hosting plan. Check curre
 | `POST /v1/auth/{register,login,refresh,logout,password}` | Register or sign in, rotate or revoke a session, or change a password. |
 | `GET / PUT /v1/profile` | Read the signed-in account or update its display name and IANA time zone. |
 | `/v1/tasks` and `/v1/tasks/{id}` | List, create, read, patch and delete owned tasks. |
+| `GET /v1/dashboard` | Read the private workspace, preferences, local date, recent audit events, reports and registry. |
+| `POST /v1/dashboard/{section}` | Create a record in `jobs`, `study`, `sources` or `projects`. Use PUT or DELETE at `/{section}/{id}` under the same prefix. |
+| `PUT /v1/dashboard/preferences` | Replace workspace preferences. |
+| `GET /v1/dashboard/audit?offset=0` | Read up to 50 more events for the signed-in user. |
 | `GET /v1/agents` and `GET /v1/agents/{key}` | Read the shared capability registry. |
 | `/v1/approvals` and `/v1/approvals/{id}` | Create and inspect owned cleanup requests. POST to `/{id}/decision` to approve or reject. |
 | `POST /v1/research/search` | Send raw PDF bytes with `Content-Type: application/pdf`. Use percent-encoded UTF-8 values for `X-Filename` and `X-Query`. Returns filename, page count, distinct term count and citations. |
@@ -241,7 +274,7 @@ npx playwright install chromium
 npm test
 ```
 
-Playwright starts both services and tests desktop and phone layouts against a generated PDF. Set `BROWSER_CHANNEL=chrome` to use installed Chrome instead. Set `CAPTURE_README=1` to refresh the screenshot. `NEXT_TELEMETRY_DISABLED=1` disables Next.js telemetry.
+Playwright starts both services, exercises the dashboard at desktop, tablet and phone widths, and searches a generated PDF. Set `BROWSER_CHANNEL=chrome` to use installed Chrome instead. Set `CAPTURE_README=1` to refresh the screenshots with isolated test fixtures. `NEXT_TELEMETRY_DISABLED=1` disables Next.js telemetry.
 
 ## Troubleshooting
 
@@ -251,7 +284,7 @@ Playwright starts both services and tests desktop and phone layouts against a ge
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) before editing. Use a feature branch, include tests and documentation, and open a pull request with check results. Phase 3 retrieval and orchestration require separate approval.
+Read [AGENTS.md](AGENTS.md) before editing. Use a feature branch, include tests and documentation, and open a pull request with check results. Phase 4 orchestration requires separate approval.
 
 <p align="center">
   <a href="#nexus-ai">Back to top ↑</a> &nbsp; · &nbsp;

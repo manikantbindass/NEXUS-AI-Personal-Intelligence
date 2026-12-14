@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
@@ -63,6 +63,7 @@ class UserProfile(Owned):
     __table_args__ = (UniqueConstraint("owner_id"),)
     display_name: Mapped[str] = mapped_column(String(80))
     timezone: Mapped[str] = mapped_column(String(64), default="Asia/Kolkata")
+    preferences: Mapped[dict[str, object]] = mapped_column(JSONB, server_default="{}")
 
 
 class LoginSession(Owned):
@@ -108,6 +109,8 @@ class Task(Owned):
     )
     title: Mapped[str] = mapped_column(String(180))
     completed: Mapped[bool] = mapped_column(default=False)
+    due_date: Mapped[date | None]
+    category: Mapped[str] = mapped_column(String(24), server_default="Personal")
 
 
 class ResearchReport(Owned):
@@ -164,3 +167,61 @@ class KnowledgeDocument(Owned):
     filename: Mapped[str] = mapped_column(String(255))
     sha256: Mapped[str] = mapped_column(String(64))
     pages: Mapped[int]
+
+
+class Opportunity(Owned):
+    __tablename__ = "opportunities"
+    __table_args__ = (UniqueConstraint("owner_id", "url"),)
+    title: Mapped[str]
+    company: Mapped[str]
+    location: Mapped[str]
+    mode: Mapped[str]
+    experience: Mapped[str]
+    skills: Mapped[str]
+    url: Mapped[str]
+    description: Mapped[str]
+    status: Mapped[str]
+    notes: Mapped[str]
+
+
+class StudyEntry(Owned):
+    __tablename__ = "study_entries"
+    __table_args__ = (
+        Index("ix_study_schedule", "owner_id", "day"),
+        CheckConstraint(
+            "correct >= 0 AND correct <= questions AND minutes >= 0",
+            name="valid_study_metrics",
+        ),
+    )
+    subject: Mapped[str]
+    title: Mapped[str]
+    day: Mapped[date]
+    kind: Mapped[str]
+    completed: Mapped[bool]
+    minutes: Mapped[int]
+    questions: Mapped[int]
+    correct: Mapped[int]
+
+
+class Bookmark(Owned):
+    """User-entered reading list. No automatic downloads or document storage."""
+
+    __tablename__ = "bookmarks"
+    title: Mapped[str]
+    category: Mapped[str]
+    kind: Mapped[str]
+    source: Mapped[str]
+    url: Mapped[str]
+    published: Mapped[date | None]
+    tags: Mapped[str]
+    notes: Mapped[str]
+    saved: Mapped[bool]
+
+
+class Project(Owned):
+    __tablename__ = "projects"
+    title: Mapped[str]
+    stack: Mapped[str]
+    url: Mapped[str]
+    documentation: Mapped[str]
+    progress: Mapped[int]

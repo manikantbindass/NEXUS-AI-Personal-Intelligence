@@ -1,10 +1,14 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { ArrowRight, LockKeyhole, UserRoundPlus } from "lucide-react";
 import { request } from "../api";
 
+const subscribe = () => () => {};
+
 export default function Login() {
+  // Wait for React's submit and click handlers before enabling the form.
+  const ready = useSyncExternalStore(subscribe, () => true, () => false);
   const [join, setJoin] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -36,15 +40,15 @@ export default function Login() {
             d={`M-10 ${62+i*3} C110 ${255-i*9} 162 ${-85+i*8} 266 ${66+i*2} S420 ${150-i*5} 500 ${53+i*3}`}/>)}
       </svg>
     </section>
-    <form className="panel form-panel" onSubmit={submit}>
+    <form className="panel form-panel" method="post" onSubmit={submit}>
       <h2>{join ? <UserRoundPlus/> : <LockKeyhole/>}{join ? "Create an account" : "Sign in"}</h2>
       {join && <label>Display name<input name="display_name" required maxLength={80} autoComplete="name"/></label>}
       <label>Email<input name="email" type="email" required maxLength={254} autoComplete="email"/></label>
       <label>Password<input name="password" type="password" required minLength={join ? 12 : 1} maxLength={128} autoComplete={join ? "new-password" : "current-password"}/></label>
       {join && <p className="muted text-xs mt-2">Use 12–128 characters.</p>}
       {error && <p role="alert" className="error">{error}</p>}
-      <button className="submit" disabled={busy}>{busy ? "Please wait…" : join ? "Create account" : "Sign in"}<ArrowRight size={17}/></button>
-      <button type="button" disabled={busy} className="accent block mx-auto text-sm mt-6"
+      <button className="submit" disabled={!ready || busy}>{busy ? "Please wait…" : join ? "Create account" : "Sign in"}<ArrowRight size={17}/></button>
+      <button type="button" disabled={!ready || busy} className="accent block mx-auto text-sm mt-6"
         onClick={()=>{setJoin(!join);setError("");}}>{join ? "Already registered? Sign in" : "New here? Create an account"}</button>
     </form>
   </div>;
