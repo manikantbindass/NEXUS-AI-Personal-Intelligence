@@ -1,5 +1,8 @@
 "use client";
 
+import { GoogleCalendar, GoogleSettings, Sync } from "./google";
+import { Mailbox } from "./mail";
+
 import { useState } from "react";
 import {
   CalendarDays,
@@ -27,7 +30,11 @@ export function Calendar() {
     <div className="stack">
       <Title
         name="Calendar"
-        description={"Local dates · " + user.timezone}
+        description={
+          "Local dates · " +
+          user.timezone +
+          (data.google.connected ? " · Primary calendar · " + data.google.preferences.timezone : "")
+        }
         add={{ section: "tasks", defaults: { due_date: active } }}
         label="New deadline"
       />
@@ -51,6 +58,11 @@ export function Calendar() {
         </div>
         <div className={week ? "week" : "single-day"}>
           {days.map((day) => {
+            const events = data.google.connected
+              ? data.google.events.filter(
+                  (e) => e.start.slice(0, 10) <= day && e.end.slice(0, 19) > day + "T00:00:00",
+                )
+              : [];
             const tasks = data.tasks.filter((t) => t.due_date === day);
             const study = data.study.filter((t) => t.day === day);
             return (
@@ -88,7 +100,18 @@ export function Calendar() {
                     </small>
                   </button>
                 ))}
-                {!tasks.length && !study.length && <small>Free</small>}
+                {events.map((e) => (
+                  <div className="date-item google-date" key={e.id}>
+                    {e.title}
+                    <small>
+                      {e.conflict && "Conflict · "}
+                      {e.all_day ? "All day" : e.start.slice(11, 16) + " – " + e.end.slice(11, 16)}
+                    </small>
+                  </div>
+                ))}
+                {!tasks.length && !study.length && !events.length && (
+                  <small>{data.google.connected ? "No entries" : "Free"}</small>
+                )}
                 <button
                   className="add-day"
                   aria-label={"Plan study on " + day}
@@ -123,33 +146,50 @@ export function Calendar() {
             <Empty>No upcoming local events.</Empty>
           )}
       </Panel>
-      <Offline>
-        Google Calendar is disconnected. External events and proposed calendar changes are unavailable.
-      </Offline>
+      {data.google.connected ? (
+        <GoogleCalendar />
+      ) : (
+        <Offline>
+          Google Calendar is disconnected. External events and proposed calendar changes are unavailable.
+        </Offline>
+      )}
     </div>
   );
 }
 
 export function InboxView() {
+  const { data } = useCenter();
   const [category, choose] = useState(""),
     [status, setStatus] = useState("");
   return (
     <div className="stack">
       <Title name="Inbox" description="Email summaries, interview invitations and deadlines." />
-      <Offline>Gmail disconnected. NEXUS has no access to your messages.</Offline>
-      <Panel title="Message summaries" icon={Inbox}>
-        <div className="filters">
-          <Search placeholder="Search email summaries" />
-          <Filter
-            name="All categories"
-            value={category}
-            change={choose}
-            options={["Important", "Interviews", "Deadlines", "Academic"]}
-          />
-          <Filter name="Read status" value={status} change={setStatus} options={["Unread", "Read"]} />
-        </div>
-        <Empty icon={Inbox}>Email search and read states require a connected mailbox.</Empty>
-      </Panel>
+      {data.google.connected ? (
+        <Mailbox />
+      ) : (
+        <>
+          <Offline>Gmail disconnected. NEXUS has no access to your messages.</Offline>
+          <Sync />
+          <Panel title="Message summaries" icon={Inbox}>
+            <div className="filters">
+              <Search placeholder="Search email summaries" />
+              <Filter
+                name="All categories"
+                value={category}
+                change={choose}
+                options={["Important", "Interviews", "Deadlines", "Academic"]}
+              />
+              <Filter
+                name="Read status"
+                value={status}
+                change={setStatus}
+                options={["Unread", "Read"]}
+              />
+            </div>
+            <Empty icon={Inbox}>Email search and read states require a connected mailbox.</Empty>
+          </Panel>
+        </>
+      )}
     </div>
   );
 }
@@ -230,6 +270,7 @@ export function Settings({ update }: { update: (user: Profile) => void }) {
   return (
     <div className="stack">
       <Title name="Settings" description="Manage your profile, account and workspace." />
+      <GoogleSettings />
       <Account user={user} update={update} />
       <div className="split">
         <Panel title="Workspace preferences" icon={Settings2}>
@@ -292,7 +333,7 @@ export function Settings({ update }: { update: (user: Profile) => void }) {
         </Panel>
         <div className="stack">
           <Panel title="Connected applications" icon={PlugZap}>
-            {["Google Calendar", "Gmail", "Google Drive", "GitHub"].map((name) => (
+            {["Google Drive", "GitHub"].map((name) => (
               <div key={name} className="record">
                 {name}
                 <small>Disconnected</small>

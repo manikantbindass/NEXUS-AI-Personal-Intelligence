@@ -14,9 +14,12 @@ from sqlalchemy.orm import Session
 from app import database
 from app.auth import now
 from app.dashboard import Preferences
+from app.google.client import linked
 from app.models import (
     Agent,
     Bookmark,
+    GoogleMail,
+    GoogleState,
     Opportunity,
     Owned,
     Project,
@@ -25,11 +28,18 @@ from app.models import (
     UserProfile,
 )
 
+from . import google_tools
 from .plan import Evidence, Result, Step, TaskInput, permitted
 
 T = TypeVar("T", bound=Owned)
 
 SCOPES: dict[str, set[type[Owned]]] = {
+    "email.summary": {GoogleMail, GoogleState},
+    "email.draft": {GoogleMail, GoogleState},
+    "career.interview": set(),
+    "career.mail": set(),
+    "productivity.calendar": {GoogleState},
+    "productivity.event": {GoogleState},
     "career.list": {Opportunity},
     "career.rank": {Opportunity, UserProfile},
     "career.strategy": set(),
@@ -282,6 +292,12 @@ def companies(ctx: Context, data: TaskInput) -> Result:
 
 
 HANDLERS: dict[str, Callable[[Context, TaskInput], Result]] = {
+    "email.summary": google_tools.email,
+    "email.draft": google_tools.email,
+    "career.interview": google_tools.interview,
+    "career.mail": google_tools.career,
+    "productivity.calendar": google_tools.calendar,
+    "productivity.event": google_tools.calendar,
     "career.list": jobs,
     "career.rank": rank,
     "career.strategy": strategy,
@@ -300,6 +316,12 @@ def invoke(owner: UUID, step: Step, data: TaskInput) -> Result:
         db.execute(text("SET LOCAL statement_timeout = '2500ms'"))
         database.set_owner(db, owner)
         enabled = set(db.scalars(select(Agent.key).where(Agent.enabled)))
+        if GoogleState in SCOPES.get(step.tool, set()):
+            if not linked(db, owner):
+                raise google_tools.Unavailable(
+                    "Gmail and Google Calendar are disconnected. Connect in Settings."
+                )
+            enabled.add("email")
         if not permitted(step, data.instruction, enabled) or step.tool not in HANDLERS:
             raise PermissionError
         return Result.model_validate(

@@ -7,7 +7,7 @@
 </h1>
 
 <p align="center">
-  <strong>Phase 4 · Central AI orchestrator</strong> &nbsp; / &nbsp; Next.js + FastAPI + PostgreSQL &nbsp; / &nbsp; No model key required
+  <strong>Phase 5 · Gmail and Google Calendar</strong> &nbsp; / &nbsp; Next.js + FastAPI + PostgreSQL &nbsp; / &nbsp; No model key required
 </p>
 <p align="center">
   <a href="#quick-start">Quick start</a> &nbsp; · &nbsp;
@@ -30,6 +30,22 @@ NEXUS AI is a personal workspace for students and early-career developers balanc
 
 *Screenshots use an isolated browser test account with example tasks and study sessions. A new account starts empty.*
 
+## Gmail and Google Calendar
+
+**Optional and disconnected by default.** [Configure a Google test account](docs/google-setup.md), then open **Settings → Google workspace → Connect Google** and select **Sync now**. Start with read-only permissions. This checkout has been tested with simulated Google responses. Live consent and API behavior still need an authorized test account.
+
+| Ask the Assistant | What happens after sync |
+| --- | --- |
+| “Summarize my important emails from today.” | See short excerpts from cached mail, sender evidence and the sync time. |
+| “Find interview invitations in my emails and prepare a preparation plan.” | Email identifies invitations, Career suggests preparation and Productivity checks the primary calendar for free blocks. |
+| “Create a study event for tomorrow at 7 AM.” | Review an editable one-hour suggestion. Only the separate approval screen can create the event. |
+
+Choose the briefing time and study window in Settings. Overview shows important unread mail, likely outstanding career responses, interviews and conflicts. The default time zone is Asia/Kolkata. Automatic sync is opt-in and requires the local API to be running.
+
+**Before sending**, verify the recipient, subject and entire message. A local draft never creates a Gmail draft. Sending mail and adding events each require an additional permission and a ten-minute review of the exact action. See [Google permissions](docs/google-setup.md#configure-google-cloud) and [data retention](docs/security/security-model.md#google-data).
+
+[Desktop setup](docs/google-setup-desktop.png) · [Phone setup](docs/google-setup-phone.png) · [Phase 5 verification report](docs/phase-5-completion.md)
+
 ## Ask NEXUS
 
 Open **Assistant** after signing in. Start with **“Plan GATE revision and tomorrow’s priorities.”** NEXUS runs the study and task checks in parallel, then shows the plan, selected agents, status and sources. Follow up with **“What about today?”** to change the date. The default setup works locally without a model key.
@@ -44,7 +60,7 @@ For a dependent workflow, ask **“Find suitable jobs and prepare an application
 
 ### Inside the command center
 
-[Phase 4 delivery report](docs/phase-4-completion.md) · [Phase 3 report](docs/phase-3-completion.md) · [Database upgrade](docs/setup/local-development.md#phase-4-upgrade)
+[Phase 4 delivery report](docs/phase-4-completion.md) · [Phase 3 report](docs/phase-3-completion.md) · [Database upgrade](docs/setup/local-development.md#phase-5-upgrade)
 
 | Page | What you can do today |
 | --- | --- |
@@ -56,13 +72,13 @@ For a dependent workflow, ask **“Find suitable jobs and prepare an application
 | RBI Intelligence | Sort your policy and financial references by publication date. Filter by topic, format or saved status. All entries are unverified, with an explicit label for AI analysis. |
 | Developer Intelligence | Track portfolio progress, technologies, repository links, documentation and coding tasks. |
 | Research Library | Search one local PDF and maintain a separate catalog of references, dates, notes and tags. |
-| Inbox | Preview mailbox search, read states and categories. Gmail is disconnected. |
-| Calendar | Switch between day and week views of local task deadlines and study sessions. Google events and proposed changes are unavailable. |
-| Approvals | Inspect the proposed deletion, approve or reject it and review previous decisions. |
+| Inbox | Search synced summaries by sender or subject, filter by category, view text and prepare replies. |
+| Calendar | Switch between day and week views of local task deadlines and study sessions. Optionally include primary calendar events, conflicts, study suggestions and creation reviews. |
+| Approvals | Review completed-task deletions, email sends and event creation. Approve or reject each action separately. |
 | Audit Logs | Filter your account events by action or resource ID and load older entries. |
 | Settings | Update your account, theme, skills, daily target, in-app alerts and research excerpt limit. Review connection status and privacy information. |
 
-Live job discovery, resume scoring, publication feeds, GitHub activity, external calendars, mailbox access and generative document retrieval remain outside this release. The [roadmap](docs/roadmap/implementation-roadmap.md) tracks planned work.
+Live job discovery, resume scoring, publication feeds, GitHub activity and generative document retrieval remain outside this release. The [roadmap](docs/roadmap/implementation-roadmap.md) tracks planned work.
 
 <details>
 <summary>Explore study tracking, mobile, PDF search and sign-in</summary>
@@ -79,7 +95,7 @@ Live job discovery, resume scoring, publication feeds, GitHub activity, external
 
 ## A morning with NEXUS Intelligence
 
-*Illustrative conversation for a future release. Phase 4 works with local records. Automated discovery, generated advice and submissions are unavailable.*
+*Illustrative conversation for a future release. Automated job discovery, external news feeds, generated practice sets and application submission remain unavailable.*
 
 > **You**
 >
@@ -130,7 +146,7 @@ git clone https://github.com/manikantbindass/NEXUS-AI-Personal-Intelligence.git
 cd NEXUS-AI-Personal-Intelligence
 ```
 
-Use the Phase 4 checkout for this preview. If you already have Phase 2 or 3 installed, keep the same database and `.env` and follow the [upgrade instructions](docs/setup/local-development.md#apply-migrations). For a fresh installation, generate a local `.env` **once**. The script refuses to replace an existing file. Keep its encryption key private and stable.
+Use the Phase 5 checkout for this preview. If you already have Phase 2, 3 or 4 installed, keep the same database and `.env` and follow the [upgrade instructions](docs/setup/local-development.md#apply-migrations). For a fresh installation, generate a local `.env` **once**. The script refuses to replace an existing file. Keep its encryption key private and stable.
 
 ```sh
 python scripts/init_env.py
@@ -200,14 +216,14 @@ The match count measures word overlap. It cannot establish whether a passage ans
 | Agent | Current capability | Still unavailable |
 | --- | --- | --- |
 | Research | Saved reference search and separate local PDF citations | Web discovery and generative RAG |
-| Career | Saved job filters, skill overlap, application strategy | Job feeds, resume parsing and submission |
+| Career | Saved jobs, Gmail leads, skill overlap, interview preparation | Job feeds, resume parsing and submission |
 | GATE | Daily targets, planned topics and weak-topic revision | Generated exams and verified question banks |
 | RBI | Dated, user-supplied financial references | Live policy verification |
 | Developer | Local portfolio review and coding priorities | GitHub synchronization |
-| Email | Intent detection and disconnected state | Reading, drafting and sending email |
-| Productivity | Priorities and completed-task review proposals | External calendar changes |
+| Email | Optional Gmail summaries, categories, local drafts and approved sends | Attachment processing and mailbox changes |
+| Productivity | Priorities, task reviews, calendar availability and approved event creation | Event edits and deletion |
 
-Six agents have local capabilities. The optional provider only helps classify unclear requests when the user opts in. Messages, sources and answers persist in the private account, so keep secrets out of chat. See the [security model](docs/security/security-model.md) and [execution limits](docs/architecture/orchestration.md#request-path).
+Six agents have local capabilities. Connecting Google enables Email for that account. The optional provider only helps classify unclear requests when the user opts in. Messages, sources and answers persist in the private account, so keep secrets out of chat. See the [security model](docs/security/security-model.md) and [execution limits](docs/architecture/orchestration.md#request-path).
 
 ## Deployment checklist
 
@@ -228,7 +244,7 @@ This tracks the project's setup on this branch. Unchecked items are optional or 
 
 ## Student budget
 
-Phase 4 runs on local PostgreSQL without a paid API or hosting plan. Check current limits before provisioning a service.
+Phase 5 runs on local PostgreSQL without a paid API or hosting plan. Check current limits before provisioning a service.
 
 | Component | Start here | Revisit when |
 | --- | --- | --- |
@@ -247,6 +263,7 @@ Phase 4 runs on local PostgreSQL without a paid API or hosting plan. Check curre
 | `POST /v1/auth/{register,login,refresh,logout,password}` | Register or sign in, rotate or revoke a session, or change a password. |
 | `GET / PUT /v1/profile` | Read the signed-in account or update its display name and IANA time zone. |
 | `/v1/tasks` and `/v1/tasks/{id}` | List, create, read, patch and delete owned tasks. |
+| `/v1/google` | [Connection, sync, mail, calendar, briefing and approval routes](docs/architecture/system-design.md#phase-5-google-integration) |
 | `GET /v1/dashboard` | Read the private workspace, preferences, local date, recent audit events, reports and registry. |
 | `POST /v1/dashboard/{section}` | Create a record in `jobs`, `study`, `sources` or `projects`. Use PUT or DELETE at `/{section}/{id}` under the same prefix. |
 | `PUT /v1/dashboard/preferences` | Replace workspace preferences. |
@@ -259,7 +276,7 @@ Phase 4 runs on local PostgreSQL without a paid API or hosting plan. Check curre
 | `POST /v1/research/search` | Send raw PDF bytes with `Content-Type: application/pdf`. Use percent-encoded UTF-8 values for `X-Filename` and `X-Query`. Returns filename, page count, distinct term count and citations. |
 | [`GET /openapi.json`](http://127.0.0.1:8015/openapi.json) | Machine-readable request and response schemas. |
 
-Use a cookie-aware client. Every write requires `X-Nexus-Request: 1`. Only registration, login, liveness and the schema are public. See [API examples, configuration and errors](docs/setup/local-development.md).
+Use a cookie-aware client. Every write requires `X-Nexus-Request: 1`. The Google return route requires a separate short-lived browser proof tied to a valid session. See [API examples, configuration and errors](docs/setup/local-development.md).
 
 ## Verification
 
@@ -295,7 +312,7 @@ Playwright starts both services, exercises the dashboard at desktop, tablet and 
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) before editing. Use a feature branch, include tests and documentation, and open a pull request with check results. Phase 5 and deployment require separate approval.
+Read [AGENTS.md](AGENTS.md) before editing. Use a feature branch, include tests and documentation, and open a pull request with check results. Phase 6 and deployment require separate approval.
 
 <p align="center">
   <a href="#nexus-ai">Back to top ↑</a> &nbsp; · &nbsp;

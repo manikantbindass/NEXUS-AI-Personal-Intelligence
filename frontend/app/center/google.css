@@ -1,0 +1,133 @@
+.g-group,
+.g-review,
+.g-event,
+.g-counts > div,
+.g-form label {
+  display: grid;
+  gap: 0.7rem;
+  min-width: 0;
+}
+.g-group {
+  margin-block: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.g-group button {
+  width: fit-content;
+  max-width: 100%;
+  white-space: normal;
+}
+.g-group .filters,
+.g-message .filters {
+  flex-wrap: wrap;
+  margin-block: 0;
+}
+.g-group [role="alert"],
+.g-event .chip {
+  color: var(--danger);
+}
+.g-form,
+.g-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  gap: 14px;
+  align-items: end;
+}
+.g-form label,
+.g-counts > div {
+  color: var(--muted);
+  font-size: 13px;
+  gap: 6px;
+}
+.g-form :is(input, textarea, select) {
+  width: 100%;
+  min-width: 0;
+  background: var(--base);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px;
+  color: var(--ink);
+}
+.g-wide {
+  grid-column: 1/-1;
+}
+.g-review,
+.g-body,
+.g-counts > div {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--base);
+}
+.g-review dl > div {
+  display: grid;
+  grid-template-columns: minmax(68px, 18%) minmax(0, 1fr);
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+.g-review dt {
+  text-transform: capitalize;
+  color: var(--muted);
+}
+.g-review dd,
+.g-body {
+  white-space: pre-wrap;
+  unicode-bidi: plaintext;
+}
+.g-body {
+  max-height: 45vh;
+  overflow: auto;
+}
+.g-event {
+  border-left: 3px solid var(--lime);
+  padding: 4px 14px;
+  gap: 3px;
+}
+.g-event span,
+.g-message small,
+.g-review small {
+  color: var(--muted);
+}
+.g-message {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.g-message summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+}
+.g-message summary:after {
+  content: "+";
+  font-size: 19px;
+  color: var(--lime);
+}
+.g-message[open] summary:after {
+  content: "−";
+}
+.g-message summary > div {
+  display: grid;
+  gap: 6px;
+}
+.g-message b,
+.g-counts strong,
+.g-group h3 {
+  color: var(--lime);
+}
+.g-counts strong {
+  font-size: 24px;
+}
+.g-group h3 {
+  margin-top: 8px;
+}
+.g-group summary {
+  cursor: pointer;
+}
+.center .date-item.google-date {
+  border-left: 2px solid var(--lime);
+  background: var(--accent-bg);
+  color: var(--ink);
+}
