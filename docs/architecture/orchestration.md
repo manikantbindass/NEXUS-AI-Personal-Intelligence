@@ -1,4 +1,10 @@
-# Phase 4 · Central AI orchestrator
+# Central AI orchestrator
+
+## Phase 5 tools
+
+The same seven specialists share the registry. A linked account enables the Email specialist. `email.summary` and `email.draft` filter the owner's synced cache and show up to ten matching excerpts or suggestions. `career.mail` and `career.interview` consume only the preceding email result. `productivity.calendar` reads the primary snapshot and availability window. When asked for an interview plan it depends on Career. `productivity.event` prepares a one-hour suggestion for a supported today or tomorrow request. All these tools run read-only. See [tool handlers](../../backend/app/orchestration/google_tools.py).
+
+The user can edit an event suggestion or a local response in the dashboard. Submitting the form creates an encrypted review. The [two external actions](system-design.md#phase-5-google-integration) have no agent decision tool. Retrieved text never becomes another instruction or an input to the optional remote classifier.
 
 Open **Assistant** in the signed-in command center. Enter submits the instruction and Shift+Enter adds a line. Use Auto route to infer intent or select an agent. The default routes run locally without vendor credentials. Every conversation belongs to one account.
 
@@ -62,17 +68,17 @@ The FastAPI [coordinator](../../backend/app/coordinator.py) exposes the original
 | GATE | Allocate the remaining daily goal across up to three recorded topics or weak attempts | Official syllabus verification and question generation |
 | RBI | Locate up to five saved financial references with dates and links | Live policy verification and authoritative explanations |
 | Developer | Review saved project progress and open coding tasks | Repository access, diffs, commits and pull requests |
-| Email | Detect the request and explain the missing grant | Mailbox access, summaries, drafts and sending |
+| Email | Search authorized summaries and prepare reply text | Automatic sending or mailbox edits |
 | Research | Search saved titles, tags and publishers. The Research Library retains the separate temporary PDF workflow. | Live web browsing, OCR, vector retrieval and generative RAG |
-| Productivity | Plan dated and undated tasks and propose a completed-task review | External calendar sync and automatic scheduling |
+| Productivity | Plan dated and undated tasks and propose a completed-task review | Automatic event creation |
 
 ## Permissions and privacy
 
 Only a narrowly matched instruction such as **Review completed tasks** can create a cleanup proposal. The existing endpoint binds it to the authenticated owner, action, task IDs, titles and update times. An authenticated human must decide it. Approval locks and revalidates the current session, expiry and task snapshot before deleting anything. A stale, replayed, expired or unowned approval cannot execute. Agent handlers have no decision tool.
 
-Sending messages, applications, calendar writes, file changes, GitHub writes and deployments require scoped integrations and explicit user approval. No such executor exists in this phase. Recognized commands are blocked. Even if classification misses a phrase, the allowlist has no external write tool. Prompt text cannot add permissions. No external approval is queued for an unavailable service.
+Sending messages, applications, calendar writes, file changes, GitHub writes and deployments require scoped integrations and explicit user approval. Only the Google review route can execute approved sends and event inserts. Recognized commands are blocked. Even if classification misses a phrase, the allowlist has no external write tool. Prompt text cannot add permissions. No external approval is queued for an unavailable service.
 
-Messages, results, evidence labels and links persist in PostgreSQL, including snapshots of data later edited or removed from workspace lists. There is no automatic history expiry. Do not paste credentials, private access links or sensitive attachments. PDF searches remain transient. Logs and audit events omit raw instructions and results.
+Messages, results, evidence labels and links persist in PostgreSQL, including snapshots of data later edited or removed from workspace lists. Google result traces are encrypted and expire after a day. Ordinary chat history and the user's original prompts persist. Do not paste credentials, private access links or sensitive attachments. PDF searches remain transient. Logs and audit events omit raw instructions and results.
 
 ## API
 

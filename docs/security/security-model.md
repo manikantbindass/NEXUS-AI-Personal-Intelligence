@@ -2,7 +2,7 @@
 
 ## Local trust boundary
 
-Phase 4 supports separate accounts on a trusted computer. Keep all ports on loopback. Local registration is open. Do not expose the app on a shared network or through a tunnel.
+Phase 5 supports separate accounts on a trusted computer. Keep all ports on loopback. Local registration is open. Do not expose the app on a shared network or through a tunnel.
 
 ### Current controls
 
@@ -10,17 +10,26 @@ Phase 4 supports separate accounts on a trusted computer. Keep all ports on loop
 - The browser receives a random 32-byte token in an HttpOnly, SameSite=Strict cookie. PostgreSQL stores the SHA-256 digest. Renewal replaces the token under a lock, invalidates the old token and keeps the original eight-hour deadline. Each window lasts at most 30 minutes. Logout removes the active session. No session token is stored in Web Storage. The browser uses a timestamp only to notify other tabs.
 - Secure cookies are the server default. The local environment sets `COOKIE_SECURE=false` for HTTP loopback. HTTP cannot protect against a compromised computer or a malicious local service sharing the host. Use only the documented local URLs.
 - The browser origin must match http://127.0.0.1:3001. Non-browser callers can omit Origin. Writes require a custom header and a valid session except registration and login. JSON writes have a 16 KiB declared-size limit. Each API process allows 20 registration, login or password requests combined per client address per minute and 180 other API requests. These in-memory counters reset at restart.
-- Authorization derives ownership from the session. API lookups hide unowned resources with 404. PostgreSQL forces owner policies on fifteen tables including the profile, tasks, integrations, approvals and workspace and chat run tables. User, session and shared agent lookup are outside these policies. The current development database owner can modify the schema. Application code and trusted database administrators remain inside the trust boundary.
+- Authorization derives ownership from the session. API lookups hide unowned resources with 404. PostgreSQL forces owner policies on eighteen tables including the profile, tasks, integrations, approvals and workspace and chat run tables. User, session and shared agent lookup are outside these policies. The current development database owner can modify the schema. Application code and trusted database administrators remain inside the trust boundary.
 - Audit inserts record account, authentication, session, profile, task, preferences, opportunity, study, reference, project and decision events. Anonymous failures have no owner. There is no API to update audit events. Audit entries omit passwords, tokens, email addresses, task text and search terms. Approval snapshots **do** retain the reviewed task titles and IDs after task deletion. Retention and automated session cleanup remain open.
-- Integration fields use authenticated Fernet encryption through the SQLAlchemy column type. No provider is connected. Keep the environment key separate from backups. Key rotation and external secret storage are pending.
+- Integration fields use authenticated Fernet encryption through the SQLAlchemy column type. Google connections are opt-in. Keep the environment key separate from backups. Key rotation and external secret storage are pending.
 - The only batch approval operation clears up to 50 completed local tasks at a time. The caller cannot submit arbitrary execution payloads. Approval expires in ten minutes. The server locks the owner's request and rechecks task IDs, completion states, titles and update times before deletion. The decision and changes commit together. There is no general-purpose external executor.
 - Treat job and research links as untrusted. Only HTTP and HTTPS links without embedded credentials are accepted. Links open in a separate tab with referrer and opener disabled. The API never fetches these URLs. Avoid saving secrets or private access links in notes or URL fields.
 
 ### Chat execution
 
-- The server owns the plan, dependencies and tool names. The client supplies text, an optional registered agent and a request UUID. Read tools use scoped owner queries and read-only database transactions. Untrusted text never grants authority. An external write has no executable handler. Chat can propose an existing completed-task review only on a narrowly matched request.
-- Run IDs and conversation IDs are checked against the authenticated owner. A cancelled or expired run cannot publish late results. Audit events identify the owner, run and lifecycle outcome. Chat messages and traces persist separately, with no automatic deletion. They may include excerpts of private workspace records even after an original record is removed.
+- The server owns the plan, dependencies and tool names. The client supplies text, an optional registered agent and a request UUID. Read tools use scoped owner queries and read-only database transactions. Untrusted text never grants authority. Agent tools have no external write handlers. Chat can propose an existing completed-task review only on a narrowly matched request.
+- Run IDs and conversation IDs are checked against the authenticated owner. A cancelled or expired run cannot publish late results. Audit events identify the owner, run and lifecycle outcome. Chat messages and traces persist separately, with separate expiry for Google results. They may include excerpts of private workspace records even after an original record is removed.
 - The server enforces one active run per account and twelve new runs per minute. The optional classification provider can receive only the current instruction with user opt-in when the local classifier has no match. Configure only trusted endpoints and review their privacy and pricing before enabling them. Invalid provider replies cannot select unregistered tools. See [execution limits and provider settings](../architecture/orchestration.md).
+
+### Google data
+
+- The fixed loopback callback requires a ten-minute HttpOnly Lax cookie containing an authenticated owner and nonce, a matching encrypted pending state and an active initiating login session. The login cookie stays Strict. The API uses S256 PKCE, a confidential web client and offline consent. A different Google address cannot replace a linked account through incremental consent. Revoke before switching accounts.
+- Fernet protects the provider token bundle, verifier, cursor, event and briefing snapshots, mail facts, review payloads and Google tool result traces. Application code and anyone with both the database and encryption key can read them. Owner IDs, Google message identifiers, classification, unread flags, timestamps and review states are queryable metadata. User-written chat prompts persist normally. Avoid pasting private content into prompts.
+- The app retains at most 250 Inbox summaries from the last 30 days. HTML is reduced to text. No attachment endpoints, remote images, links, scripts or message instructions are executed. Large inline responses stop at 4 MiB with a metadata fallback for Gmail. Message text returned on demand is transient. Header and content heuristics cannot verify sender identity or reliably detect fraud.
+- Calendar snapshots and Google result traces expire after a day. Each daily briefing replaces the previous one. Reviews expire after ten minutes and are removed a day after expiry. The running API performs cleanup. Disconnect attempts revocation and removes local integration data and private traces even if Google is unreachable. Audit event names and target IDs remain. Database backups have separate retention.
+- Each decision locks the owner and encrypted review, checks the exact payload digest, account, session, deadline and extra permission, then records a durable one-use claim before a write. Event insertion rechecks primary-calendar availability and uses a stable event ID. Concurrent edits at Google may race this check. A crash or uncertain response can leave a claimed or unknown result. Check Google directly before retrying. NEXUS never automatically retries sends.
+- Google requests use fixed HTTPS hosts, request timeouts, response limits and sanitized failures. Existing API limits apply along with a five-second sync cooldown per owner. An authorization failure pauses scheduled polling until reconnection. Keep callback query strings out of HTTP logs. See [setup](../google-setup.md).
 
 ### Document processing
 
@@ -35,7 +44,7 @@ Deny by default. Enforce authenticated identity, ownership, role and active inte
 
 For a consequential operation, display the requesting agent, service, action, affected data, proposed changes, risk and expiry with **Approve** and **Reject** controls. Bind consent to the owner and immutable payload digest. Recheck identity, scope, target, expiry and payload at execution. Consume approval once atomically. Reject stale, revoked, changed or replayed requests and log the decision. Never auto-submit applications or auto-merge code.
 
-This covers sending or forwarding messages, archiving or deleting mail, submitting applications, changing important calendar events, modifying files, pushing or merging code and deploying to production. These actions remain unavailable in Phase 4.
+This covers sending or forwarding messages, archiving or deleting mail, submitting applications, changing important calendar events, modifying files, pushing or merging code and deploying to production. Only explicitly reviewed Gmail sends and new primary calendar events have external executors.
 
 ## Gates before hosting
 
