@@ -11,17 +11,20 @@ from app import auth, dashboard, guards, workspace
 from app.agents.research import DocumentError, SearchRequest, SearchResult
 from app.config import ORIGIN
 from app.coordinator import chat_router, dispatch
+from app.google import api, sync
 
 MAX_BYTES = 5 * 1024 * 1024
 app = FastAPI(
     title="NEXUS AI",
-    version="0.4.0",
+    version="0.5.0",
+    lifespan=sync.lifespan,
     docs_url=None,
     redoc_url=None,
     description="Send X-Nexus-Request: 1 on writes. Register or login to obtain the session cookie.",
 )
 guards.install(app)
 app.include_router(auth.router)
+app.include_router(api.router)
 app.include_router(workspace.router)
 app.include_router(dashboard.router)
 app.include_router(chat_router)

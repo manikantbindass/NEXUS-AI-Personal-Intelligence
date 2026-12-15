@@ -12,8 +12,8 @@ from sqlalchemy.exc import IntegrityError
 
 from app.auth import Active, now
 from app.database import DB, audit
+from app.google.api import registry, snapshot
 from app.models import (
-    Agent,
     Approval,
     AuditLog,
     Bookmark,
@@ -148,6 +148,7 @@ class Report(Identified):
 
 
 class Dashboard(Output):
+    google: dict[str, object]
     today: date
     preferences: Preferences
     jobs: list[JobView]
@@ -218,7 +219,8 @@ def overview(db: DB, active: Active) -> Dashboard:
                     )
                 )
             ),
-            agents=list(db.scalars(select(Agent).order_by(Agent.key))),
+            agents=registry(db, active.owner_id),
+            google=snapshot(db, active.owner_id),
             activity=history(db, active),
             reports=rows(ResearchReport, 10),
         )

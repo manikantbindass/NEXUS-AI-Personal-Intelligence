@@ -11,6 +11,7 @@ from sqlalchemy import func, select
 
 from app.auth import Active, now
 from app.database import DB, audit
+from app.google.api import registry
 from app.models import Agent, ChatRun, Conversation, Message, User
 from app.schemas import ApprovalView, Input, Output
 from app.workspace import approval_view, missing, owned_approval
@@ -57,12 +58,16 @@ class Catalog(Output):
 
 @router.get("/agents")
 def catalog(db: DB, active: Active) -> Catalog:
-    enabled = set(db.scalars(select(Agent.key).where(Agent.enabled)))
+    enabled = {a.key for a in registry(db, active.owner_id) if a.enabled}
     model = provider.configured()
     return Catalog(
         tools={
             key: spec.model_copy(
-                update={"available": spec.available and spec.agent in enabled}
+                update={
+                    "available": spec.available
+                    and spec.agent in enabled
+                    and (spec.permission != "own:calendar" or "email" in enabled)
+                }
             )
             for key, spec in TOOLS.items()
         },
@@ -108,7 +113,7 @@ def view(db: DB, active: Active, item: ChatRun) -> RunView:
         status=item.status,
         instruction=prompt,
         created_at=item.created_at,
-        trace=Trace.model_validate(item.details),
+        trace=execution.load_trace(item),
         approval=approval_view(owned_approval(db, active, item.approval_id))
         if item.approval_id
         else None,
@@ -185,7 +190,7 @@ def send(data: Send, db: DB, active: Active, background: BackgroundTasks) -> Run
             if previous:
                 agents = [
                     s.agent
-                    for s in Trace.model_validate(previous.details).steps
+                    for s in execution.load_trace(previous).steps
                     if s.tool in ("gate.plan", "productivity.plan")
                     and s.status == "completed"
                 ]
