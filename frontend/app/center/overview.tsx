@@ -1,5 +1,7 @@
 "use client";
 
+import { GoogleBrief } from "./google";
+
 import {
   ArrowUpRight,
   BookOpen,
@@ -119,7 +121,14 @@ export default function Overview() {
     ["Open tasks", open.length, ListTodo, "tasks", "green"],
     ["Study minutes", minutes(data, today), GraduationCap, "gate", "blue"],
     ["Saved references", data.sources.filter((s) => s.saved).length, BookOpen, "research", "gold"],
-    ["Pending approvals", reviews.length, ShieldCheck, "approvals", "purple"],
+    [
+      "Pending approvals",
+      reviews.length +
+        (data.google.connected ? data.google.reviews.filter((r) => r.status === "pending").length : 0),
+      ShieldCheck,
+      "approvals",
+      "purple",
+    ],
   ] as const;
   const hour = Number(
     new Intl.DateTimeFormat("en-GB", {
@@ -137,7 +146,7 @@ export default function Overview() {
           <div className="kicker">
             <Sunrise size={16} />
             Daily briefing
-              <span className="min-[801px]:hidden">· {pretty(today)}</span>
+            <span className="min-[801px]:hidden">· {pretty(today)}</span>
           </div>
           <h1>
             Good {greeting}, <span>{user.display_name.split(" ")[0]}.</span>
@@ -162,6 +171,7 @@ export default function Overview() {
           </div>
         </div>
       </section>
+      <GoogleBrief />
       <div className="metrics">
         {metrics.map(([label, value, Icon, tab, color]) => (
           <button className="metric" key={label} onClick={() => go(tab)}>

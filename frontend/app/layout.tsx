@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./center.css";
 import "./center/chat.css";
+import "./center/google.css";
 
 export const metadata: Metadata = {
   title: "NEXUS AI · Personal Intelligence",

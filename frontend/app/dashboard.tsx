@@ -1,5 +1,7 @@
 "use client";
 
+import { GoogleReviews } from "./center/google";
+
 import { useState, useEffect, useRef } from "react";
 import {
   Activity,
@@ -155,8 +157,12 @@ export default function Dashboard({ initial }: { initial: Profile }) {
     setBusy(true);
     setError("");
     try {
-      await request(path, method, body);
+      const result = await request<{ revoked?: boolean }>(path, method, body);
       await load();
+      if (result?.revoked === false)
+        setError(
+          "Disconnected locally. Revocation unconfirmed. Remove NEXUS access in your Google account.",
+        );
       return true;
     } catch (e) {
       await load();
@@ -198,6 +204,17 @@ export default function Dashboard({ initial }: { initial: Profile }) {
   const enabled = data.agents.filter((a) => a.enabled);
   const waiting = pending(data);
   const alerts = [
+    ...(data.google.connected && data.google.briefing?.unread
+      ? [{ text: data.google.briefing.unread + " important unread emails", target: "inbox" as const }]
+      : []),
+    ...(data.google.connected && prefs.approvals
+      ? data.google.reviews
+          .filter((r) => r.status === "pending")
+          .map((r) => ({
+            text: r.details.action === "send" ? "Review email" : "Review calendar event",
+            target: "approvals" as const,
+          }))
+      : []),
     ...(prefs.approvals
       ? waiting.map((r) => ({
           text: "Review " + r.snapshot.length + " completed tasks",
@@ -463,6 +480,7 @@ export default function Dashboard({ initial }: { initial: Profile }) {
             {tab === "inbox" && <InboxView />}
             {tab === "calendar" && <Calendar />}
             {(tab === "tasks" || tab === "approvals") && <Tasks reviewsOnly={tab === "approvals"} />}
+            {tab === "approvals" && <GoogleReviews />}
             {tab === "audit" && <Audit />}
             {tab === "settings" && (
               <Settings
