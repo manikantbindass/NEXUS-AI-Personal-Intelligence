@@ -1,0 +1,209 @@
+.career-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+.career :is(.filters, .toggle-field) {
+  flex-wrap: wrap;
+  margin: 0;
+}
+.career small,
+.career label,
+.career p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.career .career-stack button:is(.outline, .primary),
+.career .career-grid button {
+  width: fit-content;
+  white-space: normal;
+  max-width: 100%;
+}
+.career .filters input {
+  min-width: 0;
+}
+.career h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.career b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.career .career-grid,
+.career-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  gap: 16px;
+  align-items: end;
+}
+.career label:not(.toggle-field) {
+  display: grid;
+  gap: 5px;
+  align-self: start;
+}
+.career :is(textarea, input:not([type="checkbox"]), select) {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  background: var(--base);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px 11px;
+  color: var(--ink);
+}
+.career .filters select {
+  width: auto;
+}
+.career input[type="file"]::file-selector-button {
+  color: var(--lime);
+  cursor: pointer;
+  margin-right: 10px;
+}
+.career-nav,
+.career-nav button,
+.career-metrics span,
+.career-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.career-nav {
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+}
+.career-nav button {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  padding: 8px 12px;
+  border-radius: 9px;
+}
+.career-nav button:hover,
+.career-role:hover {
+  background: var(--hover);
+}
+.career button[aria-pressed="true"] {
+  background: var(--accent-bg);
+  color: var(--lime);
+}
+.career-metrics {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+.career-metrics button,
+.career-role {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 16px;
+  text-align: left;
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.career-metrics button {
+  align-content: space-between;
+}
+.career-metrics button:hover {
+  border-color: var(--lime);
+}
+.career-metrics span {
+  font-size: 12px;
+  color: var(--muted);
+  justify-content: space-between;
+}
+.career-metrics b {
+  font-size: 27px;
+  line-height: 1.2;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.career-metrics button:nth-child(2) b,
+.career .career-score {
+  color: var(--lime);
+}
+.career-role {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  background: var(--base);
+}
+.career-heading {
+  gap: 14px;
+  text-align: left;
+  width: 100%;
+}
+.career-heading span {
+  display: grid;
+  gap: 3px;
+}
+.career-heading > svg {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.career-heading[aria-expanded="true"] > svg {
+  transform: rotate(90deg);
+}
+.career-score {
+  padding: 10px;
+  min-width: 56px;
+  text-align: center;
+  font-size: 22px;
+  background: var(--accent-bg);
+  border-radius: 12px;
+  line-height: 1.1;
+}
+.career .career-score small {
+  font-size: 11px;
+}
+.career-detail {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.career-detail details {
+  padding-bottom: 10px;
+}
+.career pre {
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 360px;
+  overflow: auto;
+  background: var(--base);
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: 10px 0;
+}
+.career [role="alert"] {
+  color: var(--danger);
+}
+@media (max-width: 1240px) {
+  .career-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
+  .career-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .career-nav button {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .career-role {
+    padding: 12px;
+  }
+  .career-heading {
+    gap: 8px;
+  }
+  .career .filters select {
+    width: 100%;
+  }
+}
