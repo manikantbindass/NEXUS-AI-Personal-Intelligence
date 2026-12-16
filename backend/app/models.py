@@ -191,7 +191,15 @@ class KnowledgeDocument(Owned):
 
 class Opportunity(Owned):
     __tablename__ = "opportunities"
-    __table_args__ = (UniqueConstraint("owner_id", "url"),)
+    __table_args__ = (
+        UniqueConstraint("owner_id", "url"),
+        UniqueConstraint("owner_id", "source_key"),
+        UniqueConstraint("owner_id", "id"),
+        Index("ix_opportunity_pipeline", "owner_id", "status"),
+    )
+    source_key: Mapped[str | None]
+    listing: Mapped[dict[str, object]] = mapped_column(JSONB, server_default="{}")
+    tracking: Mapped[str | None] = mapped_column(Secret())
     title: Mapped[str]
     company: Mapped[str]
     location: Mapped[str]
@@ -287,3 +295,38 @@ class GoogleReview(Owned):
     payload: Mapped[str] = mapped_column(Secret())
     status: Mapped[str] = mapped_column(default="pending")
     expires_at: Mapped[datetime]
+
+
+class CareerState(Owned):
+    __tablename__ = "career_states"
+    __table_args__ = (UniqueConstraint("owner_id"),)
+    settings: Mapped[str] = mapped_column(Secret())
+    next_run: Mapped[datetime | None] = mapped_column(index=True)
+    monitor: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict)
+    reports: Mapped[str] = mapped_column(Secret(), default="[]")
+
+
+class Resume(Owned):
+    __tablename__ = "resumes"
+    __table_args__ = (UniqueConstraint("owner_id", "checksum"),)
+    checksum: Mapped[str]
+    filename: Mapped[str] = mapped_column(Secret())
+    original: Mapped[str] = mapped_column(Secret(), deferred=True)
+    extracted: Mapped[str] = mapped_column(Secret(), deferred=True)
+    profile: Mapped[str] = mapped_column(Secret())
+    reviewed: Mapped[bool] = mapped_column(default=False)
+
+
+class CareerEvent(Owned):
+    __tablename__ = "career_events"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["owner_id", "job_id"],
+            ["opportunities.owner_id", "opportunities.id"],
+            ondelete="CASCADE",
+        ),
+        Index("ix_career_timeline", "owner_id", "job_id", "created_at"),
+    )
+    job_id: Mapped[UUID]
+    kind: Mapped[str]
+    detail: Mapped[str] = mapped_column(Secret())

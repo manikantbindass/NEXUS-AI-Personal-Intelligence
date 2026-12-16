@@ -11,6 +11,9 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from app.auth import Active, now
+from app.career.contracts import Stage
+from app.career.service import manual
+from app.career.sources import canonical
 from app.database import DB, audit
 from app.google.api import registry, snapshot
 from app.models import (
@@ -57,12 +60,12 @@ class JobData(Input):
     title: Title
     company: Name
     location: Name
-    mode: Literal["Remote", "Hybrid", "On-site"]
+    mode: Literal["Remote", "Hybrid", "On-site", "Unspecified"]
     experience: Literal["Fresher", "0–2 years", "2+ years", "Unspecified"]
     skills: Keywords = ""
     url: Link
     description: Notes = ""
-    status: Literal["Saved", "Applied", "Interview", "Offer", "Closed"] = "Saved"
+    status: Stage = "Saved"
     notes: Notes = ""
 
 
@@ -205,7 +208,16 @@ def overview(db: DB, active: Active) -> Dashboard:
         dict(
             today=now().astimezone(ZoneInfo(account.timezone)).date(),
             preferences=account.preferences,
-            jobs=rows(Opportunity),
+            jobs=list(
+                db.scalars(
+                    select(Opportunity)
+                    .where(
+                        Opportunity.owner_id == active.owner_id,
+                        Opportunity.status != "Discovered",
+                    )
+                    .order_by(Opportunity.created_at.desc(), Opportunity.id)
+                )
+            ),
             study=rows(StudyEntry),
             sources=rows(Bookmark),
             projects=rows(Project),
@@ -257,11 +269,35 @@ def lookup(db: DB, active: Active, model: type[T], item_id: UUID) -> T:
 def save(
     db: DB, active: Active, model: type[T], data: Input, item_id: UUID | None
 ) -> T:
+    if isinstance(data, JobData):
+        existing = db.execute(
+            select(Opportunity.id, Opportunity.url).where(
+                Opportunity.owner_id == active.owner_id
+            )
+        )
+        if any(
+            key != item_id and canonical(url) == canonical(data.url)
+            for key, url in existing
+        ):
+            raise HTTPException(409, "This listing already exists. Open it in Career.")
     if item_id is None:
         item = model(owner_id=active.owner_id, **data.model_dump())
         db.add(item)
     else:
         item = lookup(db, active, model, item_id)
+        if (
+            isinstance(item, Opportunity)
+            and item.source_key
+            and isinstance(data, JobData)
+        ):
+            if any(
+                getattr(item, k) != v
+                for k, v in data.model_dump().items()
+                if k not in ("notes", "status")
+            ):
+                raise HTTPException(
+                    409, "Board details are read-only. Edit the application in Career."
+                )
         for name, value in data.model_dump().items():
             setattr(item, name, value)
     try:
@@ -271,6 +307,8 @@ def save(
         raise HTTPException(
             409, "This record conflicts with an existing entry. Check the source link."
         ) from exc
+    if isinstance(item, Opportunity):
+        manual(db, item)
     action = "updated" if item_id else "created"
     audit(db, active.owner_id, f"{model.__tablename__}.{action}", item.id)
     db.commit()
