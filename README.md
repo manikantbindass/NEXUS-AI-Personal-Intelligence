@@ -42,7 +42,7 @@ NEXUS AI is a personal workspace for students and early-career developers balanc
 1. **Confirm a resume.** Upload a trusted PDF, DOCX or UTF-8 TXT file in **Resumes**. Check the source lines, correct the extracted sections and confirm a version. Learning interests stay separate from demonstrated skills.
 2. **Choose sources.** In **Settings → Career preferences**, add an employer and its public Greenhouse or Lever board slug. Return to **Discovery → Check boards**. Compare first discovery with publication, review the original link and shortlist a role. You can also save an opportunity manually.
 3. **Prepare and track.** Expand the role for company evidence, a downloadable resume draft, a cover letter and a recruiter draft. Check every claim. Submit applications yourself. Gmail sends require a separate exact-message approval.
-4. **Practice and review.** Try an interview question, inspect the feedback and record follow-ups. Generate a report on demand, or enable scheduled checks while the API is running. Reports cover your sources only.
+4. **Practice and review.** Try an interview question, inspect the feedback and record follow-ups. Generate a report on demand, or enable scheduled checks while the API is running. Reports cover your sources only. Check the board status on each report before interpreting a low count.
 
 [Phone layout](docs/career-phone.png) · [Setup and verified boards](docs/setup/local-development.md#phase-6-upgrade) · [Scoring example, tests and limitations](docs/phase-6-completion.md)
 

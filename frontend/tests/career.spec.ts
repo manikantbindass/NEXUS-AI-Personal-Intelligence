@@ -47,8 +47,17 @@ test("review a private resume, track a role and evaluate practice", async ({ pag
   await button("Reports").click();
   await button("Generate weekly").click();
   await expect(page.getByText(/first seen · 1 tracked/)).toBeVisible();
+  await expect(page.getByText(/No boards configured when this report/)).toBeVisible();
   await navigate(page, "Settings");
   await page.getByLabel("Learning interests").fill("Rust");
+  await button("Add board").click();
+  await page.getByLabel("Board slug").fill("fixture");
+  await page.getByLabel("Employer", { exact: true }).fill("Example test fixture");
   await button("Save career settings").click();
   await expect(page.getByText("Career preferences saved.")).toBeVisible();
+  await navigate(page, "Career Intelligence");
+  await button("Reports").click();
+  await button("Generate daily").click();
+  await expect(page.getByText(/Incomplete coverage/)).toBeVisible();
+  await expect(page.getByText("greenhouse:fixture · Not checked")).toBeVisible();
 });

@@ -98,6 +98,7 @@ export type Summary = {
     period: string;
     since: string;
     previous?: number;
+    coverage?: { board: string; error: string | null }[];
     new: number;
     total: number;
     companies: Counts;

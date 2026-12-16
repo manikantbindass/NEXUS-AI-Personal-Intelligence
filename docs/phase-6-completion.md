@@ -11,7 +11,7 @@
 - **Matching and planning.** Expand a role to see weighted evidence, confidence gaps, deadline, source and ranking reasons. Assistant can compare recent roles, identify thin sections and prepare practice questions. Application kits offer a text resume draft with reordered project evidence, a summary, alignment advice, cover letter, editable recruiter draft, checklist and three-day study plan. Verify each claim before use.
 - **Company evidence.** The detail page links to the original posting and board and extracts relevant passages about the employer, products, technologies, working environment, hiring process and announcements. Research Library entries are separate user-supplied sources with dates when available. A listing date does not date an announcement. There is no independent company news crawler, employer identity verification or guarantee of recent coverage.
 - **Pipeline and practice.** All eleven requested stages plus earlier Saved, Interview and Offer values are supported. The tracker records dates, resume version, recruiter, notes and history. Mock interviews use original prompts, examples, follow-ups and linked resources. Coaching checks concept coverage, selected misconceptions, clarity, structure, practical reasoning and communication. It cannot certify technical correctness or predict real interview questions.
-- **Analytics and reports.** See match distribution, required gaps, application months, stages, interview or offer conversion and upcoming dates. Daily and rolling seven-day reports include source links, first-seen dates, known publication dates, top roles, reminders, hiring companies, skill observations and counts by mail category. Trends compare first sightings against the preceding equal period. Interpret counts as observations in your tracker. A new board can create a spike.
+- **Analytics and reports.** See match distribution, required gaps, application months, stages, interview or offer conversion and upcoming dates. Daily and rolling seven-day reports include source links, first-seen dates, known publication dates, top roles, reminders, hiring companies, skill observations and counts by mail category. Trends compare first sightings against the preceding equal period. Reports include a snapshot of board coverage. An unchecked or failed source can leave older listings in the totals. Interpret counts as observations in your tracker. A new board can create a spike.
 
 ## Real source checks
 
@@ -54,7 +54,7 @@ Career reads the owner's existing Phase 5 Inbox cache. It recognizes recruiter, 
 
 Automated Gmail checks used synthetic messages and simulated Google responses. Live OAuth, Gmail delivery and calendar writes were not exercised. [Google configuration and verification](google-setup.md) remain optional and account-specific.
 
-Scheduled discovery is paused initially. The default run time is 10:30 Asia/Kolkata. When enabled, the local API polls once per minute. Owner locks prevent duplicate processing. Failed boards can retry twice, after 15 and 30 minutes. A same-day retry refreshes that day's reports. Discovery shows per-board counts and errors, the last check and the next run. Automated tests forced due times, held a competing lock, simulated a provider failure, recovered and paused the schedule. Continuous unattended operation and machine sleep were not tested. Reminders appear inside Career. No external reminder is sent.
+Scheduled discovery is paused initially. The default run time is 10:30 Asia/Kolkata. When enabled, the local API polls once per minute. Owner locks prevent duplicate processing. Failed boards can retry twice, after 15 and 30 minutes. A same-day retry refreshes that day's reports. Discovery shows per-board counts and errors, the last check and the next run. Automated tests forced due times, held a competing lock, simulated a provider failure, recovered and paused the schedule. They also verified that a manual refresh completes an overdue report once, preference edits retain pending retries, and a delayed retry checks all sources once the next daily run is due. Continuous unattended operation and machine sleep were not tested. Reminders appear inside Career. No external reminder is sent.
 
 ## Changes and security
 
@@ -78,7 +78,7 @@ The 3 MiB resume parser uses bounded child processes, structural checks and sele
 | Isolated migrations and database tests | Upgrade, downgrade to base, re-upgrade, schema comparison and forced policy count of 21 passed |
 | Ruff lint and format | Passed, 53 files formatted |
 | mypy | Passed, 47 source files |
-| pytest | 87 passed, one Starlette TestClient deprecation warning about httpx |
+| pytest | 89 passed, one Starlette TestClient deprecation warning about httpx |
 | Resume fixtures | Selectable PDF, DOCX and UTF-8 TXT passed, including corrections, encrypted storage checks and owner isolation. Invalid files, oversized input and a macro-bearing archive were rejected |
 | ESLint, TypeScript and Next.js production build | Passed |
 | Playwright using local Chrome | 9 desktop and 9 phone tests passed, including previous-phase flows |

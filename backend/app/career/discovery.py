@@ -118,9 +118,14 @@ def run(db: Session, state: CareerState, scheduled: bool = False) -> Json:
     ):
         raise HTTPException(429, "Allow five minutes between board checks.")
     results: Json = {}
-    previous = int(str(state.monitor.get("failures", 0)))
     retry = state.monitor.get("retry") or []
     if not isinstance(retry, list):
+        retry = []
+    # If the API just restarted, a manual refresh can win the lock before the
+    # worker. In that case it also completes the overdue reporting cycle.
+    due = scheduled or (state.next_run is not None and state.next_run <= now())
+    daily_at = state.monitor.get("daily_at")
+    if due and isinstance(daily_at, str) and datetime.fromisoformat(daily_at) <= now():
         retry = []
     prior_results = state.monitor.get("results")
     if scheduled and retry and isinstance(prior_results, dict):
@@ -140,20 +145,30 @@ def run(db: Session, state: CareerState, scheduled: bool = False) -> Json:
                 else "Source could not be saved"
             }
             errors.append(board.key)
-    failures = previous + 1 if errors else 0
-    state.next_run = next_run(p)
-    if failures and failures <= 2 and state.next_run:
-        state.next_run = min(state.next_run, now() + timedelta(minutes=15 * failures))
+    if due:
+        failures = int(str(state.monitor.get("failures", 0))) + 1 if retry else 1
+        daily = next_run(p)
+        state.next_run = daily
+        retry_at = now() + timedelta(minutes=15 * failures)
+        if errors and failures <= 2 and daily and retry_at < daily:
+            state.next_run = retry_at
+            state.monitor = {
+                "failures": failures,
+                "retry": errors,
+                "daily_at": daily.isoformat(),
+            }
+        else:
+            state.monitor = {"failures": 0, "retry": []}
+    data = snapshot(db, state)
     state.monitor = {
+        **state.monitor,
         "attempted": now().isoformat(),
         "results": results,
-        "failures": failures if failures <= 2 else 0,
-        "retry": errors if failures <= 2 and state.next_run else [],
-        "evaluated": len(snapshot(db, state)["jobs"]),
+        "evaluated": len(data["jobs"]),
     }
-    if scheduled:
+    if due:
         if p.daily:
-            report(db, state, "daily")
+            report(db, state, "daily", data)
         local = now().astimezone(ZoneInfo(p.timezone))
         monday = str(local.date() - timedelta(days=local.weekday()))
         if p.weekly and not any(
@@ -162,7 +177,7 @@ def run(db: Session, state: CareerState, scheduled: bool = False) -> Json:
             and not (retry and r["date"] == str(local.date()))
             for r in json.loads(state.reports)
         ):
-            report(db, state, "weekly")
+            report(db, state, "weekly", data)
     database.audit(
         db, state.owner_id, "career.sync.partial" if errors else "career.sync.completed"
     )

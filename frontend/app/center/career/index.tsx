@@ -335,6 +335,26 @@ function Reports({ s }: { s: Summary }) {
                   First seen in the preceding {r.period === "daily" ? "day" : "7 days"} · {r.previous}
                 </p>
               )}
+              {r.coverage && (
+                <div>
+                  {!r.coverage.length ? (
+                    <p>No boards configured when this report was generated.</p>
+                  ) : (
+                    <>
+                      <b>
+                        {r.coverage.some((b) => b.error)
+                          ? "Incomplete coverage · counts may include older listings"
+                          : "Last board checks"}
+                      </b>
+                      {r.coverage.map((b) => (
+                        <p key={b.board}>
+                          {b.board} · {b.error || "Checked"}
+                        </p>
+                      ))}
+                    </>
+                  )}
+                </div>
+              )}
               <p>Employers with relevant roles · {pairs(r.companies)}</p>
               {!!r.mail_count && r.mail_categories && (
                 <div>

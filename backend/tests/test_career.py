@@ -316,7 +316,12 @@ def test_tracking_kit_mail_and_interview() -> None:
 def test_scheduler_retries_and_lock(monkeypatch: pytest.MonkeyPatch) -> None:
     c = user()
     owner = identity(c)
-    config = {"boards": [B.model_dump()], "scheduled": True}
+    config = {
+        "boards": [B.model_dump()],
+        "scheduled": True,
+        "timezone": "UTC",
+        "at": (now() + timedelta(hours=2)).strftime("%H:%M"),
+    }
     assert c.put(C + "/settings", json=config).is_success
 
     def due() -> None:
@@ -335,15 +340,81 @@ def test_scheduler_retries_and_lock(monkeypatch: pytest.MonkeyPatch) -> None:
         discovery.tick()
         assert c.post(C + "/discover").status_code == 409
     discovery.tick()
-    assert c.get(C).json()["monitor"]["retry"] == [B.key]
+    partial = c.get(C).json()
+    assert partial["monitor"]["retry"] == [B.key]
+    assert all(
+        r["coverage"] == [{"board": B.key, "error": "HTTP 429"}]
+        for r in partial["reports"]
+    )
+    assert c.put(C + "/settings", json={**config, "interests": "Python"}).is_success
+    assert c.get(C).json()["next_run"] == partial["next_run"]
     monkeypatch.setattr(sources, "fetch", lambda b: [sources.normalize(b, feed())])
     due()
     discovery.tick()
     data = c.get(C).json()
     assert data["monitor"]["evaluated"] == 1 and len(data["reports"]) == 2
     assert all(r["new"] == 1 for r in data["reports"])
+    assert all(
+        r["coverage"] == [{"board": B.key, "error": None}] for r in data["reports"]
+    )
     assert c.put(C + "/settings", json={**config, "scheduled": False}).is_success
     assert not c.get(C).json()["next_run"]
+
+
+def test_manual_refresh_completes_overdue_reports(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    c = user()
+    owner = identity(c)
+    config = {"boards": [B.model_dump()], "scheduled": True}
+    assert c.put(C + "/settings", json=config).is_success
+    with Session(database.engine) as db, db.begin():
+        database.set_owner(db, owner)
+        service.state_for(db, owner, True).next_run = now() - timedelta(minutes=1)
+    calls: list[str] = []
+
+    def fetch(board: Board) -> list[Json]:
+        calls.append(board.key)
+        return [sources.normalize(board, feed())]
+
+    monkeypatch.setattr(sources, "fetch", fetch)
+    assert c.post(C + "/discover").is_success
+    discovery.tick()
+    assert calls == [B.key]
+    reports = c.get(C).json()["reports"]
+    assert {r["period"] for r in reports} == {"daily", "weekly"}
+    assert all(r["new"] == 1 for r in reports)
+
+
+def test_delayed_retry_includes_all_boards_on_next_daily_run(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    c = user()
+    owner = identity(c)
+    other = B.model_copy(update={"slug": "second"})
+    assert c.put(
+        C + "/settings",
+        json={"boards": [B.model_dump(), other.model_dump()], "scheduled": True},
+    ).is_success
+    with Session(database.engine) as db, db.begin():
+        database.set_owner(db, owner)
+        state = service.state_for(db, owner, True)
+        state.next_run = now() - timedelta(hours=3)
+        state.monitor = {
+            "retry": [B.key],
+            "failures": 1,
+            "daily_at": (now() - timedelta(minutes=1)).isoformat(),
+        }
+    calls: list[str] = []
+
+    def empty(board: Board) -> list[Json]:
+        calls.append(board.key)
+        return []
+
+    monkeypatch.setattr(sources, "fetch", empty)
+    discovery.tick()
+    assert calls == [B.key, other.key]
+    assert not c.get(C).json()["monitor"]["retry"]
 
 
 def test_late_interview_and_version_removal() -> None:

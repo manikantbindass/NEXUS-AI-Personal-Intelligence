@@ -33,9 +33,18 @@ def overview(db: DB, active: Active) -> Json:
 @router.put("/settings")
 def settings(data: Settings, db: DB, active: Active) -> Settings:
     state = service.state_for(db, active.owner_id, True)
+    prior = Settings.model_validate_json(state.settings)
     state.settings = data.model_dump_json()
-    state.next_run = discovery.next_run(data)
-    state.monitor = {**state.monitor, "retry": [], "failures": 0}
+    if (prior.scheduled, prior.at, prior.timezone) != (
+        data.scheduled,
+        data.at,
+        data.timezone,
+    ):
+        state.next_run = discovery.next_run(data)
+        state.monitor = {**state.monitor, "retry": [], "failures": 0}
+    if prior.boards != data.boards:
+        # Keep the cooldown, but never attribute old results to a changed board.
+        state.monitor = {k: v for k, v in state.monitor.items() if k == "attempted"}
     audit(db, active.owner_id, "career.settings.updated")
     db.commit()
     return data

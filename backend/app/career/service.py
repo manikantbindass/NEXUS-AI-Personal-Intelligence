@@ -258,8 +258,23 @@ def snapshot(db: Session, state: CareerState) -> Json:
     )
 
 
-def report(db: Session, state: CareerState, period: str) -> Json:
-    data = snapshot(db, state)
+def report(
+    db: Session, state: CareerState, period: str, data: Json | None = None
+) -> Json:
+    if data is None:
+        data = snapshot(db, state)
+    coverage = []
+    results = state.monitor.get("results")
+    for board in data["settings"].boards:
+        result = results.get(board.key) if isinstance(results, dict) else None
+        coverage.append(
+            {
+                "board": board.key,
+                "error": result.get("error")
+                if isinstance(result, dict)
+                else "Not checked",
+            }
+        )
     start = data["today"] - timedelta(days=6 if period == "weekly" else 0)
     jobs = data["jobs"]
     a = data["analytics"]
@@ -300,6 +315,7 @@ def report(db: Session, state: CareerState, period: str) -> Json:
     }
     result = dict(
         period=period,
+        coverage=coverage,
         date=str(data["today"]),
         since=str(start),
         total=len(jobs),
