@@ -7,10 +7,11 @@
 </h1>
 
 <p align="center">
-  <strong>Phase 5 · Gmail and Google Calendar</strong> &nbsp; / &nbsp; Next.js + FastAPI + PostgreSQL &nbsp; / &nbsp; No model key required
+  <strong>Phase 6 · Career Intelligence</strong> &nbsp; / &nbsp; Next.js + FastAPI + PostgreSQL &nbsp; / &nbsp; No model key required
 </p>
 <p align="center">
   <a href="#quick-start">Quick start</a> &nbsp; · &nbsp;
+  <a href="#career-intelligence">Career</a> &nbsp; · &nbsp;
   <a href="#ask-nexus">Ask NEXUS</a> &nbsp; · &nbsp;
   <a href="#inside-the-command-center">Command center</a> &nbsp; · &nbsp;
   <a href="#agent-roadmap">Seven agents</a> &nbsp; · &nbsp;
@@ -29,6 +30,21 @@ NEXUS AI is a personal workspace for students and early-career developers balanc
 ![Overview with priorities, upcoming deadlines, a seven-day study chart and account activity](docs/command-center.png)
 
 *Screenshots use an isolated browser test account with example tasks and study sessions. A new account starts empty.*
+
+## Career Intelligence
+
+**Which jobs are worth your time today?** Open **Career Intelligence → Matching**, expand a role and compare the evidence behind each point. A missing preferred skill can be a useful study topic. The score never prevents you from applying.
+
+![Expanded match with its scoring rubric in an isolated test account](docs/career-desktop.png)
+
+*The screenshot shows a synthetic candidate and role. No example jobs are seeded into your workspace.*
+
+1. **Confirm a resume.** Upload a trusted PDF, DOCX or UTF-8 TXT file in **Resumes**. Check the source lines, correct the extracted sections and confirm a version. Learning interests stay separate from demonstrated skills.
+2. **Choose sources.** In **Settings → Career preferences**, add an employer and its public Greenhouse or Lever board slug. Return to **Discovery → Check boards**. Compare first discovery with publication, review the original link and shortlist a role. You can also save an opportunity manually.
+3. **Prepare and track.** Expand the role for company evidence, a downloadable resume draft, a cover letter and a recruiter draft. Check every claim. Submit applications yourself. Gmail sends require a separate exact-message approval.
+4. **Practice and review.** Try an interview question, inspect the feedback and record follow-ups. Generate a report on demand, or enable scheduled checks while the API is running. Reports cover your sources only.
+
+[Phone layout](docs/career-phone.png) · [Setup and verified boards](docs/setup/local-development.md#phase-6-upgrade) · [Scoring example, tests and limitations](docs/phase-6-completion.md)
 
 ## Gmail and Google Calendar
 
@@ -52,7 +68,7 @@ Open **Assistant** after signing in. Start with **“Plan GATE revision and tomo
 
 ![Assistant showing a study and priorities plan in a test account](docs/assistant.png)
 
-For a dependent workflow, ask **“Find suitable jobs and prepare an application strategy.”** NEXUS filters saved listings, compares your recorded skills, looks for company references in your library and suggests next steps. Empty or disconnected sources are identified in the answer.
+For a dependent workflow, ask **“Find suitable jobs and prepare an application strategy.”** NEXUS filters recent saved and synced roles, compares your reviewed resume or Settings skills, looks for company references in your library and suggests next steps. Empty or disconnected sources are identified in the answer.
 
 **“Review completed tasks”** creates an expiring proposal when there are completed tasks. Only the signed-in owner can approve or reject the exact deletion in Approvals. Chat cannot approve itself or execute external writes.
 
@@ -60,14 +76,14 @@ For a dependent workflow, ask **“Find suitable jobs and prepare an application
 
 ### Inside the command center
 
-[Phase 4 delivery report](docs/phase-4-completion.md) · [Phase 3 report](docs/phase-3-completion.md) · [Database upgrade](docs/setup/local-development.md#phase-5-upgrade)
+[Phase 4 delivery report](docs/phase-4-completion.md) · [Phase 3 report](docs/phase-3-completion.md) · [Database upgrade](docs/setup/local-development.md#phase-6-upgrade)
 
 | Page | What you can do today |
 | --- | --- |
 | Overview | Review priorities, study totals, pending approvals, enabled capabilities, recent activity and any saved reports. |
 | Assistant | Route instructions, inspect plans and evidence, cancel active runs and reopen private conversations. |
 | Tasks | Add, edit, categorize, complete and delete private tasks. Send a batch of completed tasks for review. |
-| Career Intelligence | Save jobs with original links, filter roles, track application stages and record interview notes. Compare comma-separated skills with Settings using exact, case-insensitive matching. |
+| Career Intelligence | Check public boards, review resume versions, compare scores, track interviews and applications, practice answers and inspect reports. |
 | GATE Preparation | Plan study dates, track subject completion, log mocks and revisions, and inspect entries below 60% accuracy. Only completed sessions add minutes. |
 | RBI Intelligence | Sort your policy and financial references by publication date. Filter by topic, format or saved status. All entries are unverified, with an explicit label for AI analysis. |
 | Developer Intelligence | Track portfolio progress, technologies, repository links, documentation and coding tasks. |
@@ -78,7 +94,7 @@ For a dependent workflow, ask **“Find suitable jobs and prepare an application
 | Audit Logs | Filter your account events by action or resource ID and load older entries. |
 | Settings | Update your account, theme, skills, daily target, in-app alerts and research excerpt limit. Review connection status and privacy information. |
 
-Live job discovery, resume scoring, publication feeds, GitHub activity and generative document retrieval remain outside this release. The [roadmap](docs/roadmap/implementation-roadmap.md) tracks planned work.
+Live policy feeds, GitHub activity and generative document retrieval remain outside this release. The [roadmap](docs/roadmap/implementation-roadmap.md) tracks planned work.
 
 <details>
 <summary>Explore study tracking, mobile, PDF search and sign-in</summary>
@@ -95,7 +111,7 @@ Live job discovery, resume scoring, publication feeds, GitHub activity and gener
 
 ## A morning with NEXUS Intelligence
 
-*Illustrative conversation for a future release. Automated job discovery, external news feeds, generated practice sets and application submission remain unavailable.*
+*Illustrative conversation for a future release. The combined briefing, external news feeds, generated exam sets and application submission remain unavailable.*
 
 > **You**
 >
@@ -135,18 +151,18 @@ After [starting the app](#quick-start), open **Research Library** and choose a P
 NEXUS returns up to five excerpts with matched terms and PDF page numbers. A passage containing both words ranks above one containing just one. If neither appears, the results panel says so. [See how ranking works](#how-search-works).
 
 > [!NOTE]
-> Search looks for exact words in one file at a time. Run OCR separately for image-only scans. The app saves only the references you enter explicitly. PDF contents and queries remain temporary. Use trusted PDFs on a trusted computer and keep the API local.
+> Search looks for exact words in one file at a time. Run OCR separately for image-only scans. The app saves only the references you enter explicitly. Research PDF contents and queries remain temporary. Career resume uploads persist until deleted. Use trusted PDFs on a trusted computer and keep the API local.
 
 ## Quick start
 
-Use Python 3.13 and Docker Compose. For native development also install Node.js 24 with npm. Start at the repository root. If you need a checkout, clone it first.
+Use Python 3.13 and Docker Compose. For native development also install Node.js 24 with npm. Start at the repository root. The Phase 6 preview is local until its branch is published. For the base repository, clone it first.
 
 ```sh
 git clone https://github.com/manikantbindass/NEXUS-AI-Personal-Intelligence.git
 cd NEXUS-AI-Personal-Intelligence
 ```
 
-Use the Phase 5 checkout for this preview. If you already have Phase 2, 3 or 4 installed, keep the same database and `.env` and follow the [upgrade instructions](docs/setup/local-development.md#apply-migrations). For a fresh installation, generate a local `.env` **once**. The script refuses to replace an existing file. Keep its encryption key private and stable.
+Use the local `codex/phase-6-career-intelligence` branch for this preview. If you already have Phase 2 through 5 installed, keep the same database and `.env` and follow the [upgrade instructions](docs/setup/local-development.md#apply-migrations). For a fresh installation, generate a local `.env` **once**. The script refuses to replace an existing file. Keep its encryption key private and stable.
 
 ```sh
 python scripts/init_env.py
@@ -216,7 +232,7 @@ The match count measures word overlap. It cannot establish whether a passage ans
 | Agent | Current capability | Still unavailable |
 | --- | --- | --- |
 | Research | Saved reference search and separate local PDF citations | Web discovery and generative RAG |
-| Career | Saved jobs, Gmail leads, skill overlap, interview preparation | Job feeds, resume parsing and submission |
+| Career | Greenhouse and Lever discovery, local resume matching, Gmail leads, applications, reports and interview practice | Automatic employer verification and application submission |
 | GATE | Daily targets, planned topics and weak-topic revision | Generated exams and verified question banks |
 | RBI | Dated, user-supplied financial references | Live policy verification |
 | Developer | Local portfolio review and coding priorities | GitHub synchronization |
@@ -244,14 +260,14 @@ This tracks the project's setup on this branch. Unchecked items are optional or 
 
 ## Student budget
 
-Phase 5 runs on local PostgreSQL without a paid API or hosting plan. Check current limits before provisioning a service.
+Phase 6 runs on local PostgreSQL without a paid API or hosting plan. Check current limits before provisioning a service.
 
 | Component | Start here | Revisit when |
 | --- | --- | --- |
 | GitHub and Next.js | Use the existing repository and run the frontend locally. | You need a shared preview. |
 | Codex and Dots | Use the access already available on your account. | A specific workflow requires cloud execution. |
 | PostgreSQL and pgvector | Evaluate [Supabase](https://supabase.com/) and its free tier if eligible. | Users need saved documents and private search indexes. |
-| Redis and workers | Run Redis locally in Docker when scheduled tasks arrive. | Jobs must run while the laptop is offline. |
+| Redis and workers | The API runs local Google and Career schedules without Redis. | Jobs must run while the laptop is offline. |
 | Frontend and API hosting | Compare [Vercel](https://vercel.com/) and [Render](https://render.com/) plans for their respective workloads. | Authentication, network controls and recovery tests are ready. |
 | AI APIs | Keep model calls off for keyword search. | A retrieval experiment needs a model. Set a usage cap and budget alerts first. |
 
@@ -263,6 +279,7 @@ Phase 5 runs on local PostgreSQL without a paid API or hosting plan. Check curre
 | `POST /v1/auth/{register,login,refresh,logout,password}` | Register or sign in, rotate or revoke a session, or change a password. |
 | `GET / PUT /v1/profile` | Read the signed-in account or update its display name and IANA time zone. |
 | `/v1/tasks` and `/v1/tasks/{id}` | List, create, read, patch and delete owned tasks. |
+| `/v1/career` | [Private resume, board, matching, tracking, practice and reporting routes](docs/architecture/system-design.md#phase-6-career-intelligence) |
 | `/v1/google` | [Connection, sync, mail, calendar, briefing and approval routes](docs/architecture/system-design.md#phase-5-google-integration) |
 | `GET /v1/dashboard` | Read the private workspace, preferences, local date, recent audit events, reports and registry. |
 | `POST /v1/dashboard/{section}` | Create a record in `jobs`, `study`, `sources` or `projects`. Use PUT or DELETE at `/{section}/{id}` under the same prefix. |
@@ -302,7 +319,7 @@ npx playwright install chromium
 npm test
 ```
 
-Playwright starts both services, exercises the dashboard at desktop, tablet and phone widths, and searches a generated PDF. Set `BROWSER_CHANNEL=chrome` to use installed Chrome instead. Set `CAPTURE_README=1` to refresh the screenshots with isolated test fixtures. `NEXT_TELEMETRY_DISABLED=1` disables Next.js telemetry.
+Playwright starts both services, exercises the dashboard at desktop, tablet and phone widths, and searches a generated PDF. Set `BROWSER_CHANNEL=chrome` to use installed Chrome instead. Set `CAPTURE_CAREER=1` for Career screenshots or `CAPTURE_README=1` to refresh the screenshots with isolated test fixtures. `NEXT_TELEMETRY_DISABLED=1` disables Next.js telemetry.
 
 ## Troubleshooting
 
@@ -312,7 +329,7 @@ Playwright starts both services, exercises the dashboard at desktop, tablet and 
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) before editing. Use a feature branch, include tests and documentation, and open a pull request with check results. Phase 6 and deployment require separate approval.
+Read [AGENTS.md](AGENTS.md) before editing. Use a feature branch, include tests and documentation, and open a pull request with check results. Phase 7 and deployment require separate approval.
 
 <p align="center">
   <a href="#nexus-ai">Back to top ↑</a> &nbsp; · &nbsp;
