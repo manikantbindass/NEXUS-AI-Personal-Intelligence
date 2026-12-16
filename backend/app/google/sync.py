@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from app import database
 from app.auth import now
+from app.career import discovery
 from app.models import ChatRun, GoogleMail, GoogleReview, GoogleState, Integration, User
 
 from . import client as google
@@ -243,10 +244,12 @@ def tick() -> None:
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     stop = asyncio.Event()
 
-    async def worker() -> None:
+    from collections.abc import Callable
+
+    async def worker(poll: Callable[[], None]) -> None:
         while not stop.is_set():
             try:
-                await asyncio.to_thread(tick)
+                await asyncio.to_thread(poll)
             except SQLAlchemyError:
                 pass
             try:
@@ -254,9 +257,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             except TimeoutError:
                 continue
 
-    task = asyncio.create_task(worker())
+    tasks = [asyncio.create_task(worker(poll)) for poll in (tick, discovery.tick)]
     try:
         yield
     finally:
         stop.set()
-        await task
+        await asyncio.gather(*tasks)

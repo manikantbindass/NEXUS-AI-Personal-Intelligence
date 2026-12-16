@@ -1,5 +1,6 @@
 "use client";
 
+import Intelligence from "./career";
 import { Mailbox } from "./mail";
 
 import { useState } from "react";
@@ -65,73 +66,71 @@ export function Career() {
         add={{ section: "jobs" }}
         label="Save opportunity"
       />
-      {data.google.connected ? (
-        <Mailbox career />
-      ) : (
-        <Offline>Job discovery is disconnected. Saved listings are entered manually.</Offline>
-      )}
-      <Panel
-        title="Tracked opportunities"
-        icon={BriefcaseBusiness}
-        action={<Status>{found.length} roles</Status>}
-      >
-        <div className="filters">
-          <Search placeholder="Search jobs or skills" />
-          <Filter
-            name="All locations"
-            value={location}
-            options={[...new Set(data.jobs.map((j) => j.location))]}
-            change={setLocation}
-          />
-          <Filter name="Work mode" value={mode} options={modes} change={setMode} />
-          <Filter name="Experience" value={level} options={levels} change={setLevel} />
-          <Filter name="All statuses" value={stage} options={stages} change={setStage} />
-        </div>
-        {!found.length && (
-          <Empty icon={BriefcaseBusiness}>
-            {data.jobs.length
-              ? "No matching opportunities."
-              : "Save a job with its original URL to begin tracking it."}
-          </Empty>
-        )}
-        {found.map((j) => {
-          const required = words(j.skills);
-          const missing = required.filter((s) => !skills.includes(s));
-          return (
-            <details key={j.id}>
-              <summary>
-                {j.title} · {j.company} <Status>{j.status}</Status>
-                <small>{[j.location, j.mode, j.experience].join(" · ")}</small>
-              </summary>
-              <div className="detail">
-                <p>{j.description || "No description saved."}</p>
-                <h3>Skills</h3>
-                <p>{j.skills || "No requirements listed."}</p>
-                {skills.length > 0 && required.length > 0 ? (
-                  <p>
-                    {required.length - missing.length} of {required.length} listed skills match your
-                    settings. {missing.length ? "Unmatched skills · " + missing.join(", ") : ""}
-                  </p>
-                ) : (
-                  <More tab="settings" text="Set your skills" />
-                )}
-                <h3>Interview preparation</h3>
-                <p>{j.notes || "Use Edit to add practice questions and preparation notes."}</p>
-                <div className="row">
-                  <LinkOut url={j.url}>Original listing</LinkOut>
-                  <button className="outline" onClick={() => edit({ section: "jobs", item: j })}>
-                    <Pencil />
-                    Edit application
-                  </button>
+      <Intelligence>
+        {data.google.connected && <Mailbox career />}
+        <Panel
+          title="Tracked opportunities"
+          icon={BriefcaseBusiness}
+          action={<Status>{found.length} roles</Status>}
+        >
+          <div className="filters">
+            <Search placeholder="Search jobs or skills" />
+            <Filter
+              name="All locations"
+              value={location}
+              options={[...new Set(data.jobs.map((j) => j.location))]}
+              change={setLocation}
+            />
+            <Filter name="Work mode" value={mode} options={modes} change={setMode} />
+            <Filter name="Experience" value={level} options={levels} change={setLevel} />
+            <Filter name="All statuses" value={stage} options={stages} change={setStage} />
+          </div>
+          {!found.length && (
+            <Empty icon={BriefcaseBusiness}>
+              {data.jobs.length
+                ? "No matching opportunities."
+                : "Save a job with its original URL to begin tracking it."}
+            </Empty>
+          )}
+          {found.map((j) => {
+            const required = words(j.skills);
+            const missing = required.filter((s) => !skills.includes(s));
+            return (
+              <details key={j.id}>
+                <summary>
+                  {j.title} · {j.company} <Status>{j.status}</Status>
+                  <small>{[j.location, j.mode, j.experience].join(" · ")}</small>
+                </summary>
+                <div className="detail">
+                  <p>{j.description || "No description saved."}</p>
+                  <h3>Skills</h3>
+                  <p>{j.skills || "No requirements listed."}</p>
+                  {skills.length > 0 && required.length > 0 ? (
+                    <p>
+                      {required.length - missing.length} of {required.length} listed skills match your
+                      settings. {missing.length ? "Unmatched skills · " + missing.join(", ") : ""}
+                    </p>
+                  ) : (
+                    <More tab="settings" text="Set your skills" />
+                  )}
+                  <h3>Interview preparation</h3>
+                  <p>{j.notes || "Use Edit to add practice questions and preparation notes."}</p>
+                  <div className="row">
+                    <LinkOut url={j.url}>Original listing</LinkOut>
+                    <button className="outline" onClick={() => edit({ section: "jobs", item: j })}>
+                      <Pencil />
+                      Edit application
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </details>
-          );
-        })}
-        <p className="muted text-xs mt-4">
-          Skill overlap uses comma-separated text. Resume scoring is unavailable.
-        </p>
-      </Panel>
+              </details>
+            );
+          })}
+          <p className="muted text-xs mt-4">
+            This quick comparison uses Settings skills. Open Matching for the reviewed resume breakdown.
+          </p>
+        </Panel>
+      </Intelligence>
     </div>
   );
 }

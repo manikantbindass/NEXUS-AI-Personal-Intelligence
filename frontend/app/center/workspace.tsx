@@ -1,6 +1,7 @@
 "use client";
 
 import { GoogleCalendar, GoogleSettings, Sync } from "./google";
+import { CareerSettings } from "./career/profile";
 import { Mailbox } from "./mail";
 
 import { useState } from "react";
@@ -271,6 +272,7 @@ export function Settings({ update }: { update: (user: Profile) => void }) {
     <div className="stack">
       <Title name="Settings" description="Manage your profile, account and workspace." />
       <GoogleSettings />
+      <CareerSettings />
       <Account user={user} update={update} />
       <div className="split">
         <Panel title="Workspace preferences" icon={Settings2}>

@@ -55,13 +55,18 @@ def install(app: FastAPI) -> None:
             if request.method not in ("GET", "HEAD", "OPTIONS"):
                 if request.headers.get("x-nexus-request") != "1":
                     return error(403, "Missing request header.")
-                if (
-                    request.method != "DELETE"
-                    and request.url.path != "/v1/research/search"
+                if request.method != "DELETE" and request.url.path not in (
+                    "/v1/research/search",
+                    "/v1/career/resumes",
                 ):
                     size = request.headers.get("content-length", "")
-                    if not size.isdecimal() or len(size) > 5 or int(size) > 16384:
-                        return error(413, "Use a JSON request of at most 16 KiB.")
+                    limit = (
+                        65536
+                        if request.url.path.startswith("/v1/career/resumes/")
+                        else 16384
+                    )
+                    if not size.isdecimal() or len(size) > 5 or int(size) > limit:
+                        return error(413, "Request exceeds the allowed JSON size.")
             if limited(request):
                 return error(429, "Too many requests. Try again in a minute.")
         response = await call_next(request)

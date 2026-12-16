@@ -13,16 +13,21 @@ from sqlalchemy.orm import Session
 
 from app import database
 from app.auth import now
+from app.career import documents, practice, service
+from app.career.contracts import Settings
+from app.career.matching import compatibility
 from app.dashboard import Preferences
 from app.google.client import linked
 from app.models import (
     Agent,
     Bookmark,
+    CareerState,
     GoogleMail,
     GoogleState,
     Opportunity,
     Owned,
     Project,
+    Resume,
     StudyEntry,
     Task,
     UserProfile,
@@ -41,7 +46,9 @@ SCOPES: dict[str, set[type[Owned]]] = {
     "productivity.calendar": {GoogleState},
     "productivity.event": {GoogleState},
     "career.list": {Opportunity},
-    "career.rank": {Opportunity, UserProfile},
+    "career.rank": {Opportunity, UserProfile, CareerState, Resume},
+    "career.resume": {Resume, UserProfile},
+    "career.practice": {Opportunity},
     "career.strategy": set(),
     "gate.plan": {StudyEntry, UserProfile},
     "rbi.sources": {Bookmark},
@@ -83,10 +90,6 @@ class Context:
         return today + timedelta(days=int("tomorrow" in prompt.lower()))
 
 
-def skills(value: str) -> set[str]:
-    return {word.strip().casefold() for word in value.split(",") if word.strip()}
-
-
 def job_ref(j: Opportunity) -> Evidence:
     return Evidence(
         record_id=j.id, label=f"{j.title} · {j.company} · {j.location}", url=j.url
@@ -95,7 +98,12 @@ def job_ref(j: Opportunity) -> Evidence:
 
 def jobs(ctx: Context, data: TaskInput) -> Result:
     q = data.instruction.lower()
-    items = ctx.rows(Opportunity)
+    items = [
+        j
+        for j in ctx.rows(Opportunity)
+        if not j.listing.get("closed")
+        and j.status not in ("Closed", "Rejected", "Withdrawn")
+    ]
     if re.search(r"entry[- ]level|fresher", q):
         items = [j for j in items if j.experience in ("Fresher", "0–2 years")]
     if "india" in q:
@@ -109,7 +117,7 @@ def jobs(ctx: Context, data: TaskInput) -> Result:
             if re.search(r"full[- ]?stack", j.title + " " + j.skills, re.I)
         ]
     return Result(
-        summary=f"{len(items)} matching saved roles. Live job discovery is disconnected. Reviewing up to ten recent matches.",
+        summary=f"{len(items)} matching roles from the local tracker and synced boards. Open Career to refresh sources. Reviewing ten recent matches at most.",
         sources=[job_ref(j) for j in items[:10]],
     )
 
@@ -120,25 +128,59 @@ def rank(ctx: Context, data: TaskInput) -> Result:
         return Result(
             summary="Save a matching role in Career Intelligence to compare requirements."
         )
-    known = skills(Preferences.model_validate(ctx.profile().preferences).skills)
+    for model in (UserProfile, Resume, CareerState):
+        ctx.check(model)
+    c, version = service.candidate(ctx.db, ctx.owner)
+    p = Settings.model_validate_json(service.state_for(ctx.db, ctx.owner).settings)
+    today = now().astimezone(ZoneInfo(p.timezone)).date()
     ranked = []
     for job in ctx.rows(Opportunity):
-        if job.id not in ids:
-            continue
-        required = skills(job.skills)
-        matched = len(required & known)
-        ratio = matched / len(required) if required and known else -1.0
-        detail = (
-            f"{matched}/{len(required)} listed skills"
-            if ratio >= 0
-            else "Add skills in Settings and on the listing to compare"
-        )
-        ranked.append((ratio, job_ref(job), detail))
+        if job.id in ids:
+            m = compatibility(job, c, p, today, service.track(job))
+            if not m["closed"]:
+                ranked.append(
+                    (
+                        m["rank"],
+                        job_ref(job),
+                        f"{m['score']}/100 · {m['band']} · {len(m['missing'])} required gaps · {m['tip']}",
+                    )
+                )
     ranked.sort(key=lambda r: r[0], reverse=True)
     return Result(
-        summary="Keyword overlap only, without resume analysis.\n"
+        summary=("Reviewed resume" if version else "Settings skills only")
+        + " · weighted fit, ranked with preferences and freshness.\n"
         + "\n".join(f"{r.label} — {detail}" for _, r, detail in ranked[:5]),
         sources=[r for _, r, _ in ranked[:5]],
+    )
+
+
+def resume(ctx: Context, data: TaskInput) -> Result:
+    ctx.check(Resume)
+    ctx.check(UserProfile)
+    c, version = service.candidate(ctx.db, ctx.owner)
+    if not version:
+        raise google_tools.Unavailable(
+            "Upload and confirm a resume version in Career first."
+        )
+    return Result(
+        summary="Reviewed resume · "
+        + (", ".join(documents.gaps(c)) or "All tracked sections present.")
+        + " Check the Career match breakdown before applying."
+    )
+
+
+def practice_plan(ctx: Context, data: TaskInput) -> Result:
+    ranked = data.prior["career.rank"].sources
+    if not ranked:
+        return Result(summary="Choose a role for interview practice in Career.")
+    job = next(j for j in ctx.rows(Opportunity) if j.id == ranked[0].record_id)
+    return Result(
+        summary="Practice only · "
+        + job.title
+        + "\n"
+        + "\n".join(q["question"] for q in practice.bank(job))
+        + "\nOpen Interview practice for examples and feedback.",
+        sources=ranked[:1],
     )
 
 
@@ -300,6 +342,8 @@ HANDLERS: dict[str, Callable[[Context, TaskInput], Result]] = {
     "productivity.event": google_tools.calendar,
     "career.list": jobs,
     "career.rank": rank,
+    "career.resume": resume,
+    "career.practice": practice_plan,
     "career.strategy": strategy,
     "gate.plan": study,
     "developer.review": developer,
