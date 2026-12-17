@@ -1,5 +1,11 @@
 # Central AI orchestrator
 
+## Phase 7 study requests
+
+The existing `gate.plan` handler reads the owner's profile, study log, GATE settings and attempts. Without an exam profile it retains the study-log plan. With a profile, “Create my study plan for this week” considers study days, unavailable dates, remaining time and topic priorities. “Explain this concept from the beginning” uses the latest Tutor topic if one exists. “Analyze my mock test” and “Show my weakest subjects” use submitted attempts.
+
+“Give me 20 difficult practice questions” produces a typed practice proposal. “Test me on the topics I got wrong yesterday” restricts the retry to unresolved errors in the owner's previous local day. Starting the attempt requires a separate user action. The server rebuilds the eligible pool and sets the deadline. The agent cannot submit answers, access imported note bodies, update a calendar or change exam dates. No model grades responses.
+
 ## Phase 6 tools
 
 The coordinator registers read-only Career tools in [the plan](../../backend/app/orchestration/plan.py) and checks model access in [the handlers](../../backend/app/orchestration/agents.py). `career.list` filters local opportunities, including synced listings. `career.rank` uses the confirmed profile or workspace skills, Career preferences and dated listing evidence. `career.resume` returns section gaps and reports missing review when no version is confirmed. `career.practice` selects the first ranked role for practice prompts.
@@ -71,7 +77,7 @@ The FastAPI [coordinator](../../backend/app/coordinator.py) exposes the original
 | Agent | Available locally | Unavailable |
 | --- | --- | --- |
 | Career | Rank up to ten recent local matches, show up to five, check resume sections, prepare practice questions and suggest a strategy. | Refreshing a board from chat, verifying employers and submitting applications |
-| GATE | Allocate the remaining daily goal across up to three recorded topics or weak attempts | Official syllabus verification and question generation |
+| GATE | Study plans, supported concept explanations, weak areas, mock analysis and practice proposals | Open-ended tutoring and calendar writes |
 | RBI | Locate up to five saved financial references with dates and links | Live policy verification and authoritative explanations |
 | Developer | Review saved project progress and open coding tasks | Repository access, diffs, commits and pull requests |
 | Email | Search authorized summaries and prepare reply text | Automatic sending or mailbox edits |

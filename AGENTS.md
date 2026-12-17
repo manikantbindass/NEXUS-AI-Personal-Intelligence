@@ -15,6 +15,10 @@ Read [the system design](docs/architecture/system-design.md), [security model](d
 
 Read the [execution contract](docs/architecture/orchestration.md) before extending chat. Register tool permissions and data scopes together. Keep provider hints restricted to agent identifiers. Test denied access, owner isolation, cancellation and failure handling with deterministic providers. Never require a live API key in CI.
 
+## GATE preparation
+
+Read the [exam contract](docs/architecture/system-design.md#phase-7-gate-preparation) before changing practice or scoring. Check each paper and year against organizing institute material. Preserve the distinction between official keys, original explanations and private imports. Never infer an assigned exam date, official difficulty or rank. Test skipped items, deadline enforcement, stale saves, negative marking, duplicate submissions and owner isolation. Keep submitted test snapshots stable across content updates.
+
 ## Data and actions
 
 For Google changes, read [the setup and live verification guide](docs/google-setup.md). Keep automated tests offline with simulated provider responses. Never use real mail, events or credentials as fixtures. Only the dedicated review executor may send or insert after an explicit owner decision. Preserve read-only agent tools, expiry, one-use claims and disconnect cleanup.
