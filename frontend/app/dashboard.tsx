@@ -37,6 +37,7 @@ import { Career, Gate, Developer, References } from "./center/records";
 import { Calendar, InboxView, Settings, Audit } from "./center/workspace";
 import Tasks from "./tasks";
 import Research from "./research";
+import Knowledge from "./center/knowledge";
 
 type Popup = "profile" | "alerts" | "agents" | "search" | null;
 function selected(): Tab {
@@ -465,6 +466,7 @@ export default function Dashboard({ initial }: { initial: Profile }) {
             {tab === "gate" && <Gate />}
             {tab === "rbi" && <References rbiOnly />}
             {tab === "developer" && <Developer />}
+            {tab === "knowledge" && <Knowledge />}
             <div data-research hidden={tab !== "research"}>
               <div className="title-line">
                 <div>

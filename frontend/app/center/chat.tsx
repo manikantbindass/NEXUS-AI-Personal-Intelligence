@@ -23,7 +23,13 @@ type Catalog = {
   model: string | null;
   tools: Record<string, { agent: string; description: string; available: boolean }>;
 };
-type Evidence = { record_id: string; label: string; url: string; published: string };
+type Evidence = {
+  record_id: string;
+  document_id?: string | null;
+  label: string;
+  url: string;
+  published: string;
+};
 type Step = {
   agent: string;
   tool: string;
@@ -160,6 +166,17 @@ function Exchange({ run }: { run: Run }) {
                   {s.label} {s.published && " · " + s.published}
                 </span>
                 {s.url && <LinkOut url={s.url}>Open</LinkOut>}
+                {s.document_id && (
+                  <button
+                    className="more"
+                    onClick={() => {
+                      sessionStorage.setItem("knowledge-source", s.document_id + "/" + s.record_id);
+                      go("knowledge");
+                    }}
+                  >
+                    Inspect passage
+                  </button>
+                )}
               </div>
             ))}
           </details>
