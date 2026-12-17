@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from app import database
 from app.auth import now
 from app.career import discovery
+from app.gate import scheduler
 from app.models import ChatRun, GoogleMail, GoogleReview, GoogleState, Integration, User
 
 from . import client as google
@@ -257,7 +258,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             except TimeoutError:
                 continue
 
-    tasks = [asyncio.create_task(worker(poll)) for poll in (tick, discovery.tick)]
+    tasks = [
+        asyncio.create_task(worker(poll))
+        for poll in (tick, discovery.tick, scheduler.tick)
+    ]
     try:
         yield
     finally:

@@ -58,11 +58,14 @@ def install(app: FastAPI) -> None:
                 if request.method != "DELETE" and request.url.path not in (
                     "/v1/research/search",
                     "/v1/career/resumes",
+                    "/v1/gate/notes/file",
                 ):
                     size = request.headers.get("content-length", "")
                     limit = (
                         65536
-                        if request.url.path.startswith("/v1/career/resumes/")
+                        if request.url.path.startswith(
+                            ("/v1/career/resumes/", "/v1/gate/")
+                        )
                         else 16384
                     )
                     if not size.isdecimal() or len(size) > 5 or int(size) > limit:

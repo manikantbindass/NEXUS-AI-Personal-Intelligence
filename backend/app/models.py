@@ -330,3 +330,65 @@ class CareerEvent(Owned):
     job_id: Mapped[UUID]
     kind: Mapped[str]
     detail: Mapped[str] = mapped_column(Secret())
+
+
+class GateProfile(Owned):
+    __tablename__ = "gate_profiles"
+    __table_args__ = (
+        UniqueConstraint("owner_id", "paper", "year"),
+        UniqueConstraint("owner_id", "id"),
+    )
+    year: Mapped[int]
+    paper: Mapped[str]
+    active: Mapped[bool]
+    settings: Mapped[str] = mapped_column(Secret())
+    progress: Mapped[str] = mapped_column(Secret(), default="{}")
+    next_run: Mapped[datetime | None] = mapped_column(index=True)
+
+
+Index(
+    "uq_gate_active",
+    GateProfile.owner_id,
+    unique=True,
+    postgresql_where=GateProfile.active.is_(True),
+)
+
+
+class GateMaterial(Owned):
+    __tablename__ = "gate_materials"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["owner_id", "profile_id"],
+            ["gate_profiles.owner_id", "gate_profiles.id"],
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("profile_id", "kind", "fingerprint"),
+    )
+    profile_id: Mapped[UUID]
+    kind: Mapped[str]
+    fingerprint: Mapped[str]
+    body: Mapped[str] = mapped_column(Secret())
+
+
+class GateSession(Owned):
+    __tablename__ = "gate_sessions"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["owner_id", "profile_id"],
+            ["gate_profiles.owner_id", "gate_profiles.id"],
+            ondelete="CASCADE",
+        ),
+        Index("ix_gate_history", "profile_id", "created_at"),
+    )
+    profile_id: Mapped[UUID]
+    deadline: Mapped[datetime] = mapped_column(index=True)
+    finished: Mapped[datetime | None]
+    payload: Mapped[str] = mapped_column(Secret())
+
+
+Index(
+    "uq_gate_running",
+    GateSession.owner_id,
+    unique=True,
+    postgresql_where=GateSession.finished.is_(None),
+)

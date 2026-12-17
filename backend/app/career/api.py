@@ -78,6 +78,13 @@ def resume_for(db: DB, owner: UUID, key: UUID) -> Resume:
 async def upload(
     request: Request, db: DB, active: Active, x_filename: Annotated[str, Header()]
 ) -> Json:
+    name, raw, result = await read_document(request, x_filename)
+    return save_resume(name, raw, result, db, active)
+
+
+async def read_document(
+    request: Request, x_filename: str
+) -> tuple[str, bytearray, Json]:
     name = unquote(x_filename).replace("\\", "/").split("/")[-1]
     kind = name.rpartition(".")[2].lower()
     mime = {
@@ -93,17 +100,17 @@ async def upload(
         or request.headers.get("content-type", "").split(";")[0]
         not in (mime.get(kind), "application/octet-stream")
     ):
-        raise HTTPException(415, "Choose a PDF, DOCX or UTF-8 TXT resume.")
+        raise HTTPException(415, "Choose a PDF, DOCX or UTF-8 TXT document.")
     try:
         slots.acquire_nowait()
     except anyio.WouldBlock:
-        raise HTTPException(429, "Resume workers are busy.") from None
+        raise HTTPException(429, "Document workers are busy.") from None
     try:
         raw = bytearray()
         async for chunk in request.stream():
             raw.extend(chunk)
             if len(raw) > documents.MAX_BYTES:
-                raise HTTPException(413, "Resume limit is 3 MiB.")
+                raise HTTPException(413, "Document limit is 3 MiB.")
         with anyio.fail_after(15):
             result = await to_process.run_sync(
                 documents.parse, bytes(raw), kind, cancellable=True
@@ -112,10 +119,16 @@ async def upload(
         raise
     except Exception:
         raise HTTPException(
-            422, "Invalid, locked, unsafe or unreadable resume. Use selectable text."
+            422, "Invalid, locked, unsafe or unreadable document. Use selectable text."
         ) from None
     finally:
         slots.release()
+    return name, raw, result
+
+
+def save_resume(
+    name: str, raw: bytearray, result: Json, db: DB, active: Active
+) -> Json:
     owner = active.owner_id
     service.state_for(db, owner, True)
     if (
