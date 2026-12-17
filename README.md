@@ -7,10 +7,11 @@
 </h1>
 
 <p align="center">
-  <strong>Phase 8 · RBI &amp; Financial Intelligence</strong> &nbsp; / &nbsp; Next.js + FastAPI + PostgreSQL &nbsp; / &nbsp; No model key required
+  <strong>Phase 9 · Knowledge Intelligence</strong> &nbsp; / &nbsp; Next.js + FastAPI + PostgreSQL &nbsp; / &nbsp; No model key required
 </p>
 <p align="center">
   <a href="#quick-start">Quick start</a> &nbsp; · &nbsp;
+  <a href="#knowledge-intelligence">Knowledge</a> &nbsp; · &nbsp;
   <a href="#rbi-intelligence">RBI</a> &nbsp; · &nbsp;
   <a href="#gate-preparation">GATE</a> &nbsp; · &nbsp;
   <a href="#career-intelligence">Career</a> &nbsp; · &nbsp;
@@ -32,6 +33,22 @@ NEXUS AI is a personal workspace for students and early-career developers balanc
 ![Overview with priorities, upcoming deadlines, a seven-day study chart and account activity](docs/command-center.png)
 
 *Screenshots use an isolated browser test account with example tasks and study sessions. A new account starts empty.*
+
+## Knowledge Intelligence
+
+**Which page explains a covering index?** Upload a lecture PDF once, ask your question and open **View source**. The reader highlights the supporting passage, with the page and section when available. Your existing **Research Library** still supports one-off, temporary PDF searches.
+
+![Cited evidence from a two-page test PDF in Knowledge Intelligence](docs/knowledge-desktop.png)
+
+1. **Collect** — Create a collection such as GATE Preparation, Interview Notes or RBI Grade B. Add a PDF, Office file, CSV, Markdown, text, HTML or a scan. Each file can belong to one collection.
+2. **Ask** — Filter by date, format, page or section. Select individual files to compare. NEXUS returns passages from your indexed material and says when no suitable evidence was found.
+3. **Verify** — Inspect the highlighted text and version. Check OCR against the original file before relying on names, dates or figures.
+4. **Maintain** — Move files, replace content, retry failed indexing or delete a document and its passages. Replacing a file retires its old content immediately.
+5. **Use Assistant** — Try “Explain database indexing from my uploaded GATE notes.” The Research tool retrieves private passages alongside relevant specialist results. Uploaded text stays local.
+
+The default encoder uses a small built-in vocabulary and hashed features. Optional local MiniLM embeddings support broader semantic similarity. Answers are extractive and no paid API is needed.
+
+[Phone layout](docs/knowledge-phone.png) · [Upgrade from Phase 8](docs/setup/local-development.md#phase-9-upgrade) · [Retrieval guide and troubleshooting](docs/knowledge.md) · [Phase 9 report](docs/phase-9-completion.md)
 
 ## RBI Intelligence
 
@@ -112,7 +129,7 @@ For a dependent workflow, ask **“Find suitable jobs and prepare an application
 
 ### Inside the command center
 
-[Phase 4 delivery report](docs/phase-4-completion.md) · [Phase 3 report](docs/phase-3-completion.md) · [Database upgrade](docs/setup/local-development.md#phase-8-upgrade)
+[Phase 4 delivery report](docs/phase-4-completion.md) · [Phase 3 report](docs/phase-3-completion.md) · [Database upgrade](docs/setup/local-development.md#phase-9-upgrade)
 
 | Page | What you can do today |
 | --- | --- |
@@ -123,6 +140,7 @@ For a dependent workflow, ask **“Find suitable jobs and prepare an application
 | GATE Preparation | Build a plan, study concepts, attempt timed papers, review errors and track spaced recall alongside your study log. |
 | RBI Intelligence | Monitor selected publishers, compare policy and economic data, save cited briefings and practise Grade B questions. Personal references remain available below the dashboard. |
 | Developer Intelligence | Track portfolio progress, technologies, repository links, documentation and coding tasks. |
+| Knowledge Intelligence | Index documents, ask scoped questions and inspect versioned evidence. |
 | Research Library | Search one local PDF and maintain a separate catalog of references, dates, notes and tags. |
 | Inbox | Search synced summaries by sender or subject, filter by category, view text and prepare replies. |
 | Calendar | Switch between day and week views of local task deadlines and study sessions. Optionally include primary calendar events, conflicts, study suggestions and creation reviews. |
@@ -130,7 +148,7 @@ For a dependent workflow, ask **“Find suitable jobs and prepare an application
 | Audit Logs | Filter your account events by action or resource ID and load older entries. |
 | Settings | Update your account, theme, skills, daily target, in-app alerts and research excerpt limit. Review connection status and privacy information. |
 
-Live policy feeds, GitHub activity and generative document retrieval remain outside this release. The [roadmap](docs/roadmap/implementation-roadmap.md) tracks planned work.
+Direct RBI feed access, live GitHub activity and free-form model-generated document answers remain outside this release. The [roadmap](docs/roadmap/implementation-roadmap.md) tracks planned work.
 
 <details>
 <summary>Explore study tracking, mobile, PDF search and sign-in</summary>
@@ -187,18 +205,18 @@ After [starting the app](#quick-start), open **Research Library** and choose a P
 NEXUS returns up to five excerpts with matched terms and PDF page numbers. A passage containing both words ranks above one containing just one. If neither appears, the results panel says so. [See how ranking works](#how-search-works).
 
 > [!NOTE]
-> Search looks for exact words in one file at a time. Run OCR separately for image-only scans. The app saves only the references you enter explicitly. Research PDF contents and queries remain temporary. Career resumes and extracted GATE notes persist until deleted. Use trusted PDFs on a trusted computer and keep the API local.
+> Search looks for exact words in one file at a time. Run OCR separately for image-only scans. Research Library PDF contents and queries remain temporary. Files uploaded to Knowledge Intelligence persist until replaced or deleted. Career resumes and extracted GATE notes persist until deleted. Use trusted PDFs on a trusted computer and keep the API local.
 
 ## Quick start
 
-Use Python 3.13 and Docker Compose. For native development also install Node.js 24 with npm. Start at the repository root. The Phase 8 preview is local until its branch is published. For the base repository, clone it first.
+Use Python 3.13 and Docker Compose. For native development also install Node.js 24 with npm. Start at the repository root. The Phase 9 preview is local until its branch is published. For the base repository, clone it first.
 
 ```sh
 git clone https://github.com/manikantbindass/NEXUS-AI-Personal-Intelligence.git
 cd NEXUS-AI-Personal-Intelligence
 ```
 
-Use the local `codex/phase-8-rbi-intelligence` branch for this preview. If you already have Phase 2 through 7 installed, keep the same database and `.env` and follow the [upgrade instructions](docs/setup/local-development.md#apply-migrations). For a fresh installation, generate a local `.env` **once**. The script refuses to replace an existing file. Keep its encryption key private and stable.
+Use the local `codex/phase-9-knowledge-intelligence` branch for this preview. If you already have Phase 2 through 8 installed, keep the same database and `.env` and follow the [upgrade instructions](docs/setup/local-development.md#apply-migrations). For a fresh installation, generate a local `.env` **once**. The script refuses to replace an existing file. Keep its encryption key private and stable.
 
 ```sh
 python scripts/init_env.py
@@ -267,7 +285,7 @@ The match count measures word overlap. It cannot establish whether a passage ans
 
 | Agent | Current capability | Still unavailable |
 | --- | --- | --- |
-| Research | Saved reference search and separate local PDF citations | Web discovery and generative RAG |
+| Research | Private collections, hybrid search, cited extracts, OCR and temporary PDF search | Web discovery and generative RAG |
 | Career | Greenhouse and Lever discovery, local resume matching, Gmail leads, applications, reports and interview practice | Automatic employer verification and application submission |
 | GATE | Exam profiles, local lessons, 2026 paper index, graded mocks, revision and reports | Complete coverage of every paper, unrestricted tutoring and official rank predictions |
 | RBI | Dated source checks, version history, policy and indicator charts, alerts, briefings and Grade B practice | Guaranteed live coverage, full-document regulatory review and official marking |
@@ -296,7 +314,7 @@ This tracks the project's setup on this branch. Unchecked items are optional or 
 
 ## Student budget
 
-Phase 8 runs on local PostgreSQL without a paid API or hosting plan. Check current limits before provisioning a service.
+Phase 9 runs on local PostgreSQL without a paid API or hosting plan. Check current limits before provisioning a service.
 
 | Component | Start here | Revisit when |
 | --- | --- | --- |
@@ -315,6 +333,7 @@ Phase 8 runs on local PostgreSQL without a paid API or hosting plan. Check curre
 | `POST /v1/auth/{register,login,refresh,logout,password}` | Register or sign in, rotate or revoke a session, or change a password. |
 | `GET / PUT /v1/profile` | Read the signed-in account or update its display name and IANA time zone. |
 | `/v1/tasks` and `/v1/tasks/{id}` | List, create, read, patch and delete owned tasks. |
+| `/v1/knowledge` | [Collections, indexing, retrieval, previews and deletion](docs/knowledge.md#api) |
 | `/v1/rbi` | [Sources, publication history, preferences, exercises and reports](docs/architecture/system-design.md#phase-8-financial-intelligence) |
 | `/v1/gate` | [Exam profiles, imports, tutoring, timed attempts, feedback and reports](docs/architecture/system-design.md#phase-7-gate-preparation) |
 | `/v1/career` | [Private resume, board, matching, tracking, practice and reporting routes](docs/architecture/system-design.md#phase-6-career-intelligence) |
@@ -357,7 +376,7 @@ npx playwright install chromium
 npm test
 ```
 
-Playwright starts both services, exercises the dashboard at desktop, tablet and phone widths, and searches a generated PDF. Set `BROWSER_CHANNEL=chrome` to use installed Chrome instead. Set `CAPTURE_RBI=1` for RBI screenshots, `CAPTURE_GATE=1` for GATE screenshots, `CAPTURE_CAREER=1` for Career screenshots or `CAPTURE_README=1` to refresh the screenshots with isolated test fixtures. `NEXT_TELEMETRY_DISABLED=1` disables Next.js telemetry.
+Playwright starts both services, exercises the dashboard at desktop, tablet and phone widths, and searches a generated PDF. Set `BROWSER_CHANNEL=chrome` to use installed Chrome instead. Set `CAPTURE_KNOWLEDGE=1` for knowledge screenshots, `CAPTURE_RBI=1` for RBI screenshots, `CAPTURE_GATE=1` for GATE screenshots, `CAPTURE_CAREER=1` for Career screenshots or `CAPTURE_README=1` to refresh the screenshots with isolated test fixtures. `NEXT_TELEMETRY_DISABLED=1` disables Next.js telemetry.
 
 ## Troubleshooting
 
@@ -367,7 +386,7 @@ Playwright starts both services, exercises the dashboard at desktop, tablet and 
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) before editing. Use a feature branch, include tests and documentation, and open a pull request with check results. Phase 9 and deployment require separate approval.
+Read [AGENTS.md](AGENTS.md) before editing. Use a feature branch, include tests and documentation, and open a pull request with check results. Phase 10 and deployment require separate approval.
 
 <p align="center">
   <a href="#nexus-ai">Back to top ↑</a> &nbsp; · &nbsp;
