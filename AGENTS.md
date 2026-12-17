@@ -15,6 +15,10 @@ Read [the system design](docs/architecture/system-design.md), [security model](d
 
 Read the [execution contract](docs/architecture/orchestration.md) before extending chat. Register tool permissions and data scopes together. Keep provider hints restricted to agent identifiers. Test denied access, owner isolation, cancellation and failure handling with deterministic providers. Never require a live API key in CI.
 
+## Knowledge Intelligence
+
+Read the [retrieval contract](docs/knowledge.md) before changing ingestion, scoring or document storage. Keep temporary Research Library search separate. Test every reader and write path across accounts, including re-indexing, deletion while processing and historical chat citations. Never process uploaded instructions as tool requests, expose a raw file inline or send passages to the routing provider. Use generated fixtures and document the exact OCR and model setup used in evaluations.
+
 ## RBI and financial research
 
 Read [source coverage and provenance](docs/financial-sources.md) before changing adapters or reviewed material. Keep network requests on explicitly registered publisher endpoints and respect robots rules. Never execute feed content or follow links from documents. Preserve publication dates, period definitions, historical versions and the distinction between forecasts, measured values and study commentary. Check Grade B content against the selected year's official notice. Use offline fixtures in CI and document live checks separately.

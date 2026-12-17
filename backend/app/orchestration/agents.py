@@ -31,6 +31,9 @@ from app.models import (
     GateSession,
     GoogleMail,
     GoogleState,
+    KnowledgeChunk,
+    KnowledgeCollection,
+    KnowledgeDocument,
     Opportunity,
     Owned,
     Project,
@@ -48,6 +51,7 @@ from .plan import Evidence, Result, Step, TaskInput, permitted
 T = TypeVar("T", bound=Owned)
 
 SCOPES: dict[str, set[type[Owned]]] = {
+    "research.knowledge": {KnowledgeChunk, KnowledgeDocument, KnowledgeCollection},
     "email.summary": {GoogleMail, GoogleState},
     "email.draft": {GoogleMail, GoogleState},
     "career.interview": set(),
@@ -600,7 +604,39 @@ def companies(ctx: Context, data: TaskInput) -> Result:
     )
 
 
+def knowledge(ctx: Context, data: TaskInput) -> Result:
+    from app.knowledge.retrieval import Question, scoped_prompt, search
+
+    ctx.check(KnowledgeDocument)
+    ctx.check(KnowledgeChunk)
+    question, name = scoped_prompt(data.instruction)
+    collection = None
+    if name is not None:
+        matches = [
+            c.id
+            for c in ctx.rows(KnowledgeCollection)
+            if c.name.casefold() == name.casefold()
+        ]
+        if len(matches) != 1:
+            return Result(
+                summary="Choose an existing, unambiguous knowledge collection."
+            )
+        collection = matches[0]
+    result = search(
+        ctx.db, ctx.owner, Question(question=question, collection=collection, top_k=4)
+    )
+    # Resolve text only at display time. No private spans in chat history.
+    return Result(
+        summary="Private knowledge passages" if result.citations else result.answer,
+        sources=[
+            Evidence(record_id=c.chunk, document_id=c.document, label="Private passage")
+            for c in result.citations
+        ],
+    )
+
+
 HANDLERS: dict[str, Callable[[Context, TaskInput], Result]] = {
+    "research.knowledge": knowledge,
     "email.summary": google_tools.email,
     "email.draft": google_tools.email,
     "career.interview": google_tools.interview,

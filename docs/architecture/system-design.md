@@ -2,6 +2,20 @@
 
 [Overview](../../README.md) · [Security model](../security/security-model.md) · [Delivery plan](../roadmap/implementation-roadmap.md)
 
+## Phase 9 Knowledge Intelligence
+
+The [knowledge API](../../backend/app/knowledge/api.py) reuses the session, request guard, encryption key, audit table and transaction-local owner of the other modules. The temporary single-PDF endpoint remains independent. [Migration 0008](../../backend/migrations/versions/0008_knowledge_index.py) extends knowledge_documents and adds four forced-policy tables.
+
+| Table | Responsibility |
+| --- | --- |
+| knowledge_collections | Per-owner collection names. The composite foreign key prevents cross-account filing. |
+| knowledge_documents | Current encrypted file, hash, version, collection, counts, status and timestamps. The original bytes load only on demand. |
+| knowledge_jobs | One work record per document version with attempts, lease, source metadata, model fingerprint and processing metrics. |
+| knowledge_chunks | Current passages, page or section, order, digest, model and embedding. Owner and document must match. |
+| knowledge_usage | Per-owner dashboard query counts, estimated input tokens and cumulative milliseconds. No question or answer text. |
+
+The API lifespan starts a [background worker](../../backend/app/knowledge/worker.py). A short transaction claims an uploaded or abandoned version with a row lock. Extraction and embedding run outside the transaction in cancellable processes. Publication validates the lease and version before atomically replacing chunks. Search requires both INDEXED status and the current version. Failed jobs clear old passages and expose a retry. See [retrieval and retention](../knowledge.md).
+
 ## Phase 8 financial intelligence
 
 The existing RBI agent, dashboard, study log and report store share an owner-scoped [finance module](../../backend/app/rbi). The [Next.js workspace](../../frontend/app/center/rbi) uses the existing cookie session and mutation header. Existing personal references still use the original bookmark editor.
@@ -99,7 +113,7 @@ The first sync reads the profile history position before loading a 20-message In
 
 ## Phase 4 orchestration
 
-The [orchestrator guide](orchestration.md) covers the architecture diagram, sample conversation, private run history, parallel reads, dependencies, approval boundaries and optional provider. The existing dashboard now has a thirteenth view, Assistant. The local coordinator handles natural-language instructions alongside the original explicit PDF route.
+The [orchestrator guide](orchestration.md) covers the architecture diagram, sample conversation, private run history, parallel reads, dependencies, approval boundaries and optional provider. Assistant is part of the signed-in dashboard. The local coordinator handles natural-language instructions alongside the original explicit PDF route.
 
 ## Phase 3 command center
 
@@ -140,7 +154,7 @@ SQLAlchemy 2 maps the following tables. [Alembic revision 0001](../../backend/mi
 | `approvals`, `audit_logs` | A request stores its action, owner, task snapshot, status, expiry and decision time. Audit rows record event type, owner if known and optional target ID. |
 | `conversations`, `messages` | A composite foreign key requires the message and conversation to have the same owner. The chat API stores both user instructions and assistant replies. |
 | `chat_runs` | Revision 0003 stores one owner-scoped trace per instruction, including plan, status, results, usage, request ID and optional approval ID. |
-| `research_reports`, `knowledge_documents` | Agent-linked reports and per-owner document hashes are schema foundations. Local search does not populate these tables. |
+| `research_reports`, `knowledge_documents` | Agent-linked reports and persistent private uploads. Temporary single-file search remains independent. |
 | `gate_profiles`, `gate_materials`, `gate_sessions` | [Revision 0006](../../backend/migrations/versions/0006_gate_preparation.py) enforces one active profile and one running test per owner, per-profile material fingerprints and owner-matched references. |
 | `career_states`, `resumes`, `career_events` | [Revision 0005](../../backend/migrations/versions/0005_career_intelligence.py) adds three forced-RLS tables. A composite owner and job foreign key ties events to opportunities. The existing opportunities table gains listing metadata, a unique per-owner source key and encrypted tracking. |
 | `integrations`, `scheduled_jobs` | Encrypted credential field per owner and provider. Jobs reference agents and have per-owner execution keys. The local Google poller uses its own persisted next-run time. |
@@ -227,4 +241,4 @@ Use unique execution keys and transactional state transitions to prevent duplica
 
 The command center now includes thirteen views, shared controls and a Recharts study chart. Future provider panels must distinguish locally entered records, verified imports and generated analysis. Preserve the existing disconnected states when authorization expires or a provider is unavailable.
 
-Before any public rollout, replace loopback URLs with authenticated HTTPS routing. Provision managed PostgreSQL with pgvector, Redis, private object storage, a secret manager and monitoring. Deploy Next.js to Vercel and the API, workers and a single Beat scheduler to Render or AWS. Run migrations once, verify backups, smoke-test health and permissions, and retain a tested rollback release. No cloud resources are provisioned through Phase 7.
+Before any public rollout, replace loopback URLs with authenticated HTTPS routing. Provision managed PostgreSQL with pgvector, Redis, private object storage, a secret manager and monitoring. Deploy Next.js to Vercel and the API, workers and a single Beat scheduler to Render or AWS. Run migrations once, verify backups, smoke-test health and permissions, and retain a tested rollback release. No cloud resources are provisioned through Phase 9.

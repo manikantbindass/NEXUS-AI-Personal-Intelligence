@@ -9,6 +9,20 @@ export type Profile = {
 
 export const API = "http://127.0.0.1:8015/v1";
 
+export async function uploadKnowledge(file: File, params: URLSearchParams) {
+  if (file.size > 5 * 1024 * 1024) throw new Error("Choose a file up to 5 MiB.");
+  const response = await fetch(API + "/knowledge/documents?" + params, {
+    method: "POST", credentials: "include", body: file,
+    headers: {"X-Nexus-Request": "1", "X-Filename": encodeURIComponent(file.name), "Content-Type": "application/octet-stream"},
+    signal: AbortSignal.timeout(30000)
+  });
+  if (response.status === 401) window.location.replace("/login");
+  if (!response.ok) {
+    const error = await response.json().catch(()=>null);
+    throw new Error(error?.detail || "Upload failed. Please try again.");
+  }
+}
+
 export async function request<T = void>(path: string, method = "GET", body?: object): Promise<T> {
   const response = await fetch(API + path, {
     credentials: "include",

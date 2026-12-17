@@ -27,6 +27,12 @@ The development role needs permission to create tables and test schemas in this 
 | `COOKIE_SECURE` | Defaults to true when absent. The generated file explicitly disables it for local HTTP. |
 | `INTERNAL_API_URL` | Next.js server only. Compose sets it to http://api:8015/v1. Native development uses http://127.0.0.1:8015/v1. The browser always connects to the latter. |
 
+## Phase 9 upgrade
+
+Back up PostgreSQL and the encryption key separately. Keep the root `.env` and stop the API. Use the [existing migration steps](#apply-migrations) to reach `0008 (head)`. Run `alembic check` in backend. Rebuild Compose for English OCR support, or supply local English OCR data for native development. Keep the API running for queued files. No model token or vector extension is required.
+
+Open [Knowledge Intelligence](http://127.0.0.1:3001/#knowledge). Upload a small text file. Wait for INDEXED, ask about a phrase in the file and inspect its source. See [knowledge configuration and troubleshooting](../knowledge.md) for model files, OCR, limits and privacy. A downgrade removes knowledge content, job history, embeddings, usage and collection assignments. The older document table retains filename, hash and page metadata. Restore from backup to recover the full library.
+
 ## Phase 8 upgrade
 
 Back up PostgreSQL and preserve the root `.env` including `INTEGRATION_KEY`. The same key protects financial publication content, practice and preferences. No new packages, provider accounts or environment variables are required. With the API stopped, [apply migrations](#apply-migrations) through `0007`. Run `alembic current` and `alembic check` from backend. Downgrading to 0006 removes finance settings, versions and attempts. Existing study entries and reports remain.

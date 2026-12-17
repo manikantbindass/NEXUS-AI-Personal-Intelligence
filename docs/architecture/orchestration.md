@@ -1,5 +1,11 @@
 # Central AI orchestrator
 
+## Phase 9 knowledge requests
+
+The existing Research agent has a read-only `research.knowledge` tool with the `own:knowledge` permission and document, chunk and collection model scope. Ask about uploaded material, personal notes or a named collection. For example, ask “Find database indexing in collection \"Lectures\"”. An unknown or ambiguous explicit name returns a clarification. The handler does not widen the query to other collections.
+
+The coordinator can run private retrieval alongside Career, GATE or RBI steps. It presents the evidence together with specialist results. Each specialist retains its own permissions. Google and approval flows stay separate. A stored source contains opaque identifiers. The chat reader resolves the current passage, document title, version, page and section under the signed-in owner's policy. Removed or retired passages cannot be recovered from an earlier answer. Only user-entered prompts go into normal conversation history. The routing provider receives no retrieved text.
+
 ## Phase 8 financial requests
 
 `rbi.sources` retains the existing references permission. Its model scope includes the owner's financial releases, bookmarks and profile timezone. The coordinator can run it alongside explicit GATE and Research requests. Finance-only practice instructions avoid an unrelated GATE plan. Search uses publisher, topic, date and terms. For a request about the latest release the agent indicates that coverage is limited to saved evidence. The response cites up to five records. Missing matches fall back to the earlier saved-reference workflow with a coverage warning.
@@ -87,7 +93,7 @@ The FastAPI [coordinator](../../backend/app/coordinator.py) exposes the original
 | RBI | Compare dated financial evidence, explain caveats, propose Grade B exercises and search private references | Guaranteed real-time policy coverage, official grades or transactions |
 | Developer | Review saved project progress and open coding tasks | Repository access, diffs, commits and pull requests |
 | Email | Search authorized summaries and prepare reply text | Automatic sending or mailbox edits |
-| Research | Search saved titles, tags and publishers. The Research Library retains the separate temporary PDF workflow. | Live web browsing, OCR, vector retrieval and generative RAG |
+| Research | Search saved references, temporary PDFs and private indexed documents. Inspect cited passages. | Live web discovery and free-form model synthesis |
 | Productivity | Plan dated and undated tasks and propose a completed-task review | Automatic event creation |
 
 ## Permissions and privacy

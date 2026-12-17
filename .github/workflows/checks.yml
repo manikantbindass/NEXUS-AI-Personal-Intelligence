@@ -8,6 +8,7 @@ jobs:
     timeout-minutes: 15
     env:
       NEXT_TELEMETRY_DISABLED: "1"
+      COMPOSE_FILE: compose.yaml:compose.pgvector.yaml
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,6 +21,7 @@ jobs:
       - run: |
           python scripts/init_env.py
           docker compose up -d --wait db
+          docker compose exec -T db psql -U postgres -d nexus -v ON_ERROR_STOP=1 -c "CREATE EXTENSION vector"
       - working-directory: backend
         run: |
           alembic upgrade head
@@ -44,7 +46,10 @@ jobs:
           curl -fsS http://127.0.0.1:3001/login -o /dev/null
       - name: Verify signed-in workspace in the disposable Compose stack
         working-directory: frontend
-        run: NEXUS_COMPOSE_TEST=1 npx playwright test workspace.spec.ts --project=desktop
+        env:
+          NEXUS_COMPOSE_TEST: "1"
+          NEXUS_EXPECT_PGVECTOR: "1"
+        run: npx playwright test workspace.spec.ts knowledge.spec.ts --project=desktop
       - if: failure()
         run: docker compose logs --tail=60 api web
       - if: always()
