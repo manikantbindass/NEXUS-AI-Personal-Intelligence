@@ -7,10 +7,11 @@
 </h1>
 
 <p align="center">
-  <strong>Phase 7 · GATE Preparation Intelligence</strong> &nbsp; / &nbsp; Next.js + FastAPI + PostgreSQL &nbsp; / &nbsp; No model key required
+  <strong>Phase 8 · RBI &amp; Financial Intelligence</strong> &nbsp; / &nbsp; Next.js + FastAPI + PostgreSQL &nbsp; / &nbsp; No model key required
 </p>
 <p align="center">
   <a href="#quick-start">Quick start</a> &nbsp; · &nbsp;
+  <a href="#rbi-intelligence">RBI</a> &nbsp; · &nbsp;
   <a href="#gate-preparation">GATE</a> &nbsp; · &nbsp;
   <a href="#career-intelligence">Career</a> &nbsp; · &nbsp;
   <a href="#ask-nexus">Ask NEXUS</a> &nbsp; · &nbsp;
@@ -31,6 +32,20 @@ NEXUS AI is a personal workspace for students and early-career developers balanc
 ![Overview with priorities, upcoming deadlines, a seven-day study chart and account activity](docs/command-center.png)
 
 *Screenshots use an isolated browser test account with example tasks and study sessions. A new account starts empty.*
+
+## RBI Intelligence
+
+**What changed between two monetary policy decisions?** Open **RBI Intelligence → Load reviewed publications** to explore a dated selection of official releases. In **Monetary policy**, expand **Values and dates** under Repo to compare decisions, then read each resolution for the committee’s explanation. The charts distinguish decisions, monthly observations and annual forecasts.
+
+![RBI Intelligence with saved publications and comparable indicators](docs/rbi-desktop.png)
+
+1. **Choose your sources.** Check individual public feeds or opt into intervals in **Sources**. See the last attempt and last success separately. RBI automated access was blocked during verification. Use original publications or dated imports when a feed is unavailable.
+2. **Check the evidence.** Search banking, fintech, economic and international publications in **Library**. Follow the original links, compare versions and check publication, effective and compliance dates separately.
+3. **Ask the Assistant.** Try “Compare India’s GDP growth with major economies.” Answers use your saved evidence. A recent retrieval alone cannot establish the latest policy position.
+4. **Practise for Grade B.** Select General 2026 in **Sources** for the checked syllabus outline. Start a question set, write a précis or review missed questions. Exercises are generated locally. Writing feedback is a revision aid.
+5. **Save a briefing.** Choose a question, topic and date in **Briefings**. Try a daily report through 4 December 2026 after loading the reviewed material. Scheduled reports use the profile timezone and stay in the workspace.
+
+[Phone layout](docs/rbi-phone.png) · [Upgrade from Phase 7](docs/setup/local-development.md#phase-8-upgrade) · [Sources and limitations](docs/financial-sources.md) · [Phase 8 verification](docs/phase-8-completion.md)
 
 ## GATE Preparation
 
@@ -97,7 +112,7 @@ For a dependent workflow, ask **“Find suitable jobs and prepare an application
 
 ### Inside the command center
 
-[Phase 4 delivery report](docs/phase-4-completion.md) · [Phase 3 report](docs/phase-3-completion.md) · [Database upgrade](docs/setup/local-development.md#phase-7-upgrade)
+[Phase 4 delivery report](docs/phase-4-completion.md) · [Phase 3 report](docs/phase-3-completion.md) · [Database upgrade](docs/setup/local-development.md#phase-8-upgrade)
 
 | Page | What you can do today |
 | --- | --- |
@@ -106,7 +121,7 @@ For a dependent workflow, ask **“Find suitable jobs and prepare an application
 | Tasks | Add, edit, categorize, complete and delete private tasks. Send a batch of completed tasks for review. |
 | Career Intelligence | Check public boards, review resume versions, compare scores, track interviews and applications, practice answers and inspect reports. |
 | GATE Preparation | Build a plan, study concepts, attempt timed papers, review errors and track spaced recall alongside your study log. |
-| RBI Intelligence | Sort your policy and financial references by publication date. Filter by topic, format or saved status. All entries are unverified, with an explicit label for AI analysis. |
+| RBI Intelligence | Monitor selected publishers, compare policy and economic data, save cited briefings and practise Grade B questions. Personal references remain available below the dashboard. |
 | Developer Intelligence | Track portfolio progress, technologies, repository links, documentation and coding tasks. |
 | Research Library | Search one local PDF and maintain a separate catalog of references, dates, notes and tags. |
 | Inbox | Search synced summaries by sender or subject, filter by category, view text and prepare replies. |
@@ -176,14 +191,14 @@ NEXUS returns up to five excerpts with matched terms and PDF page numbers. A pas
 
 ## Quick start
 
-Use Python 3.13 and Docker Compose. For native development also install Node.js 24 with npm. Start at the repository root. The Phase 7 preview is local until its branch is published. For the base repository, clone it first.
+Use Python 3.13 and Docker Compose. For native development also install Node.js 24 with npm. Start at the repository root. The Phase 8 preview is local until its branch is published. For the base repository, clone it first.
 
 ```sh
 git clone https://github.com/manikantbindass/NEXUS-AI-Personal-Intelligence.git
 cd NEXUS-AI-Personal-Intelligence
 ```
 
-Use the local `codex/phase-7-gate-intelligence` branch for this preview. If you already have Phase 2 through 6 installed, keep the same database and `.env` and follow the [upgrade instructions](docs/setup/local-development.md#apply-migrations). For a fresh installation, generate a local `.env` **once**. The script refuses to replace an existing file. Keep its encryption key private and stable.
+Use the local `codex/phase-8-rbi-intelligence` branch for this preview. If you already have Phase 2 through 7 installed, keep the same database and `.env` and follow the [upgrade instructions](docs/setup/local-development.md#apply-migrations). For a fresh installation, generate a local `.env` **once**. The script refuses to replace an existing file. Keep its encryption key private and stable.
 
 ```sh
 python scripts/init_env.py
@@ -255,7 +270,7 @@ The match count measures word overlap. It cannot establish whether a passage ans
 | Research | Saved reference search and separate local PDF citations | Web discovery and generative RAG |
 | Career | Greenhouse and Lever discovery, local resume matching, Gmail leads, applications, reports and interview practice | Automatic employer verification and application submission |
 | GATE | Exam profiles, local lessons, 2026 paper index, graded mocks, revision and reports | Complete coverage of every paper, unrestricted tutoring and official rank predictions |
-| RBI | Dated, user-supplied financial references | Live policy verification |
+| RBI | Dated source checks, version history, policy and indicator charts, alerts, briefings and Grade B practice | Guaranteed live coverage, full-document regulatory review and official marking |
 | Developer | Local portfolio review and coding priorities | GitHub synchronization |
 | Email | Optional Gmail summaries, categories, local drafts and approved sends | Attachment processing and mailbox changes |
 | Productivity | Priorities, task reviews, calendar availability and approved event creation | Event edits and deletion |
@@ -281,7 +296,7 @@ This tracks the project's setup on this branch. Unchecked items are optional or 
 
 ## Student budget
 
-Phase 7 runs on local PostgreSQL without a paid API or hosting plan. Check current limits before provisioning a service.
+Phase 8 runs on local PostgreSQL without a paid API or hosting plan. Check current limits before provisioning a service.
 
 | Component | Start here | Revisit when |
 | --- | --- | --- |
@@ -300,6 +315,7 @@ Phase 7 runs on local PostgreSQL without a paid API or hosting plan. Check curre
 | `POST /v1/auth/{register,login,refresh,logout,password}` | Register or sign in, rotate or revoke a session, or change a password. |
 | `GET / PUT /v1/profile` | Read the signed-in account or update its display name and IANA time zone. |
 | `/v1/tasks` and `/v1/tasks/{id}` | List, create, read, patch and delete owned tasks. |
+| `/v1/rbi` | [Sources, publication history, preferences, exercises and reports](docs/architecture/system-design.md#phase-8-financial-intelligence) |
 | `/v1/gate` | [Exam profiles, imports, tutoring, timed attempts, feedback and reports](docs/architecture/system-design.md#phase-7-gate-preparation) |
 | `/v1/career` | [Private resume, board, matching, tracking, practice and reporting routes](docs/architecture/system-design.md#phase-6-career-intelligence) |
 | `/v1/google` | [Connection, sync, mail, calendar, briefing and approval routes](docs/architecture/system-design.md#phase-5-google-integration) |
@@ -341,7 +357,7 @@ npx playwright install chromium
 npm test
 ```
 
-Playwright starts both services, exercises the dashboard at desktop, tablet and phone widths, and searches a generated PDF. Set `BROWSER_CHANNEL=chrome` to use installed Chrome instead. Set `CAPTURE_GATE=1` for GATE screenshots, `CAPTURE_CAREER=1` for Career screenshots or `CAPTURE_README=1` to refresh the screenshots with isolated test fixtures. `NEXT_TELEMETRY_DISABLED=1` disables Next.js telemetry.
+Playwright starts both services, exercises the dashboard at desktop, tablet and phone widths, and searches a generated PDF. Set `BROWSER_CHANNEL=chrome` to use installed Chrome instead. Set `CAPTURE_RBI=1` for RBI screenshots, `CAPTURE_GATE=1` for GATE screenshots, `CAPTURE_CAREER=1` for Career screenshots or `CAPTURE_README=1` to refresh the screenshots with isolated test fixtures. `NEXT_TELEMETRY_DISABLED=1` disables Next.js telemetry.
 
 ## Troubleshooting
 
@@ -351,7 +367,7 @@ Playwright starts both services, exercises the dashboard at desktop, tablet and 
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) before editing. Use a feature branch, include tests and documentation, and open a pull request with check results. Phase 8 and deployment require separate approval.
+Read [AGENTS.md](AGENTS.md) before editing. Use a feature branch, include tests and documentation, and open a pull request with check results. Phase 9 and deployment require separate approval.
 
 <p align="center">
   <a href="#nexus-ai">Back to top ↑</a> &nbsp; · &nbsp;

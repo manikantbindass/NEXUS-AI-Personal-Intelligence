@@ -8,6 +8,7 @@ from uuid import UUID
 from pydantic import Field
 
 from app.gate.contracts import Start
+from app.rbi.contracts import Practice
 from app.schemas import Input
 
 
@@ -33,6 +34,7 @@ class Evidence(Input):
 
 
 class Result(Input):
+    finance: Practice | None = None
     practice: Start | None = None
     event: dict[str, str] | None = None
     summary: str = Field(min_length=1, max_length=6000)
@@ -83,7 +85,9 @@ TOOLS = {
         A.gate, "Build a study plan using your target and weak topics", "own:study"
     ),
     "rbi.sources": capability(
-        A.rbi, "Review saved policy references", "own:references"
+        A.rbi,
+        "Compare dated financial evidence and prepare Grade B exercises",
+        "own:references",
     ),
     "developer.review": capability(
         A.developer, "Review portfolio progress and coding tasks", "own:projects"
@@ -168,7 +172,7 @@ BLOCKED = {
 RULES = {
     A.career: r"\b(?:jobs?|career|roles?|opportunities|resume|résumé|interviews?|applications?|hiring)\b",
     A.gate: r"\b(?:gate|study|revise|revision|mock tests?|syllabus|weakest subjects?|practice questions?|test me|explain this concept|formulas?|previous.year questions?|pyqs?)\b",
-    A.rbi: r"\b(?:rbi|monetary policy|banking|inflation|repo rate|imf|world bank)\b",
+    A.rbi: r"\b(?:rbi|grade b|monetary policy|banking|inflation|repo rate|imf|world bank|crr|slr|mpc|gdp|cpi|wpi|sebi|nabard|npci|upi|cbdc|fintech|financial inclusion|union budget|economic survey|finance mcqs?|world economic outlook|digital rupee|bis)\b",
     A.developer: r"\b(?:github|repos?|repositor(?:y|ies)|portfolio|pull requests?|commits?|coding|projects?)\b",
     A.email: r"\b(?:e-?mails?|gmail|inbox|mailbox|recruiters?|interview invitations?)\b",
     A.research: r"\b(?:research|references?|library|articles?|papers?|pdfs?|technology|documents?)\b",
@@ -178,6 +182,13 @@ RULES = {
 
 def classify(text: str) -> list[AgentKey]:
     agents = [agent for agent, rule in RULES.items() if re.search(rule, text, re.I)]
+    if A.rbi in agents:
+        if A.developer in agents and not re.search(
+            RULES[A.developer], re.sub("repo rate", "", text, flags=re.I), re.I
+        ):
+            agents.remove(A.developer)
+        if A.gate in agents and not re.search(r"\bgate\b", text, re.I):
+            agents.remove(A.gate)
     if (
         A.rbi in agents
         and A.research in agents

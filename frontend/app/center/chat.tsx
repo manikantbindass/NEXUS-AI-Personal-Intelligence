@@ -34,6 +34,7 @@ type Step = {
   error: string;
   result: {
     practice?: object | null;
+    finance?: object | null;
     event?: Appointment | null;
     summary: string;
     sources: Evidence[];
@@ -113,6 +114,22 @@ function Exchange({ run }: { run: Run }) {
         {trace.warning && <p className="muted">{trace.warning}</p>}
         <p className="answer">{active(run) ? "Working on your request…" : trace.answer}</p>
         {trace.steps.map((s) => s.result?.event && <EventForm key={s.tool} initial={s.result.event} />)}
+        {trace.steps.map(
+          (s) =>
+            s.result?.finance && (
+              <button
+                className="primary"
+                key={s.tool}
+                disabled={busy}
+                onClick={async () => {
+                  if (s.result?.finance && (await execute("/rbi/practice", "POST", s.result.finance)))
+                    go("rbi");
+                }}
+              >
+                Prepare Grade B practice
+              </button>
+            ),
+        )}
         {trace.steps.map(
           (s) =>
             s.result?.practice && (

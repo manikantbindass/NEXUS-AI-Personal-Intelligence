@@ -6,6 +6,7 @@ import "./center/chat.css";
 import "./center/google.css";
 import "./center/career/career.css";
 import "./center/gate/gate.css";
+import "./center/rbi/finance.css";
 
 export const metadata: Metadata = {
   title: "NEXUS AI · Personal Intelligence",

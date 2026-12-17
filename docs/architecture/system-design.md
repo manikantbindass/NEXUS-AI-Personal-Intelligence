@@ -2,6 +2,25 @@
 
 [Overview](../../README.md) · [Security model](../security/security-model.md) · [Delivery plan](../roadmap/implementation-roadmap.md)
 
+## Phase 8 financial intelligence
+
+The existing RBI agent, dashboard, study log and report store share an owner-scoped [finance module](../../backend/app/rbi). The [Next.js workspace](../../frontend/app/center/rbi) uses the existing cookie session and mutation header. Existing personal references still use the original bookmark editor.
+
+| Authenticated route under `/v1/rbi` | Local effect |
+| --- | --- |
+| GET root | Read the signed-in owner's publication versions, comparable series, reports, exercises, alerts, source state and up to ten recent banking mail leads. No publisher requests. |
+| PUT `/preferences` | Replace selected year, intervals, local report time, topics and alert lead time. |
+| POST `/check/{key}` | Read one fixed public feed, respect access rules and record the outcome. |
+| POST `/archive` or `/imports` | Load reviewed material on demand or validate a private list of 1–20 dated publications. |
+| POST `/reports` | Select dated evidence for the requested period and question. Save in the shared research report store. |
+| POST `/practice` or `/practice/{key}` | Create exercises or submit a single answer. Reuse GATE objective evaluation and add a completed study entry. |
+
+[Revision 0007](../../backend/migrations/versions/0007_financial_intelligence.py) adds three tables with forced owner policies. **finance_states** stores one configuration and last check results per owner. **financial_releases** records each immutable version and indexes the owner timeline. **finance_exercises** links to a specific version by a composite owner and release key. A submission locks the question and refuses a second answer. Earlier solutions stay attached to their original evidence.
+
+The API lifespan polls the independent finance scheduler once a minute. Due rows are claimed with a skipping row lock. Each tick handles one due source per owner before reports. The scheduler records attempts even on publisher failure. It does not replay missed days when the API is offline. A matching report title and identical body produce no write. Changed evidence refreshes that report in place. Document histories remain independent. Alerts are derived at read time and counted in the existing notification bell.
+
+Read [source rules and limits](../financial-sources.md) before adding adapters. This local design loads the owner's ledger to calculate comparisons. Large collections will need pagination, retention controls and incremental indexing.
+
 ## Phase 7 GATE Preparation
 
 The [study dashboard](../../frontend/app/center/gate/index.tsx) keeps the earlier study panels. Its [authenticated router](../../backend/app/gate/api.py) uses the same origin, session, audit and owner transaction as the command center. No additional worker service or model key is required.

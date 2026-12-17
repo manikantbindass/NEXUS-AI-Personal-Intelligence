@@ -1,5 +1,11 @@
 # Central AI orchestrator
 
+## Phase 8 financial requests
+
+`rbi.sources` retains the existing references permission. Its model scope includes the owner's financial releases, bookmarks and profile timezone. The coordinator can run it alongside explicit GATE and Research requests. Finance-only practice instructions avoid an unrelated GATE plan. Search uses publisher, topic, date and terms. For a request about the latest release the agent indicates that coverage is limited to saved evidence. The response cites up to five records. Missing matches fall back to the earlier saved-reference workflow with a coverage warning.
+
+The tool returns a typed practice proposal when requested. Starting it requires the user to click in chat. The API checks eligibility and availability again. Agent execution cannot fetch arbitrary sites, inspect raw Gmail, enable scheduling, send messages or make financial transactions. All publisher excerpts are data. See [source handling](../financial-sources.md).
+
 ## Phase 7 study requests
 
 The existing `gate.plan` handler reads the owner's profile, study log, GATE settings and attempts. Without an exam profile it retains the study-log plan. With a profile, “Create my study plan for this week” considers study days, unavailable dates, remaining time and topic priorities. “Explain this concept from the beginning” uses the latest Tutor topic if one exists. “Analyze my mock test” and “Show my weakest subjects” use submitted attempts.
@@ -78,7 +84,7 @@ The FastAPI [coordinator](../../backend/app/coordinator.py) exposes the original
 | --- | --- | --- |
 | Career | Rank up to ten recent local matches, show up to five, check resume sections, prepare practice questions and suggest a strategy. | Refreshing a board from chat, verifying employers and submitting applications |
 | GATE | Study plans, supported concept explanations, weak areas, mock analysis and practice proposals | Open-ended tutoring and calendar writes |
-| RBI | Locate up to five saved financial references with dates and links | Live policy verification and authoritative explanations |
+| RBI | Compare dated financial evidence, explain caveats, propose Grade B exercises and search private references | Guaranteed real-time policy coverage, official grades or transactions |
 | Developer | Review saved project progress and open coding tasks | Repository access, diffs, commits and pull requests |
 | Email | Search authorized summaries and prepare reply text | Automatic sending or mailbox edits |
 | Research | Search saved titles, tags and publishers. The Research Library retains the separate temporary PDF workflow. | Live web browsing, OCR, vector retrieval and generative RAG |

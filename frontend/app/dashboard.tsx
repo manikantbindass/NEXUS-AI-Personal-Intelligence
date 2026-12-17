@@ -204,6 +204,7 @@ export default function Dashboard({ initial }: { initial: Profile }) {
   const enabled = data.agents.filter((a) => a.enabled);
   const waiting = pending(data);
   const alerts = [
+    ...(data.finance_alerts ? [{text:data.finance_alerts+" RBI research alerts",target:"rbi" as const}] : []),
     ...(data.google.connected && data.google.briefing?.unread
       ? [{ text: data.google.briefing.unread + " important unread emails", target: "inbox" as const }]
       : []),

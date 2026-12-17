@@ -27,9 +27,15 @@ The development role needs permission to create tables and test schemas in this 
 | `COOKIE_SECURE` | Defaults to true when absent. The generated file explicitly disables it for local HTTP. |
 | `INTERNAL_API_URL` | Next.js server only. Compose sets it to http://api:8015/v1. Native development uses http://127.0.0.1:8015/v1. The browser always connects to the latter. |
 
+## Phase 8 upgrade
+
+Back up PostgreSQL and preserve the root `.env` including `INTEGRATION_KEY`. The same key protects financial publication content, practice and preferences. No new packages, provider accounts or environment variables are required. With the API stopped, [apply migrations](#apply-migrations) through `0007`. Run `alembic current` and `alembic check` from backend. Downgrading to 0006 removes finance settings, versions and attempts. Existing study entries and reports remain.
+
+Start the [API and frontend](../../README.md#native-development). Sign in at http://127.0.0.1:3001. Load reviewed publications or add a dated source in **RBI Intelligence → Library**. Open **Sources** to select Grade B General 2026, adjust alerts or enable feed and report intervals. Leave schedules off for offline use. Keep one API process running for scheduled work. Check your profile timezone first. Public checks require outbound HTTPS to [selected publishers](../financial-sources.md). Gmail leads require the existing optional [Google connection](../google-setup.md).
+
 ## Phase 7 upgrade
 
-Back up the database and keep the root `.env` and `INTEGRATION_KEY`. Run the [migration commands](#apply-migrations) with services stopped and check for `0006 (head)`. There are no new secrets or dependencies. Downgrading discards profiles, materials and attempts. Shared study entries and reports have independent lifetimes.
+Revision `0006` added GATE. Follow the current upgrade instructions above to include subsequent revisions. Downgrading below 0006 discards profiles, materials and attempts. Shared study entries and reports have independent lifetimes.
 
 Open **GATE Preparation → Set up GATE** and choose the actual paper and year. Enter the date only after checking your assigned session. Review older study entries before allocating blocks. Set unavailable dates, weekdays, review intervals and optional reporting time in **Profile**. The active profile controls scheduled reports while one API process is running. For paper coverage and imports see the [Phase 7 report](../phase-7-completion.md). Google is optional and uses the [existing setup](../google-setup.md).
 

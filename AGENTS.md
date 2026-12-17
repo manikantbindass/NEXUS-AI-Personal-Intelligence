@@ -15,6 +15,10 @@ Read [the system design](docs/architecture/system-design.md), [security model](d
 
 Read the [execution contract](docs/architecture/orchestration.md) before extending chat. Register tool permissions and data scopes together. Keep provider hints restricted to agent identifiers. Test denied access, owner isolation, cancellation and failure handling with deterministic providers. Never require a live API key in CI.
 
+## RBI and financial research
+
+Read [source coverage and provenance](docs/financial-sources.md) before changing adapters or reviewed material. Keep network requests on explicitly registered publisher endpoints and respect robots rules. Never execute feed content or follow links from documents. Preserve publication dates, period definitions, historical versions and the distinction between forecasts, measured values and study commentary. Check Grade B content against the selected year's official notice. Use offline fixtures in CI and document live checks separately.
+
 ## GATE preparation
 
 Read the [exam contract](docs/architecture/system-design.md#phase-7-gate-preparation) before changing practice or scoring. Check each paper and year against organizing institute material. Preserve the distinction between official keys, original explanations and private imports. Never infer an assigned exam date, official difficulty or rank. Test skipped items, deadline enforcement, stale saves, negative marking, duplicate submissions and owner isolation. Keep submitted test snapshots stable across content updates.
