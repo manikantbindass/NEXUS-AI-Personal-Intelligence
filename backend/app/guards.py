@@ -59,6 +59,7 @@ def install(app: FastAPI) -> None:
                     "/v1/research/search",
                     "/v1/career/resumes",
                     "/v1/gate/notes/file",
+                    "/v1/knowledge/documents",
                 ):
                     size = request.headers.get("content-length", "")
                     limit = (

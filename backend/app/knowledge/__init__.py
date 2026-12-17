@@ -1,0 +1,1 @@
+"""Private, versioned knowledge retrieval."""

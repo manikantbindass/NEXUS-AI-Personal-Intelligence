@@ -27,6 +27,7 @@ class Routing(Input):
 
 
 class Evidence(Input):
+    document_id: UUID | None = None
     record_id: UUID
     label: str
     url: str = ""
@@ -63,6 +64,9 @@ def capability(
 
 A = AgentKey
 TOOLS = {
+    "research.knowledge": capability(
+        A.research, "Find cited passages in private uploads", "own:knowledge"
+    ),
     "career.mail": capability(
         A.career, "Review extracted job evidence from Gmail", "plan:read"
     ),
@@ -230,6 +234,20 @@ def plan(
             trace.answer = "This action requires explicit human approval and an authorized executor. No action was taken. Use Approvals for existing task reviews."
             return trace
     agents = [selected] if selected else (classify(text) or suggested or [])
+    knowledge = bool(
+        re.search(
+            r"\b(?:knowledge|uploaded|my notes|my documents|my papers|lecture notes|my pdfs?|(?:in|from) (?:my )?collection)\b",
+            text,
+            re.I,
+        )
+    )
+    if (
+        knowledge
+        and selected in (None, A.research, A.career, A.gate, A.rbi)
+        and A.email not in agents
+    ):
+        add("research.knowledge")
+        agents = [a for a in agents if a in (A.career, A.gate, A.rbi)]
     if A.email in agents and (A.email in classify(text) or selected == A.email):
         draft = bool(re.search(r"\b(?:draft|replies|responses)\b", text, re.I))
         add("email.draft" if draft else "email.summary")
@@ -248,10 +266,14 @@ def plan(
         ):
             add("career.mail", "email.summary")
         return trace
-    if selected in (None, A.productivity) and re.search(
-        r"\b(?:meetings?|calendar|free slot|availability|appointments?|events?|study slot)\b",
-        text,
-        re.I,
+    if (
+        not knowledge
+        and selected in (None, A.productivity)
+        and re.search(
+            r"\b(?:meetings?|calendar|free slot|availability|appointments?|events?|study slot)\b",
+            text,
+            re.I,
+        )
     ):
         add("productivity.calendar")
         return trace

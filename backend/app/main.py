@@ -14,12 +14,13 @@ from app.config import ORIGIN
 from app.coordinator import chat_router, dispatch
 from app.gate.api import router as gate_router
 from app.google import api, sync
+from app.knowledge.api import router as knowledge_router
 from app.rbi.api import router as finance_router
 
 MAX_BYTES = 5 * 1024 * 1024
 app = FastAPI(
     title="NEXUS AI",
-    version="0.8.0",
+    version="0.9.0",
     lifespan=sync.lifespan,
     docs_url=None,
     redoc_url=None,
@@ -31,6 +32,7 @@ app.include_router(api.router)
 app.include_router(career_router)
 app.include_router(gate_router)
 app.include_router(finance_router)
+app.include_router(knowledge_router)
 app.include_router(workspace.router)
 app.include_router(dashboard.router)
 app.include_router(chat_router)
