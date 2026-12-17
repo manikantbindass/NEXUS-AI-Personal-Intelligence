@@ -12,7 +12,7 @@ from uuid import UUID
 from fastapi import HTTPException
 from pydantic import Field, model_validator
 from sqlalchemy import func, select, text
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
 
 from app.models import KnowledgeChunk as Chunk
 from app.models import KnowledgeDocument as Doc
@@ -188,10 +188,14 @@ def search(db: Session, owner: UUID, q: Question) -> Answer:
     years = set(re.findall(r"\b(?:19|20)\d{2}\b", q.question))
     ranked: list[Citation] = []
     if native:
-        distance = text(
+        similarity = text(
             "CASE WHEN knowledge_chunks.model=:identity AND cardinality(embedding)=:dims THEN 1 - (embedding::vector <=> CAST(:query_vector AS vector)) END"
         ).bindparams(identity=model.identity, dims=len(query), query_vector=str(query))
-        stmt = stmt.add_columns(distance)
+        # The database has already checked the model and dimensions. Return
+        # one score per passage instead of transferring the entire vector.
+        stmt = stmt.options(defer(Chunk.embedding, raiseload=True)).add_columns(
+            similarity
+        )
     for row in db.execute(stmt.execution_options(yield_per=100)):
         doc, chunk = row[0], row[1]
         if q.section and q.section.casefold() not in chunk.section.casefold():
@@ -204,16 +208,12 @@ def search(db: Session, owner: UUID, q: Question) -> Answer:
         heading = len(
             terms & concepts(chunk.section + " " + doc.filename.rsplit(".", 1)[0])
         ) / max(1, len(terms))
-        same = chunk.model == model.identity and len(chunk.embedding) == len(query)
-        sim = (
-            (
-                row[2]
-                if native
-                else sum(a * b for a, b in zip(query, chunk.embedding, strict=True))
-            )
-            if same
-            else 0
-        )
+        if native:
+            sim = row[2]
+        elif chunk.model == model.identity and len(chunk.embedding) == len(query):
+            sim = sum(a * b for a, b in zip(query, chunk.embedding, strict=True))
+        else:
+            sim = 0
         sim = sim if sim and math.isfinite(sim) else 0
         neural = model.identity.startswith("onnx/") and sim >= 0.56
         if (coverage < 0.5 and not neural) or (

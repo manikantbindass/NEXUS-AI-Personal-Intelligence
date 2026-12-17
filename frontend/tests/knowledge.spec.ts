@@ -30,6 +30,8 @@ test("index, ask, inspect the cited PDF page and delete the source", async ({ pa
   await app.getByLabel("Ask a question").fill("What is a covering index?");
   await button("Ask").click();
   await expect(app.getByText("v1 · Page 2")).toBeVisible();
+  if (process.env.NEXUS_EXPECT_PGVECTOR === "1")
+    await expect(app.getByText(/Extracted passages .*pgvector/)).toBeVisible();
   await expect(app.locator("blockquote")).toContainText("all columns required");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   if (process.env.CAPTURE_KNOWLEDGE)

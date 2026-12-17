@@ -33,6 +33,20 @@ $env:NEXUS_EMBED_MODEL_DIR=(Resolve-Path .venv\minilm).Path
 
 Restart the API after changing configuration or model files. Re-index stored documents. An incompatible model fingerprint excludes that vector from similarity calculations. Text matching can still work. Never install an untrusted ONNX artifact. No models are automatically downloaded at runtime.
 
+### Optional pgvector setup
+
+The default Compose database supports the full workflow with real arrays. For a **new local database**, generate the root `.env` as described in the [quick start](../README.md#quick-start). With the default database name `nexus` and the usual ports free, run the following from the root.
+
+```sh
+docker compose -p nexus-vector -f compose.yaml -f compose.pgvector.yaml up -d --wait db
+docker compose -p nexus-vector -f compose.yaml -f compose.pgvector.yaml exec -T db psql -U postgres -d nexus -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS vector"
+docker compose -p nexus-vector -f compose.yaml -f compose.pgvector.yaml up -d --build --wait api web
+```
+
+Use the same project name and both files for subsequent Compose commands. This project uses a separate volume. It does not copy an existing library. For an existing database, retain its volume, back it up and have its administrator install and enable the compatible extension in a schema visible to the application. Never grant administrator permissions to the API.
+
+Check the `engine` field of a successful `POST /v1/knowledge/ask` response. It reports `pgvector` when SQL computes cosine similarity and `PostgreSQL arrays` otherwise. Storage is unchanged. Enabling the extension alone requires no re-indexing. Run `python -m pytest -q tests/test_knowledge.py -k pgvector` from backend to compare the two paths. This test skips when the extension is absent.
+
 ## From file to answer
 
 1. **Upload** — Maximum 5 MiB. The authenticated server checks filenames, supported extensions, binary signatures and size. The worker checks structures, UTF-8, Office archive expansion and XML safety. Duplicate hashes are rejected within the same account. A successful upload means queued.

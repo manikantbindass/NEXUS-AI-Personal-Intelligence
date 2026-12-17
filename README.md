@@ -354,6 +354,8 @@ Use a cookie-aware client. Every write requires `X-Nexus-Request: 1`. The Google
 
 ## Verification
 
+Knowledge Intelligence works with stock PostgreSQL. For database-side cosine similarity, see the [optional pgvector setup and comparison test](docs/knowledge.md#optional-pgvector-setup).
+
 Activate the Python environment first and keep PostgreSQL running with the non-superuser database owner. Stop running development servers before browser tests. Both suites use separate temporary schemas. Each block starts at the repository root.
 
 ```sh

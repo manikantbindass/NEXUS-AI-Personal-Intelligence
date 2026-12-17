@@ -5,6 +5,7 @@ import io
 import json
 import os
 import zipfile
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 from uuid import UUID
@@ -12,11 +13,13 @@ from uuid import UUID
 import pymupdf
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app import database
+from app.auth import now
 from app.knowledge import embeddings, extract, worker
+from app.knowledge.retrieval import Question, search
 from app.models import IndexJob, KnowledgeChunk
 from tests.conftest import browser, register
 from tests.test_orchestrator import send
@@ -318,6 +321,68 @@ def test_compare_and_reuse() -> None:
     assert latest["metrics"]["reused"] == 1 and latest["metrics"]["embedded"] == 1
     assert "12 milliseconds" not in ask(c, "latency")["answer"]
     assert len(c.get(ROOT + "?limit=1&offset=1").json()["documents"]) == 1
+
+
+def test_expired_worker_cannot_overwrite_recovery() -> None:
+    c = account()
+    doc = upload(c, b"Recovery plans require daily backups.")
+    old = worker.claim()
+    assert old and str(old.key) == doc["id"] and worker.claim() is None
+    with Session(database.engine) as db, db.begin():
+        database.set_owner(db, old.owner)
+        job = db.scalar(select(IndexJob).where(IndexJob.lease == old.lease))
+        assert job
+        job.started = now() - timedelta(minutes=4)
+
+    retry = worker.claim()
+    assert retry and retry.key == old.key and retry.lease != old.lease
+    worker.finish(old, "Late failure")
+    assert c.get(DOC + "/" + doc["id"]).json()["document"]["status"] == "PROCESSING"
+    asyncio.run(worker.process(retry))
+    worker.finish(old, "Late failure")
+    assert "daily backups" in ask(c, "backups")["answer"]
+
+
+def test_pgvector_matches_array_ranking() -> None:
+    # The normal test search path contains only the disposable schema. Make
+    # the installed extension visible just for the second read transaction.
+    with Session(database.engine) as db:
+        extension = db.scalar(
+            text(
+                "SELECT quote_ident(nspname) FROM pg_extension e JOIN pg_namespace n "
+                "ON e.extnamespace=n.oid WHERE e.extname='vector'"
+            )
+        )
+    if not extension:
+        pytest.skip("Optional pgvector extension is not installed")
+    c = account()
+    other = account()
+    upload(c, paper(), "handbook.pdf")
+    run()
+    upload(c, b"The renewal deadline requires written notice.")
+    run()
+    upload(other, b"Renewal deadline is private.")
+    run()
+    owner = UUID(c.get("/v1/profile").json()["id"])
+    question = Question(question="What is the renewal deadline?")
+    with Session(database.engine) as db:
+        database.set_owner(db, owner)
+        baseline = search(db, owner, question)
+        assert baseline.engine == "PostgreSQL arrays" and len(baseline.citations) == 2
+        assert "private" not in baseline.answer
+    with Session(database.engine) as db:
+        database.set_owner(db, owner)
+        db.execute(
+            text(
+                "SELECT set_config('search_path', current_setting('search_path') || ',' || :ext, true)"
+            ),
+            {"ext": extension},
+        )
+        result = search(db, owner, question)
+        assert result.engine == "pgvector"
+        assert (
+            result.citations == baseline.citations and result.answer == baseline.answer
+        )
 
 
 def test_delete_during_indexing() -> None:

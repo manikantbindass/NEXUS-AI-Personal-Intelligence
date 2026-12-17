@@ -1,6 +1,6 @@
 # Phase 9 · Research and Knowledge Intelligence
 
-**Local verification on 17 December 2026** · Branch `codex/phase-9-knowledge-intelligence` · Base `9475858` from Phase 8
+**Local verification on 17–18 December 2026** · Branch `codex/phase-9-knowledge-intelligence` · Base `9475858` from Phase 8
 
 ## 1. Delivered functionality
 
@@ -18,6 +18,7 @@ The new Knowledge Intelligence page supports persistent uploads, user-defined co
 | [web app](../frontend/app) | api, dashboard, layout, center/data and center/chat connect uploads, navigation and chat citations |
 | [backend tests](../backend/tests/test_knowledge.py), [evaluation](../backend/tests/knowledge_eval.json), [browser test](../frontend/tests/knowledge.spec.ts) | New coverage, updated test_workspace policy checks and browser_suite grouping |
 | [Environment](../.env.example), [Compose](../compose.yaml), [API container](../backend/Dockerfile), [optional dependencies](../backend/requirements-embeddings.txt) | Chunk controls, OCR installation and native ONNX configuration |
+| [Optional database override](../compose.pgvector.yaml), [checks](../.github/workflows/checks.yml) | Enable pgvector in the disposable CI database and check the search engine shown in the browser. GitHub Actions has not run on these local changes. |
 | [README](../README.md), [AGENTS](../AGENTS.md), [plan](phase-9-plan.md), [guide](knowledge.md) | Setup, screenshots, workflow and limitations. Architecture, orchestration, security and roadmap updates accompany this report. |
 
 ## 3. Database
@@ -34,7 +35,9 @@ Default local/concepts-512/v1 uses a small synonym map and feature hashing. The 
 
 ## 6. Retrieval
 
-PostgreSQL real arrays hold normalized vectors. A visible pgvector extension enables a SQL cosine calculation. The native development installation had no vector extension, so only the array path was verified. Ranking combines lexical matches, heading evidence, similarity and an optional phrase bonus. Only query vectors have a short-lived cache. Document visibility is checked on every search.
+PostgreSQL real arrays hold normalized vectors. With pgvector available, PostgreSQL casts compatible arrays to vectors and returns a cosine score per passage without transferring the full embedding. The native Windows database used array search. The follow-up used PostgreSQL 17.12 with pgvector 0.8.7 in Docker. On a two-document comparison, both paths returned the same citations, scores, order and answer. Neither included another account's matching document.
+
+Ranking combines lexical matches, heading evidence, similarity and an optional phrase bonus. Only query vectors have a short-lived cache. Document visibility is checked on every search.
 
 ## 7. Document coverage
 
@@ -44,18 +47,22 @@ Automated checks exercised PDF, scanned PDF, PNG, DOCX, PPTX, XLSX, CSV, TXT, Ma
 
 | Check | Observed result |
 | --- | --- |
-| Backend pytest with optional OCR and ONNX enabled | 137 passed, including 120 earlier tests. One existing Starlette TestClient deprecation warning about httpx. |
+| Backend pytest | 137 passed on the original native run. The follow-up with PostgreSQL 17.12, OCR, ONNX and pgvector passed all 139 tests in 121.65 seconds, including 120 earlier tests. One existing Starlette TestClient deprecation warning about httpx. |
 | Ruff lint, format check and mypy | Passed. 83 files formatted and 74 Python source files type checked. |
 | Alembic | 0008 at head, no drift |
 | ESLint, TypeScript, production Next.js build | Passed |
-| Chrome Playwright | 12 desktop and 12 phone tests passed |
-| Docker Compose configuration | Validated. Container build and startup were not exercised. |
+| Chrome Playwright | Original suite passed 12 desktop and 12 phone tests. The follow-up reran the two Knowledge tests with the native app servers and Docker PostgreSQL. Both passed with the browser explicitly checking for pgvector. |
+| Docker Compose | Default and optional configurations validated. The PostgreSQL container started and accepted migrations. The Docker engine disconnected during API image export under memory pressure. Full API and web container startup remains unverified. |
 
-In the browser, a generated PDF answered “What is a covering index?” from page 2. Both viewports exercised collection creation, document selection, indexing, question submission, highlighted source inspection and deletion.
+In the browser, a generated PDF answered “What is a covering index?” from page 2. Both viewports exercised collection creation, document selection, indexing, question submission, highlighted source inspection and deletion. The follow-up reused the existing production Next.js build and reran ESLint and TypeScript. The application UI was unchanged.
 
 The [nine-question fixture](../backend/tests/knowledge_eval.json) uses a two-page synthetic handbook with local default embeddings. Five supported questions returned the expected top document and page. All five quotes contained the expected answer and were verified against the cited source passage. Four unsupported questions produced no citations, including an unsupported year. Internal search times were 6, 2, 3, 5, 2, 6, 5, 3 and 2 milliseconds, with a median of 3 ms. These are small local checks excluding network and rendering time. They do not establish accuracy or latency on large libraries.
 
+The same evaluation ran again using array search with PostgreSQL in Docker. Internal times were 29, 27, 26, 25, 21, 27, 25, 20 and 21 ms, with a median of 25 ms. This run used an isolated schema without the extension in its search path. The separate pgvector comparison above checks correctness, not latency.
+
 ## 9. Security and recovery
+
+The recovery test simulated an interrupted worker by aging its lease by four minutes. A second worker reclaimed the job. A late failure from the original worker could neither cancel that retry nor invalidate the recovered result.
 
 Tests cover unauthenticated access, foreign accounts, collection assignment, scoped search, preview and mutation denial, malformed and oversized inputs, ignored instructions, stale chat references, repeated indexing, failed model configuration, replacement, vector reuse, deletion during processing and database cascade cleanup. The worker checks the claimed version and lease before publishing. The [security model](security/security-model.md) describes administrator visibility and retention. There was no independent security audit.
 
@@ -73,6 +80,6 @@ Retain the existing PostgreSQL credentials and INTEGRATION_KEY. No new secret is
 
 - The local evidence engine selects text directly. It cannot produce a free-form literature review, reconcile conflicting claims or validate the truth of an uploaded passage. Generated summaries are limited to representative excerpts.
 - The offline default has limited semantic coverage. The ONNX encoder truncates long passages. Document preview is extracted text. Only PDF pages receive page numbers. Complex layouts, Office image OCR, handwriting and mixed scanned pages need additional work.
-- The current implementation scans filtered passages in a personal library. Larger corpora need load tests and an indexed vector backend. Native pgvector, production isolation, prolonged unattended recovery and container execution remain unverified.
+- The current implementation scans filtered passages in a personal library. Larger corpora need load tests and an indexed vector backend. Production isolation, prolonged unattended recovery and the full container stack remain unverified.
 - One collection per document. Historical metadata is retained, with up to 25 recent entries shown. Old source bytes cannot be restored through the app.
 - External integrations were exercised through existing regression tests. No live Google access, push, PR, merge, deployment or Phase 10 work was performed for this phase.
