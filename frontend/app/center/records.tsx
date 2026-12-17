@@ -1,5 +1,6 @@
 "use client";
 
+import { GateStudio } from "./gate";
 import Intelligence from "./career";
 import { Mailbox } from "./mail";
 
@@ -159,93 +160,99 @@ export function Gate() {
         add={{ section: "study" }}
         label="Add study entry"
       />
-      <div className="split">
-        <Panel
-          title="Study activity"
-          icon={GraduationCap}
-          action={<More tab="calendar" text="Study calendar" />}
-        >
-          <StudyTrend />
-        </Panel>
-        <Panel title="Daily target" icon={Clock3} action={<More tab="settings" text="Edit target" />}>
-          <div className="trend-meta">
-            <strong>{total} min</strong>
-            <span>of {data.preferences.target} minutes</span>
-          </div>
-          <Bar value={(total * 100) / data.preferences.target} />
-          <div className="facts">
-            <span>
-              Accuracy<b>{accuracy === null ? "—" : accuracy + "%"}</b>
-            </span>
-            <span>
-              Revisions<b>{done.filter((s) => s.kind === "Revision").length}</b>
-            </span>
-            <span>
-              Mock tests<b>{mocks.length}</b>
-            </span>
-          </div>
-          <small>Accuracy includes all completed, scored entries.</small>
-        </Panel>
-        <Panel title="Subject progress">
-          {subjects.map((s) => {
-            const entries = data.study.filter((i) => i.subject === s && i.kind === "Topic");
-            const complete = entries.filter((e) => e.completed).length;
-            return (
-              <div className="subject" key={s}>
-                <div className="row">
-                  {s}
-                  <small>
-                    {complete}/{entries.length} topics
-                  </small>
-                </div>
-                {entries.length > 0 && <Bar value={(complete * 100) / entries.length} />}
-              </div>
-            );
-          })}
-          {!subjects.length && <Empty>Log a topic to track completion by subject.</Empty>}
-        </Panel>
-        <Panel title="Mock results & weak topics">
-          {mocks.map((m) => (
-            <div className="record" key={m.id}>
-              {m.title}
-              <small>
-                {m.correct}/{m.questions} · {score([m])}%
-              </small>
+      <GateStudio>
+        <div className="split">
+          <Panel
+            title="Study activity"
+            icon={GraduationCap}
+            action={<More tab="calendar" text="Study calendar" />}
+          >
+            <StudyTrend />
+          </Panel>
+          <Panel title="Daily target" icon={Clock3} action={<More tab="settings" text="Edit target" />}>
+            <div className="trend-meta">
+              <strong>{total} min</strong>
+              <span>of {data.preferences.target} minutes</span>
             </div>
-          ))}
-          {!mocks.length && <Empty>No completed mock tests.</Empty>}
-          <p className="muted text-sm mt-4">Below 60% accuracy</p>
-          {weak.length ? (
-            weak.map((s) => (
-              <button className="record" key={s.id} onClick={() => edit({ section: "study", item: s })}>
-                {s.subject} · {s.title}
-                <Status>{score([s])}%</Status>
-              </button>
-            ))
-          ) : (
-            <small>No entries flagged.</small>
-          )}
-        </Panel>
-      </div>
-      <Panel title="Study history & schedule" icon={ListChecks}>
-        <div className="filters">
-          <Search placeholder="Find a topic or subject" />
-          <Filter name="All entries" options={sessions} value={filter} change={setFilter} />
+            <Bar value={(total * 100) / data.preferences.target} />
+            <div className="facts">
+              <span>
+                Accuracy<b>{accuracy === null ? "—" : accuracy + "%"}</b>
+              </span>
+              <span>
+                Revisions<b>{done.filter((s) => s.kind === "Revision").length}</b>
+              </span>
+              <span>
+                Mock tests<b>{mocks.length}</b>
+              </span>
+            </div>
+            <small>Accuracy includes all completed, scored entries.</small>
+          </Panel>
+          <Panel title="Subject progress">
+            {subjects.map((s) => {
+              const entries = data.study.filter((i) => i.subject === s && i.kind === "Topic");
+              const complete = entries.filter((e) => e.completed).length;
+              return (
+                <div className="subject" key={s}>
+                  <div className="row">
+                    {s}
+                    <small>
+                      {complete}/{entries.length} topics
+                    </small>
+                  </div>
+                  {entries.length > 0 && <Bar value={(complete * 100) / entries.length} />}
+                </div>
+              );
+            })}
+            {!subjects.length && <Empty>Log a topic to track completion by subject.</Empty>}
+          </Panel>
+          <Panel title="Mock results & weak topics">
+            {mocks.map((m) => (
+              <div className="record" key={m.id}>
+                {m.title}
+                <small>
+                  {m.correct}/{m.questions} · {score([m])}%
+                </small>
+              </div>
+            ))}
+            {!mocks.length && <Empty>No completed mock tests.</Empty>}
+            <p className="muted text-sm mt-4">Below 60% accuracy</p>
+            {weak.length ? (
+              weak.map((s) => (
+                <button
+                  className="record"
+                  key={s.id}
+                  onClick={() => edit({ section: "study", item: s })}
+                >
+                  {s.subject} · {s.title}
+                  <Status>{score([s])}%</Status>
+                </button>
+              ))
+            ) : (
+              <small>No entries flagged.</small>
+            )}
+          </Panel>
         </div>
-        {found.map((s) => (
-          <button className="record" key={s.id} onClick={() => edit({ section: "study", item: s })}>
-            <span className="grow">
-              {s.title}
-              <small>
-                {s.subject} · {s.kind} · {pretty(s.day)} · {s.minutes} min
-              </small>
-            </span>
-            <Status>{s.completed ? "Complete" : "Planned"}</Status>
-            <Pencil size={15} />
-          </button>
-        ))}
-        {!found.length && <Empty>No entries to show.</Empty>}
-      </Panel>
+        <Panel title="Study history & schedule" icon={ListChecks}>
+          <div className="filters">
+            <Search placeholder="Find a topic or subject" />
+            <Filter name="All entries" options={sessions} value={filter} change={setFilter} />
+          </div>
+          {found.map((s) => (
+            <button className="record" key={s.id} onClick={() => edit({ section: "study", item: s })}>
+              <span className="grow">
+                {s.title}
+                <small>
+                  {s.subject} · {s.kind} · {pretty(s.day)} · {s.minutes} min
+                </small>
+              </span>
+              <Status>{s.completed ? "Complete" : "Planned"}</Status>
+              <Pencil size={15} />
+            </button>
+          ))}
+          {!found.length && <Empty>No entries to show.</Empty>}
+        </Panel>
+      </GateStudio>
     </div>
   );
 }

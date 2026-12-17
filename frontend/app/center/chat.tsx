@@ -32,7 +32,12 @@ type Step = {
   attempts: number;
   status: string;
   error: string;
-  result: { event?: Appointment | null; summary: string; sources: Evidence[] } | null;
+  result: {
+    practice?: object | null;
+    event?: Appointment | null;
+    summary: string;
+    sources: Evidence[];
+  } | null;
 };
 type Run = {
   id: string;
@@ -64,7 +69,7 @@ const history = (id: string, offset = 0) =>
   request<Run[]>("/chat/conversations/" + id + "/messages?offset=" + offset);
 
 function Exchange({ run }: { run: Run }) {
-  const { user, go } = useCenter();
+  const { user, go, busy, run: execute } = useCenter();
   const trace = run.trace;
   const names = Array.from(new Set(trace.steps.map((s) => s.agent)));
   const sources = Array.from(
@@ -108,6 +113,22 @@ function Exchange({ run }: { run: Run }) {
         {trace.warning && <p className="muted">{trace.warning}</p>}
         <p className="answer">{active(run) ? "Working on your request…" : trace.answer}</p>
         {trace.steps.map((s) => s.result?.event && <EventForm key={s.tool} initial={s.result.event} />)}
+        {trace.steps.map(
+          (s) =>
+            s.result?.practice && (
+              <button
+                key={s.tool}
+                className="primary"
+                disabled={busy}
+                onClick={async () => {
+                  if (s.result?.practice && (await execute("/gate/sessions", "POST", s.result.practice)))
+                    go("gate");
+                }}
+              >
+                Start GATE practice
+              </button>
+            ),
+        )}
         {trace.steps.some((s) => s.tool === "email.draft" && s.result) && (
           <button className="outline" onClick={() => go("inbox")}>
             Review replies in Inbox

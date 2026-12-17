@@ -1,5 +1,6 @@
 """Read-only specialists. Results and source metadata are data, never new plans."""
 
+import json
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -17,11 +18,16 @@ from app.career import documents, practice, service
 from app.career.contracts import Settings
 from app.career.matching import compatibility
 from app.dashboard import Preferences
+from app.gate import learning
+from app.gate import practice as gate_practice
+from app.gate.contracts import Start
 from app.google.client import linked
 from app.models import (
     Agent,
     Bookmark,
     CareerState,
+    GateProfile,
+    GateSession,
     GoogleMail,
     GoogleState,
     Opportunity,
@@ -50,7 +56,7 @@ SCOPES: dict[str, set[type[Owned]]] = {
     "career.resume": {Resume, UserProfile},
     "career.practice": {Opportunity},
     "career.strategy": set(),
-    "gate.plan": {StudyEntry, UserProfile},
+    "gate.plan": {StudyEntry, UserProfile, GateProfile, GateSession},
     "rbi.sources": {Bookmark},
     "developer.review": {Task, Project},
     "research.search": {Bookmark},
@@ -205,6 +211,12 @@ def strategy(ctx: Context, data: TaskInput) -> Result:
 
 def study(ctx: Context, data: TaskInput) -> Result:
     day = ctx.day(data.instruction)
+    ctx.check(GateProfile)
+    ctx.check(GateSession)
+    ctx.check(StudyEntry)
+    row = learning.current(ctx.db, ctx.owner)
+    if row:
+        return gate_coach(ctx, row, data, day)
     target = Preferences.model_validate(ctx.profile().preferences).target
     entries = ctx.rows(StudyEntry)
     left = max(
@@ -233,6 +245,120 @@ def study(ctx: Context, data: TaskInput) -> Result:
     return Result(
         summary="\n".join(lines),
         sources=[Evidence(record_id=s.id, label=s.title) for s in chosen],
+    )
+
+
+def gate_coach(ctx: Context, row: GateProfile, data: TaskInput, day: date) -> Result:
+    text = data.instruction.casefold()
+    snapshot = learning.analysis(ctx.db, row, day)
+    items = snapshot["items"]
+    p = snapshot["p"]
+    topic = next((t["topic"] for t in items if t["topic"].lower() in text), None)
+    source = Evidence(record_id=row.id, label=f"GATE {row.paper} · {row.year}")
+    if "explain" in text:
+        chat = json.loads(row.progress).get("chat", [])
+        topic = topic or (chat[-1]["topic"] if chat else None)
+        if not topic:
+            return Result(
+                summary="Choose a topic in GATE Tutor first, or include its name."
+            )
+        source.url = next((t["url"] for t in items if t["topic"] == topic), "")
+        return Result(
+            summary=f"Local lesson · {topic}\n"
+            + gate_practice.explain(
+                topic, "Beginner" if "beginning" in text else p.level, text
+            ),
+            sources=[source],
+        )
+    if "formula" in text:
+        lines = [
+            t["topic"] + " · " + gate_practice.LESSONS[t["topic"]].formula
+            for t in items
+            if t["tutor"] and (t["priority"] >= 3 or t["topic"] == topic)
+        ]
+        return Result(
+            summary="\n".join(lines[:10])
+            or "No formulas flagged yet. Rate recall in GATE → Syllabus.",
+            sources=[source],
+        )
+    if "weak" in text:
+        subjects = sorted(
+            (s["accuracy"], name)
+            for name, s in snapshot["subjects"].items()
+            if s["attempted"]
+        )
+        return Result(
+            summary="\n".join(
+                f"{name} · {a}% correct on attempted items" for a, name in subjects[:5]
+            )
+            or "No scored attempts yet.",
+            sources=[source],
+        )
+    if "mock" in text:
+        test = next((e for e in snapshot["exams"] if e["mode"] != "Practice"), None)
+        if not test:
+            return Result(summary="No submitted GATE mock yet.")
+        result = test["result"]
+        weak = [k for k, v in test["topics"].items() if v["wrong"] or v["skipped"]]
+        return Result(
+            summary=f"Latest mock · {result['score']}/{result['maximum']} · {result['wrong']} incorrect · {result['skipped']} skipped · {result['average']} s per item. Revisit "
+            + (", ".join(weak[:5]) or "the slowest questions."),
+            sources=[source],
+        )
+    if re.search("practice questions|test me|pyq|previous.year", text):
+        missed = "wrong" in text or "mistake" in text
+        yesterday = "yesterday" in text
+        n = re.search(r"\b(\d{1,3})\b", text)
+        count = min(65, max(1, int(n[1]))) if n else 5
+        level = next(
+            (level for level in gate_practice.LEVELS if level.lower() in text),
+            p.difficulty,
+        )
+        pool = "Official" if "pyq" in text or "previous" in text else "Generated"
+        if missed:
+            solved = set(json.loads(row.progress).get("resolve", []))
+            errors = {
+                q["key"]
+                for e in snapshot["exams"]
+                if not yesterday or e["day"] == str(day - timedelta(days=1))
+                for q in e["questions"]
+                if q["outcome"] == "Incorrect"
+                and q["key"] not in solved
+                and (not topic or q["topic"] == topic)
+            }
+            if not errors:
+                return Result(summary="No unresolved errors for that time window.")
+            count = min(count, len(errors))
+            pool = "Yesterday" if yesterday else "Mistakes"
+        if pool == "Official" and p.paper not in ("CS", "DA"):
+            return Result(summary="No indexed official paper for this profile.")
+        req = Start.model_validate(
+            dict(
+                source=pool,
+                count=count,
+                minutes=count * 3,
+                topics=[topic] if topic else [],
+                difficulty=level if pool == "Generated" else None,
+                hints=True,
+            )
+        )
+        return Result(
+            summary=f"{pool} · {count} questions · {level if pool == 'Generated' else 'original difficulty'} · {count * 3} minutes. Start when ready.",
+            practice=req,
+            sources=[source],
+        )
+    weekly = bool(re.search("week|seven|7 days", text))
+    plans = learning.schedule(
+        snapshot, topic, 7 if weekly else 1, revision="revision" in text
+    )
+    return Result(
+        summary=(
+            "\n".join(f"{s['day']} · {s['minutes']} min · {s['title']}" for s in plans)[
+                :5900
+            ]
+            or "No remaining study slots. Check availability, planned sessions and exam date."
+        ),
+        sources=[source],
     )
 
 
