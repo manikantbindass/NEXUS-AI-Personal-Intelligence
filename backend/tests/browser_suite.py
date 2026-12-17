@@ -3,6 +3,7 @@
 import os
 import shutil
 import subprocess
+from itertools import product
 from pathlib import Path
 from uuid import uuid4
 
@@ -27,13 +28,17 @@ def main() -> int:
             raise RuntimeError("Node.js is required")
         # Each viewport starts its own API process. Do not let a preceding
         # project's traffic exhaust the loopback request budget for the next.
-        for project in ("desktop", "phone"):
+        for project, suite in product(
+            ("desktop", "phone"), ("--grep-invert", "--grep")
+        ):
             status = subprocess.call(
                 [
                     node,
                     "node_modules/@playwright/test/cli.js",
                     "test",
                     f"--project={project}",
+                    suite,
+                    "rbi.spec.ts",
                 ],
                 cwd=Path(__file__).resolve().parents[2] / "frontend",
                 env={**os.environ, "PGOPTIONS": f"-csearch_path={schema}"},

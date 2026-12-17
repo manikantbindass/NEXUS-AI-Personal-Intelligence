@@ -99,6 +99,7 @@ export type Review = {
   decided_at: string | null;
 };
 export type Data = {
+  finance_alerts: number;
   google: import("./google").Google;
   preferences: Prefs;
   today: string;

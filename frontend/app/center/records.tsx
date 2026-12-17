@@ -2,6 +2,7 @@
 
 import { GateStudio } from "./gate";
 import Intelligence from "./career";
+import FinancialIntelligence from "./rbi";
 import { Mailbox } from "./mail";
 
 import { useState } from "react";
@@ -291,7 +292,7 @@ export function References({ rbiOnly = false }: { rbiOnly?: boolean }) {
         name={rbiOnly ? "RBI Intelligence" : "Saved references"}
         description={
           rbiOnly
-            ? "Your economics and policy reading list, ordered by publication date."
+            ? "Track financial publications, compare indicators and prepare for Grade B."
             : "Catalog document metadata, articles and notes. No file contents are uploaded here."
         }
         add={{
@@ -300,13 +301,9 @@ export function References({ rbiOnly = false }: { rbiOnly?: boolean }) {
         }}
         label="Add reference"
       />
-      {rbiOnly && (
-        <Offline>
-          Publication feeds are disconnected. All references are user-supplied and unverified.
-        </Offline>
-      )}
+      {rbiOnly && <FinancialIntelligence/>}
       <Panel
-        title={rbiOnly ? "Research feed" : "Reference catalog"}
+        title={rbiOnly ? "Personal references · unverified" : "Reference catalog"}
         icon={rbiOnly ? Landmark : BookMarked}
       >
         <div className="filters">
