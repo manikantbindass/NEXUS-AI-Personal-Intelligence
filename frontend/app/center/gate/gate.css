@@ -1,0 +1,106 @@
+.gate .gate-hero {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: clamp(18px, 3vw, 36px);
+  background: radial-gradient(ellipse at right top, #304b4944, transparent 65%), var(--base);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+}
+.gate-hero h2 {
+  font-size: clamp(21px, 2.3vw, 32px);
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+  margin: 9px 0;
+}
+.gate .gate-hero > div > small {
+  color: var(--lime);
+  letter-spacing: 0.13em;
+  font-size: 11px;
+  font-weight: 700;
+}
+.gate .gate-hero .filters {
+  margin-top: 20px;
+}
+.gate .gate-meter {
+  display: grid;
+  gap: 7px;
+  min-width: min(210px, 100%);
+}
+.gate-meter strong {
+  font-size: 40px;
+  letter-spacing: -0.04em;
+}
+.gate .gate-card {
+  background: var(--base);
+  border-radius: 12px;
+  padding: 18px;
+  border: 1px solid var(--line);
+}
+.gate .gate-choices,
+.gate .gate-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 12px;
+}
+.gate .gate-options button,
+.gate .gate-palette button {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--base);
+  color: var(--ink);
+  padding: 14px;
+  text-align: left;
+  font-size: 14px;
+}
+.gate .gate-options button b {
+  margin-right: 12px;
+  color: var(--lime);
+}
+.gate .gate-options button[aria-pressed="true"],
+.gate .gate-palette .answered {
+  background: color-mix(in srgb, var(--lime) 14%, transparent);
+  border-color: var(--lime);
+}
+.gate .gate-palette {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.gate .gate-palette button {
+  padding: 7px 9px;
+  min-width: 36px;
+  text-align: center;
+  font-size: 13px;
+}
+.gate .gate-palette [aria-current] {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.gate .gate-timer {
+  font-variant-numeric: tabular-nums;
+  color: var(--lime);
+  font-size: 22px;
+}
+.gate .record,
+.gate .box-title {
+  flex-wrap: wrap;
+}
+.gate .record .grow {
+  min-width: min(145px, 100%);
+}
+.gate .record small {
+  display: block;
+}
+.gate .filters select {
+  max-width: 100%;
+}
+.gate input[type="radio"] {
+  accent-color: var(--lime);
+}
+.gate pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
