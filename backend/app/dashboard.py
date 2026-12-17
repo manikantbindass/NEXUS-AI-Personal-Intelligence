@@ -29,6 +29,7 @@ from app.models import (
     Task,
     UserProfile,
 )
+from app.rbi.service import alert_count
 from app.schemas import AgentView, ApprovalView, Input, Name, Output, TaskView, Title
 from app.workspace import approval_view, missing
 
@@ -151,6 +152,7 @@ class Report(Identified):
 
 
 class Dashboard(Output):
+    finance_alerts: int
     google: dict[str, object]
     today: date
     preferences: Preferences
@@ -233,6 +235,9 @@ def overview(db: DB, active: Active) -> Dashboard:
             ),
             agents=registry(db, active.owner_id),
             google=snapshot(db, active.owner_id),
+            finance_alerts=alert_count(
+                db, active.owner_id, now().astimezone(ZoneInfo(account.timezone)).date()
+            ),
             activity=history(db, active),
             reports=rows(ResearchReport, 10),
         )

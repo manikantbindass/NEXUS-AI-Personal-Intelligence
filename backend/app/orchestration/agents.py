@@ -26,6 +26,7 @@ from app.models import (
     Agent,
     Bookmark,
     CareerState,
+    FinancialRelease,
     GateProfile,
     GateSession,
     GoogleMail,
@@ -38,6 +39,8 @@ from app.models import (
     Task,
     UserProfile,
 )
+from app.rbi import evidence as finance
+from app.rbi.contracts import Practice
 
 from . import google_tools
 from .plan import Evidence, Result, Step, TaskInput, permitted
@@ -57,7 +60,7 @@ SCOPES: dict[str, set[type[Owned]]] = {
     "career.practice": {Opportunity},
     "career.strategy": set(),
     "gate.plan": {StudyEntry, UserProfile, GateProfile, GateSession},
-    "rbi.sources": {Bookmark},
+    "rbi.sources": {Bookmark, FinancialRelease, UserProfile},
     "developer.review": {Task, Project},
     "research.search": {Bookmark},
     "research.companies": {Opportunity, Bookmark},
@@ -419,6 +422,141 @@ def references(items: list[Bookmark]) -> Result:
 
 
 def rbi(ctx: Context, data: TaskInput) -> Result:
+    ctx.check(FinancialRelease)
+    day = ctx.day("")
+    text = data.instruction.lower()
+    period = (
+        "daily"
+        if "today" in text
+        else "weekly"
+        if "week" in text
+        else "monthly"
+        if "month" in text
+        else ""
+    )
+    rows = finance.select_rows(finance.records(ctx.db, ctx.owner), day, period)
+    terms = next(
+        (
+            v
+            for pattern, v in [
+                ("world economic outlook", "world economic outlook"),
+                ("imf", "imf"),
+                ("world bank", "world bank"),
+                ("slr", "slr|statutory liquidity"),
+                ("cpi", "cpi|consumer price"),
+                ("wpi", "wpi|wholesale price"),
+                ("union budget", "union budget"),
+                ("economic survey", "economic survey"),
+                ("repo rate|monetary policy|mpc", "monetary policy|mpc|repo rate"),
+                ("crr", "crr|cash reserve"),
+                ("gdp", "gdp"),
+                ("cbdc|upi", "cbdc|upi|digital rupee"),
+                ("circular", "circular"),
+                ("financial inclusion", "financial inclusion"),
+                ("banking", "banking|banks?"),
+            ]
+            if re.search(pattern, text)
+        ),
+        None,
+    )
+    if "rbi" in text and re.search(r"circular|policy|mpc|notification|repo rate", text):
+        rows = [
+            x
+            for x in rows
+            if x["institution"].lower() in ("rbi", "reserve bank of india")
+        ]
+    if terms:
+        rows = [
+            x
+            for x in rows
+            if re.search(
+                terms,
+                " ".join(
+                    [
+                        x[k]
+                        for k in (
+                            "title",
+                            "institution",
+                            "category",
+                            "topic",
+                            "summary",
+                            "tags",
+                        )
+                    ]
+                    + [finance.numbers(x)]
+                ),
+                re.I,
+            )
+        ]
+    if rows:
+        rows = (
+            finance.relevant(rows, text)
+            if "latest" not in text
+            else sorted(rows, key=lambda x: x["provider"] == "manual")
+        )
+        picked = rows[:5]
+        lines = ["Saved evidence only. Check the original for later changes."]
+        for i, x in enumerate(picked, 1):
+            lines.append(
+                f"[{i}] {x['institution']} · {x['published'] or x['revision']} · {x['origin']} · {x['title'][:150]}\n{x['summary'][:235]} "
+                + ("" if "compare" in text else finance.numbers(x)[:340])
+            )
+            if x["rationale"]:
+                lines.append(x["rationale"][:150])
+            if x["changes"]:
+                lines.append("Changed fields · " + ", ".join(x["changes"])[:240])
+        if re.search("compare|rate|monetary|crr|slr|mpc", text):
+            lines.extend(
+                finance.comparisons(
+                    picked, "GDP growth" if "gdp" in text else None, include_single=True
+                )[:12]
+            )
+        lines.extend(finance.conflicts(picked)[:2])
+        lines.append("NEXUS interpretation [1] · " + finance.interpretation(picked[0]))
+        if "descriptive" in text:
+            lines.append(
+                "NEXUS answer outline [1] · Start with the issuer and reference period. Use the evidence above to establish scope. Explain one transmission channel and close with the limitation."
+            )
+        req = None
+        if re.search(
+            r"mcq|msq|practice questions|descriptive|essay|precis|test me", text
+        ):
+            mode = next(
+                (
+                    v
+                    for v in ["Descriptive", "Essay", "Precis", "MSQ"]
+                    if v.lower() in text
+                ),
+                "MCQ",
+            )
+            count = re.search(r"\b(\d{1,2})\b", text)
+            req = Practice.model_validate(
+                dict(
+                    mode=mode,
+                    topic=picked[0]["topic"] if terms else None,
+                    weekly=period == "weekly",
+                    count=min(20, max(1, int(count[1]))) if count else 1,
+                    release_id=picked[0]["id"]
+                    if mode in ("Descriptive", "Essay", "Precis")
+                    else None,
+                )
+            )
+            lines.append(
+                f"Practice proposal · {req.count} {mode}. Starts only if enough eligible evidence is available."
+            )
+        return Result(
+            summary="\n".join(lines)[:6000],
+            finance=req,
+            sources=[
+                Evidence(
+                    record_id=x["id"],
+                    label=x["title"],
+                    url=x["url"],
+                    published=x["published"] or "",
+                )
+                for x in picked
+            ],
+        )
     items = [
         b
         for b in ctx.rows(Bookmark)
@@ -427,7 +565,10 @@ def rbi(ctx: Context, data: TaskInput) -> Result:
     if re.search("monetary|repo rate", data.instruction, re.I):
         items = [b for b in items if b.category == "Monetary policy"]
     result = references(items)
-    result.summary = "I cannot verify the latest RBI position. " + result.summary
+    result.summary = (
+        "No matching monitored evidence. Open RBI Intelligence to check sources or load historical material. I cannot verify the latest RBI position. "
+        + result.summary
+    )
     return result
 
 

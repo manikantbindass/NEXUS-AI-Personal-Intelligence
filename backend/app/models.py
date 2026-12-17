@@ -246,6 +246,45 @@ class Bookmark(Owned):
     saved: Mapped[bool]
 
 
+class FinanceState(Owned):
+    __tablename__ = "finance_states"
+    __table_args__ = (UniqueConstraint("owner_id"),)
+    preferences: Mapped[str] = mapped_column(Secret(), default="{}")
+    checks: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict)
+    next_run: Mapped[datetime | None] = mapped_column(index=True)
+
+
+class FinancialRelease(Owned):
+    """Immutable versions. No contents or credentials are indexed in plaintext."""
+
+    __tablename__ = "financial_releases"
+    __table_args__ = (
+        UniqueConstraint("owner_id", "identity", "version"),
+        UniqueConstraint("owner_id", "id"),
+        Index("ix_finance_timeline", "owner_id", "published"),
+    )
+    identity: Mapped[str]
+    version: Mapped[int]
+    digest: Mapped[str]
+    published: Mapped[date | None]
+    provider: Mapped[str]
+    content: Mapped[str] = mapped_column(Secret())
+
+
+class FinanceExercise(Owned):
+    __tablename__ = "finance_exercises"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["owner_id", "release_id"],
+            ["financial_releases.owner_id", "financial_releases.id"],
+            ondelete="CASCADE",
+        ),
+    )
+    release_id: Mapped[UUID] = mapped_column(index=True)
+    payload: Mapped[str] = mapped_column(Secret())
+    finished: Mapped[datetime | None]
+
+
 class Project(Owned):
     __tablename__ = "projects"
     title: Mapped[str]
