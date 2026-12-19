@@ -248,6 +248,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     from collections.abc import Callable
 
+    from app.developer.service import tick as monitor
     from app.knowledge.worker import worker as index_documents
 
     async def worker(poll: Callable[[], None]) -> None:
@@ -263,7 +264,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     tasks = [
         asyncio.create_task(worker(poll))
-        for poll in (tick, discovery.tick, scheduler.tick, finance.tick)
+        for poll in (tick, discovery.tick, scheduler.tick, finance.tick, monitor)
     ]
     tasks.append(asyncio.create_task(index_documents(stop)))
     try:

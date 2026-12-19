@@ -94,7 +94,9 @@ TOOLS = {
         "own:references",
     ),
     "developer.review": capability(
-        A.developer, "Review portfolio progress and coding tasks", "own:projects"
+        A.developer,
+        "Review saved repository snapshots, portfolio progress and tasks",
+        "own:projects",
     ),
     "email.summary": capability(A.email, "Search synced Gmail summaries", "own:mail"),
     "email.draft": capability(A.email, "Suggest local responses", "own:mail"),
@@ -169,7 +171,7 @@ BLOCKED = {
     "message.send": r"\b(?:send|forward|reply|post|publish|archive|trash)\b",
     "application.submit": r"\b(?:apply|submit)\b",
     "calendar.change": r"\b(?:schedule|reschedule|cancel|move|book|invite)\b.*\b(?:event|meeting|appointment|calendar|interview)\b|\b(?:update|edit|change|add|create)\b.*\b(?:calendar|meeting|event)\b",
-    "repository.write": r"\b(?:push|merge|force-push|commit changes)\b",
+    "repository.write": r"\b(?:push|merge|force-push|commit changes|(?:open|create|close|assign|edit|rerun|change) (?:a |an |the )?(?:pull request|issue|workflow|branch|repository|secret|permissions?))\b",
     "deployment.publish": r"\b(?:deploy|release to production)\b",
     "resource.write": r"\b(?:delete|remove|overwrite|erase|rename|execute|modify|upload|write to|edit file|change file)\b",
 }
@@ -177,7 +179,7 @@ RULES = {
     A.career: r"\b(?:jobs?|career|roles?|opportunities|resume|résumé|interviews?|applications?|hiring)\b",
     A.gate: r"\b(?:gate|study|revise|revision|mock tests?|syllabus|weakest subjects?|practice questions?|test me|explain this concept|formulas?|previous.year questions?|pyqs?)\b",
     A.rbi: r"\b(?:rbi|grade b|monetary policy|banking|inflation|repo rate|imf|world bank|crr|slr|mpc|gdp|cpi|wpi|sebi|nabard|npci|upi|cbdc|fintech|financial inclusion|union budget|economic survey|finance mcqs?|world economic outlook|digital rupee|bis)\b",
-    A.developer: r"\b(?:github|repos?|repositor(?:y|ies)|portfolio|pull requests?|commits?|coding|projects?)\b",
+    A.developer: r"\b(?:github|repos?|repositor(?:y|ies)|portfolio|pull requests?|commits?|coding|projects?|workflows?|code review|codex)\b",
     A.email: r"\b(?:e-?mails?|gmail|inbox|mailbox|recruiters?|interview invitations?)\b",
     A.research: r"\b(?:research|references?|library|articles?|papers?|pdfs?|technology|documents?)\b",
     A.productivity: r"\b(?:tasks?|priorit(?:y|ies|ize)|deadlines?|briefing|agenda|calendar|focus|plan my day)\b",
@@ -243,11 +245,11 @@ def plan(
     )
     if (
         knowledge
-        and selected in (None, A.research, A.career, A.gate, A.rbi)
+        and selected in (None, A.research, A.career, A.gate, A.rbi, A.developer)
         and A.email not in agents
     ):
         add("research.knowledge")
-        agents = [a for a in agents if a in (A.career, A.gate, A.rbi)]
+        agents = [a for a in agents if a in (A.career, A.gate, A.rbi, A.developer)]
     if A.email in agents and (A.email in classify(text) or selected == A.email):
         draft = bool(re.search(r"\b(?:draft|replies|responses)\b", text, re.I))
         add("email.draft" if draft else "email.summary")

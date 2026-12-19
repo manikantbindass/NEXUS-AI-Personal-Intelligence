@@ -104,6 +104,47 @@ def resolve_knowledge(db: DB, owner: UUID, item: ChatRun, prompt: str) -> Trace:
 
     trace = execution.load_trace(item)
     for step in trace.steps:
+        if step.tool == "developer.review" and step.result:
+            from app.developer.service import records
+            from app.models import GitRepository
+
+            result = step.result
+            summary = []
+            for source in list(result.sources):
+                if source.label != "Selected repository":
+                    continue
+                repo = db.scalar(
+                    select(GitRepository).where(
+                        GitRepository.owner_id == owner,
+                        GitRepository.id == source.record_id,
+                    )
+                )
+                if not repo:
+                    result.sources.remove(source)
+                    continue
+                source.label = repo.name
+                source.url = "https://github.com/" + repo.name
+                snaps = records(db, repo, "snapshot")
+                if not snaps:
+                    summary.append(repo.name + " · Sync required")
+                    continue
+                import json
+
+                info = json.loads(snaps[0].payload)
+                runs = records(db, repo, "run")
+                failed = sum(json.loads(r.payload)["status"] == "failure" for r in runs)
+                summary.append(
+                    f"{repo.name} · {repo.phase} · {len(records(db, repo, 'pull'))} PRs, {len(records(db, repo, 'issue'))} issues, {failed} recent failures. Next · {repo.blocker or info['roadmap'][0]}"
+                )
+            if result.summary.startswith("Selected GitHub snapshots"):
+                previous = result.summary
+                result.summary = previous.replace(
+                    "Selected GitHub snapshots",
+                    "Current saved GitHub evidence\n" + "\n".join(summary)
+                    if summary
+                    else "Repository no longer selected.",
+                )
+                trace.answer = trace.answer.replace(previous, result.summary, 1)
         if (
             step.tool != "research.knowledge"
             or not step.result

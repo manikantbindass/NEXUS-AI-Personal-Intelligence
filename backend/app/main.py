@@ -12,6 +12,7 @@ from app.agents.research import DocumentError, SearchRequest, SearchResult
 from app.career.api import router as career_router
 from app.config import ORIGIN
 from app.coordinator import chat_router, dispatch
+from app.developer import api as developer
 from app.gate.api import router as gate_router
 from app.google import api, sync
 from app.knowledge.api import router as knowledge_router
@@ -20,7 +21,7 @@ from app.rbi.api import router as finance_router
 MAX_BYTES = 5 * 1024 * 1024
 app = FastAPI(
     title="NEXUS AI",
-    version="0.9.0",
+    version="0.10.0",
     lifespan=sync.lifespan,
     docs_url=None,
     redoc_url=None,
@@ -28,6 +29,8 @@ app = FastAPI(
 )
 guards.install(app)
 app.include_router(auth.router)
+app.include_router(developer.router)
+app.include_router(developer.hooks)
 app.include_router(api.router)
 app.include_router(career_router)
 app.include_router(gate_router)

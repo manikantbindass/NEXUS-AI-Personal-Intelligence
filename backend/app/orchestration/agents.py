@@ -29,6 +29,8 @@ from app.models import (
     FinancialRelease,
     GateProfile,
     GateSession,
+    GitRecord,
+    GitRepository,
     GoogleMail,
     GoogleState,
     KnowledgeChunk,
@@ -65,7 +67,7 @@ SCOPES: dict[str, set[type[Owned]]] = {
     "career.strategy": set(),
     "gate.plan": {StudyEntry, UserProfile, GateProfile, GateSession},
     "rbi.sources": {Bookmark, FinancialRelease, UserProfile},
-    "developer.review": {Task, Project},
+    "developer.review": {Task, Project, GitRepository, GitRecord},
     "research.search": {Bookmark},
     "research.companies": {Opportunity, Bookmark},
     "productivity.plan": {Task, UserProfile},
@@ -396,14 +398,24 @@ def developer(ctx: Context, data: TaskInput) -> Result:
     tasks = [
         t for t in ctx.rows(Task) if t.category == "Development" and not t.completed
     ][:5]
-    lines = ["GitHub is disconnected. Local portfolio and open coding tasks only."]
+    repos = ctx.rows(GitRepository)
+    selected = [
+        r for r in repos if r.name.casefold() in data.instruction.casefold()
+    ] or repos[:5]
+    ctx.check(GitRecord)
+    lines = [
+        "Selected GitHub snapshots"
+        if selected
+        else "GitHub disconnected or no repository selected. Local portfolio and open coding tasks only."
+    ]
     lines.extend(f"{p.title} · {p.progress}% · {p.stack}" for p in projects)
     lines.extend(f"Next · {t.title}" for t in tasks)
-    if not projects and not tasks:
+    if not projects and not tasks and not selected:
         lines.append("No saved projects or coding tasks.")
     return Result(
         summary="\n".join(lines),
-        sources=[Evidence(record_id=p.id, label=p.title, url=p.url) for p in projects],
+        sources=[Evidence(record_id=p.id, label=p.title, url=p.url) for p in projects]
+        + [Evidence(record_id=r.id, label="Selected repository") for r in selected[:5]],
     )
 
 
