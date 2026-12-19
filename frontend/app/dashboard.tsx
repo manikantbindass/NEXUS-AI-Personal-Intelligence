@@ -125,6 +125,7 @@ export default function Dashboard({ initial }: { initial: Profile }) {
     window.addEventListener("pointerdown", outside);
     window.addEventListener("storage", changed);
     document.addEventListener("visibilitychange", refresh);
+    document.addEventListener("nexus:developer", refresh);
     return () => {
       clearTimeout(start);
       clearInterval(timer);
@@ -134,6 +135,7 @@ export default function Dashboard({ initial }: { initial: Profile }) {
       window.removeEventListener("pointerdown", outside);
       window.removeEventListener("storage", changed);
       document.removeEventListener("visibilitychange", refresh);
+      document.removeEventListener("nexus:developer", refresh);
     };
   }, []);
   useEffect(() => {
@@ -205,6 +207,7 @@ export default function Dashboard({ initial }: { initial: Profile }) {
   const enabled = data.agents.filter((a) => a.enabled);
   const waiting = pending(data);
   const alerts = [
+    ...(data.github_alerts ? [{text:data.github_alerts+" developer alerts",target:"developer" as const}] : []),
     ...(data.finance_alerts ? [{text:data.finance_alerts+" RBI research alerts",target:"rbi" as const}] : []),
     ...(data.google.connected && data.google.briefing?.unread
       ? [{ text: data.google.briefing.unread + " important unread emails", target: "inbox" as const }]

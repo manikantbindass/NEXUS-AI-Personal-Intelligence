@@ -31,7 +31,8 @@ import {
 } from "./data";
 import { kinds, levels, modes, sessions, stages } from "./editor";
 import { StudyTrend } from "./overview";
-import { Bar, Empty, Filter, LinkOut, More, Offline, Panel, Search, Status, Title } from "./ui";
+import { Bar, Empty, Filter, LinkOut, More, Panel, Search, Status, Title } from "./ui";
+import DeveloperHub from "./developer";
 
 function words(s: string) {
   return Array.from(
@@ -367,13 +368,11 @@ export function Developer() {
     <div className="stack">
       <Title
         name="Developer Intelligence"
-        description="Track your portfolio and coding tasks."
+        description="Review repository evidence, plan milestones and prepare coding tasks."
         add={{ section: "projects" }}
         label="Add project"
       />
-      <Offline>
-        GitHub disconnected. Repository activity, commits and pull request summaries are unavailable.
-      </Offline>
+      <DeveloperHub />
       <div className="split">
         <Panel title="Portfolio projects" icon={CodeXml}>
           {data.projects.map((p) => (
