@@ -27,6 +27,12 @@ The development role needs permission to create tables and test schemas in this 
 | `COOKIE_SECURE` | Defaults to true when absent. The generated file explicitly disables it for local HTTP. |
 | `INTERNAL_API_URL` | Next.js server only. Compose sets it to http://api:8015/v1. Native development uses http://127.0.0.1:8015/v1. The browser always connects to the latter. |
 
+## Phase 10 upgrade
+
+Back up PostgreSQL and the root encryption key separately. Stop the API, retain the existing environment and run `alembic upgrade head` followed by `alembic check` from backend with the virtual environment active. Revision `0009` adds three owner-protected tables. Rebuild the web app, restart the API and open [Developer Intelligence](http://127.0.0.1:3001/#developer). GitHub remains optional. The [setup guide](../github-setup.md) covers the callback, read permissions and troubleshooting.
+
+Before a downgrade, disconnect GitHub while the new routes still exist. Downgrading to 0008 drops repository snapshots, local milestones, alerts and handoffs. Downgrading alone cannot revoke an external grant.
+
 ## Phase 9 upgrade
 
 Back up PostgreSQL and the encryption key separately. Keep the root `.env` and stop the API. Use the [existing migration steps](#apply-migrations) to reach `0008 (head)`. Run `alembic check` in backend. Rebuild Compose for English OCR support, or supply local English OCR data for native development. Keep the API running for queued files. No model token or vector extension is required.

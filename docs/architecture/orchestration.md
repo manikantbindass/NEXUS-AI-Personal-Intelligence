@@ -91,12 +91,14 @@ The FastAPI [coordinator](../../backend/app/coordinator.py) exposes the original
 | Career | Rank up to ten recent local matches, show up to five, check resume sections, prepare practice questions and suggest a strategy. | Refreshing a board from chat, verifying employers and submitting applications |
 | GATE | Study plans, supported concept explanations, weak areas, mock analysis and practice proposals | Open-ended tutoring and calendar writes |
 | RBI | Compare dated financial evidence, explain caveats, propose Grade B exercises and search private references | Guaranteed real-time policy coverage, official grades or transactions |
-| Developer | Review saved project progress and open coding tasks | Repository access, diffs, commits and pull requests |
+| Developer | Review local tasks and current saved GitHub summaries. Combine with Research for uploaded material. | Network sync, diff inspection from chat, external writes and Codex execution |
 | Email | Search authorized summaries and prepare reply text | Automatic sending or mailbox edits |
 | Research | Search saved references, temporary PDFs and private indexed documents. Inspect cited passages. | Live web discovery and free-form model synthesis |
 | Productivity | Plan dated and undated tasks and propose a completed-task review | Automatic event creation |
 
 ## Permissions and privacy
+
+The developer tool records opaque repository references. The viewer resolves them to currently selected repositories under the session owner and renders recent activity alongside local projects. Removing a selection withdraws that evidence from chat. Developer tools cannot read credentials or approve handoffs. The [developer page](../github-setup.md) handles explicit repository selection, diff inspection and handoff decisions.
 
 Only a narrowly matched instruction such as **Review completed tasks** can create a cleanup proposal. The existing endpoint binds it to the authenticated owner, action, task IDs, titles and update times. An authenticated human must decide it. Approval locks and revalidates the current session, expiry and task snapshot before deleting anything. A stale, replayed, expired or unowned approval cannot execute. Agent handlers have no decision tool.
 

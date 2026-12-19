@@ -2,7 +2,15 @@
 
 ## Local trust boundary
 
-Phase 9 supports separate accounts on a trusted computer. Keep all ports on loopback. Local registration is open. Do not expose the app on a shared network or through a tunnel.
+Phase 10 supports separate accounts on a trusted computer. Keep all ports on loopback. Local registration is open. Do not expose the app on a shared network or through a tunnel.
+
+### GitHub and developer data
+
+Use a dedicated [read-only GitHub App](../github-setup.md). Keep client secrets and webhook secrets server-side. A ten-minute encrypted callback cookie binds the OAuth state to the initiating local session and PKCE verifier. Refresh rotation persists separately from later API reads. Use the existing no-access-log startup commands. Never record authorization codes, raw webhook bodies, signed download URLs, credentials or prompt contents in logs.
+
+GitHub reads are constrained to selected installation repository IDs. Treat descriptions, README text, paths, PRs and issue titles as untrusted data. The client renders text and constructs repository links from validated names. Diagnostic explanations use a fixed vocabulary. Pattern-based redaction of repository content is incomplete. Check prompts for sensitive information before sharing. The app never checks out or executes repository code.
+
+Handoff decisions lock one owner-scoped row, verify a payload digest and enforce a 30-minute deadline. Clipboard approval authorizes no external action. GitHub write operations have no API executor. Disconnect attempts grant revocation, then clears local GitHub data even if remote confirmation fails. An upstream permission change alone does not erase saved local history. See the guide for separate installation removal and retention.
 
 ### Private knowledge
 
