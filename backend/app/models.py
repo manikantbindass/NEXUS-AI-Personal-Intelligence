@@ -1,0 +1,166 @@
+from datetime import datetime
+from uuid import UUID, uuid4
+
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    ForeignKeyConstraint,
+    Index,
+    LargeBinary,
+    String,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.types import TypeDecorator
+
+from app.config import CIPHER
+
+
+class Secret(TypeDecorator[str]):
+    """Encrypt credentials before binding any integration insert or update."""
+
+    impl = LargeBinary
+    cache_ok = True
+
+    def process_bind_param(self, value: str | None, dialect: object) -> bytes | None:
+        return CIPHER.encrypt(value.encode()) if value is not None else None
+
+    def process_result_value(self, value: bytes | None, dialect: object) -> str | None:
+        return CIPHER.decrypt(value).decode() if value is not None else None
+
+
+class Base(DeclarativeBase):
+    type_annotation_map = {datetime: DateTime(timezone=True)}
+
+
+class Record(Base):
+    __abstract__ = True
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        server_default=func.now(), onupdate=func.now()
+    )
+
+
+class Owned(Record):
+    __abstract__ = True
+    owner_id: Mapped[UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+
+
+class User(Record):
+    __tablename__ = "users"
+    email: Mapped[str] = mapped_column(String(254), unique=True)
+    password_hash: Mapped[str]
+
+
+class UserProfile(Owned):
+    __tablename__ = "user_profiles"
+    __table_args__ = (UniqueConstraint("owner_id"),)
+    display_name: Mapped[str] = mapped_column(String(80))
+    timezone: Mapped[str] = mapped_column(String(64), default="Asia/Kolkata")
+
+
+class LoginSession(Owned):
+    __tablename__ = "sessions"
+    digest: Mapped[str] = mapped_column(String(64), unique=True)
+    expires_at: Mapped[datetime] = mapped_column(index=True)
+    absolute_expiry: Mapped[datetime]
+
+
+class Agent(Record):
+    __tablename__ = "agents"
+    key: Mapped[str] = mapped_column(String(48), unique=True)
+    description: Mapped[str]
+    enabled: Mapped[bool]
+
+
+class Conversation(Owned):
+    __tablename__ = "conversations"
+    __table_args__ = (UniqueConstraint("owner_id", "id"),)
+    title: Mapped[str]
+    agent_id: Mapped[UUID] = mapped_column(ForeignKey("agents.id"), index=True)
+
+
+class Message(Owned):
+    __tablename__ = "messages"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["owner_id", "conversation_id"],
+            ["conversations.owner_id", "conversations.id"],
+            ondelete="CASCADE",
+        ),
+        Index("ix_message_thread", "conversation_id", "created_at"),
+    )
+    conversation_id: Mapped[UUID]
+    role: Mapped[str] = mapped_column(String(24))
+    content: Mapped[str]
+
+
+class Task(Owned):
+    __tablename__ = "tasks"
+    __table_args__ = (
+        Index("ix_tasks_progress", "owner_id", "completed", "created_at"),
+    )
+    title: Mapped[str] = mapped_column(String(180))
+    completed: Mapped[bool] = mapped_column(default=False)
+
+
+class ResearchReport(Owned):
+    __tablename__ = "research_reports"
+    agent_id: Mapped[UUID] = mapped_column(ForeignKey("agents.id"), index=True)
+    title: Mapped[str]
+    body: Mapped[str]
+
+
+class Integration(Owned):
+    __tablename__ = "integrations"
+    __table_args__ = (UniqueConstraint("owner_id", "provider"),)
+    provider: Mapped[str] = mapped_column(String(64))
+    credential: Mapped[str] = mapped_column(Secret())
+
+
+class Approval(Owned):
+    __tablename__ = "approvals"
+    __table_args__ = (
+        Index("ix_approvals_pending", "owner_id", "status", "expires_at"),
+        CheckConstraint(
+            "status in ('pending','approved','rejected','expired','stale')",
+            name="approval_status",
+        ),
+    )
+    action: Mapped[str] = mapped_column(String(64))
+    snapshot: Mapped[list[dict[str, str]]] = mapped_column(JSONB)
+    status: Mapped[str] = mapped_column(String(16), default="pending")
+    expires_at: Mapped[datetime]
+    decided_at: Mapped[datetime | None]
+
+
+class AuditLog(Record):
+    __tablename__ = "audit_logs"
+    __table_args__ = (Index("ix_audit_owner_time", "owner_id", "created_at"),)
+    owner_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
+    event: Mapped[str] = mapped_column(String(64))
+    target_id: Mapped[UUID | None]
+
+
+class ScheduledJob(Owned):
+    __tablename__ = "scheduled_jobs"
+    __table_args__ = (UniqueConstraint("owner_id", "execution_key"),)
+    agent_id: Mapped[UUID] = mapped_column(ForeignKey("agents.id"), index=True)
+    execution_key: Mapped[str] = mapped_column(String(160))
+    run_at: Mapped[datetime] = mapped_column(index=True)
+
+
+class KnowledgeDocument(Owned):
+    __tablename__ = "knowledge_documents"
+    __table_args__ = (UniqueConstraint("owner_id", "sha256"),)
+    filename: Mapped[str] = mapped_column(String(255))
+    sha256: Mapped[str] = mapped_column(String(64))
+    pages: Mapped[int]

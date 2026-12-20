@@ -1,16 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 350" width="1200" height="350" role="img" aria-labelledby="title desc">
   <title id="title">NEXUS AI — Personal Intelligence System</title>
-  <desc id="desc">Seven points of light orbit the NEXUS emblem in a rotating network of fine olive lines.</desc>
+  <desc id="desc">Find the page. Plan the day. Seven lights circle the NEXUS emblem under a gold, mint and blue sky.</desc>
   <style>
     @keyframes orbit { to { transform: rotate(360deg) } }
     @keyframes glow { 50% { opacity: .44 } }
+    @keyframes glint { 0%,100% { stop-color: #ffdf9f } 50% { stop-color: #fff7e0 } }
+    @keyframes tide { 0%,100% { stop-color: #a1f2dc } 50% { stop-color: #a7ceff } }
     @media (prefers-reduced-motion: no-preference) {
       .mesh { animation: orbit 64s linear infinite }
       .nodes { animation: orbit 36s linear infinite reverse }
       .signal { animation: glow 4s ease-in-out infinite }
+      .gold { animation: glint 6s ease-in-out infinite }
+      .aqua { animation: tide 7s ease-in-out infinite }
     }
   </style>
   <defs>
+    <linearGradient id="spectrum" x1="0" y1=".7" x2="1" y2=".3">
+      <stop stop-color="#ffb99a"/>
+      <stop class="gold" offset=".25" stop-color="#ffdf9f"/>
+      <stop offset=".48" stop-color="#dcf5a3"/>
+      <stop class="aqua" offset=".71" stop-color="#a1f2dc"/>
+      <stop offset="1" stop-color="#b9bcff"/>
+    </linearGradient>
     <radialGradient id="sky" cx="77%" cy="48%" r="62%">
       <stop stop-color="#263724"/><stop offset=".52" stop-color="#151e16"/><stop offset="1" stop-color="#101410"/>
     </radialGradient>
@@ -23,7 +34,7 @@
     <linearGradient id="fade">
       <stop stop-color="#101410"/><stop offset=".93" stop-color="#101410" stop-opacity="0"/>
     </linearGradient>
-    <ellipse id="orbit" rx="170" ry="64" fill="none" stroke-width="1.05"/>
+    <ellipse id="orbit" rx="170" ry="64" fill="none" stroke="url(#spectrum)" stroke-width="1.05"/>
     <g id="fan">
       <use xlink:href="#orbit" transform="rotate(0.00)" stroke="#d3f38a" opacity="0.74"/>
       <use xlink:href="#orbit" transform="rotate(2.14)" stroke="#d3f38a" opacity="0.69"/>
@@ -83,12 +94,11 @@
       <use xlink:href="#star" x="1135" y="98"/><use xlink:href="#star" x="1172" y="287"/>
       <use xlink:href="#point" x="647" y="245"/><use xlink:href="#point" x="1162" y="48"/>
     </g>
-    <g transform="translate(68 0)">
-      <g stroke="#ceec88" stroke-width="4">
-        <path d="M0 74h44m8 0h12m8 0h4"/>
-      </g>
-      <text x="0" y="208" fill="#f4f1e7" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="120" letter-spacing="-6">NEXUS<tspan fill="#cbe58e"> AI</tspan></text>
-      <text x="4" y="270" font-family="Consolas, monospace" fill="#d5dec8" font-size="24" letter-spacing="4">PERSONAL INTELLIGENCE SYSTEM</text>
+    <g transform="translate(62 0)">
+      <path d="M4 78H43 M58 69L61 75L68 78L61 81L58 87L55 81L48 78L55 75Z" stroke="#ffdc9e" fill="#ffdc9e"/>
+      <text x="82" y="85" font-family="Consolas, monospace" fill="#dce6ce" font-size="20" letter-spacing="3.6">PERSONAL INTELLIGENCE SYSTEM</text>
+      <text x="0" y="212" font-family="Georgia, 'Times New Roman', serif" font-size="118" font-weight="700" letter-spacing="-4" fill="url(#spectrum)" textLength="556" lengthAdjust="spacingAndGlyphs">NEXUS AI</text>
+      <text x="6" y="279" font-family="Georgia, 'Times New Roman', serif" font-size="40" font-style="italic" fill="#fff1d8">Find the page. <tspan fill="#b4eed8">Plan the day.</tspan></text>
     </g>
   </g>
 </svg>

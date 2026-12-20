@@ -1,0 +1,40 @@
+from collections.abc import Iterator
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import Depends
+from sqlalchemy import create_engine, insert, text
+from sqlalchemy.orm import Session
+
+from app.config import DATABASE
+from app.models import AuditLog
+
+engine = create_engine(
+    DATABASE,
+    pool_pre_ping=True,
+    hide_parameters=True,
+    connect_args={"connect_timeout": 5},
+)
+
+
+def session() -> Iterator[Session]:
+    with Session(engine, expire_on_commit=False) as db:
+        yield db
+
+
+DB = Annotated[Session, Depends(session)]
+
+
+def set_owner(db: Session, owner: UUID) -> None:
+    # Transaction-local so pooled connections cannot inherit another identity.
+    db.execute(
+        text("SELECT set_config('nexus.owner_id', :owner, true)"), {"owner": str(owner)}
+    )
+
+
+def audit(
+    db: Session, owner: UUID | None, event: str, target: UUID | None = None
+) -> None:
+    db.execute(
+        insert(AuditLog).inline().values(owner_id=owner, event=event, target_id=target)
+    )
