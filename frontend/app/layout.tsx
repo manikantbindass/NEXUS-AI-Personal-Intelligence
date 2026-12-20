@@ -9,6 +9,7 @@ import "./center/gate/gate.css";
 import "./center/rbi/finance.css";
 import "./center/knowledge/knowledge.css";
 import "./center/developer/developer.css";
+import "./center/workflows/workflows.css";
 
 export const metadata: Metadata = {
   title: "NEXUS AI · Personal Intelligence",
