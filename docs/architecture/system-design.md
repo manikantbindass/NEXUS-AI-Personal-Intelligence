@@ -2,6 +2,26 @@
 
 [Overview](../../README.md) · [Security model](../security/security-model.md) · [Delivery plan](../roadmap/implementation-roadmap.md)
 
+## Phase 12 hosted profile
+
+Local development stays on loopback. The separate [hosted stack](../../compose.hosted.yaml) has one public origin per environment. It has not been deployed.
+
+```text
+Browser → TLS edge (Caddy) → Next.js web → private API profile read
+                         ↘ /v1/*, /hooks/github, /health, /ready → FastAPI
+                                                                  ↓
+                                       scheduler + six workers → PostgreSQL 17
+                                       operator migration job → same DB, distinct role
+```
+
+The edge rewrites client IPs, limits bodies and hides internal metrics. The hosted browser uses relative URLs. Server rendering validates the cookie format, forwards only the session token to a fixed private endpoint and redirects unsigned visitors to login. The API still authorizes every request. Pages are dynamic to support [per-response CSP nonces](https://nextjs.org/docs/app/guides/content-security-policy). The web container needs no database or OAuth secrets.
+
+Use a single API process. Five periodic integration and study loops, the document indexer and the workflow poller report progress. PostgreSQL provides ownership policies, durable queue state, leases and checkpoints. The API bounds pool wait, connection and SQL time. On shutdown it signals pollers and waits up to 75 seconds before cancelling outstanding tasks. Blocking thread work can outlive cancellation. Worker status measures polling progress and cannot establish provider availability.
+
+The dashboard aggregates owner-scoped counters in SQL. Account preferences narrow specialist access in chat and workflows. Model opt-ins use the existing audit ledger and owner lock. The original-document budget is checked under the profile lock. No Phase 12 migration is required. The operational schema gate expects 0010 and must change with the next migration.
+
+See [operator procedures](../operations.md), the [pre-change audit](../phase-12-audit.md) and [verification matrix](../phase-12-completion.md).
+
 ## Phase 11 Workflows
 
 The [workflow package](../../backend/app/workflows) reuses FastAPI, SQLAlchemy, the existing specialist tools and the application worker lifecycle. The local runtime uses PostgreSQL directly. Redis and Celery remain future options in the target diagram.

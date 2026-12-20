@@ -20,7 +20,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.auth import Active, now
-from app.config import CIPHER, ORIGIN, SECURE_COOKIE
+from app.config import CIPHER, ORIGIN, PUBLIC_API, SECURE_COOKIE
 from app.database import DB, audit, set_owner
 from app.models import GitRepository, Integration, LoginSession
 
@@ -44,7 +44,7 @@ def configured() -> bool:
 
 
 def redirect() -> str:
-    return "http://127.0.0.1:8015" + CALLBACK
+    return PUBLIC_API + CALLBACK
 
 
 def link(
@@ -72,6 +72,11 @@ def fetch(
         headers["Authorization"] = "Bearer " + token
     try:
         with client.stream(method, url, headers=headers, **kwargs) as r:
+            from app.operations import signal
+
+            signal("github_api", r.status_code >= 500)
+            if r.status_code in (401, 403):
+                signal("github_access", True)
             if r.status_code == 429 or (
                 r.status_code == 403
                 and (

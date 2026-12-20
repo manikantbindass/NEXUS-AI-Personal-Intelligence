@@ -1,6 +1,7 @@
 """Local, single-process request limits and safe API errors."""
 
 from collections import deque
+from ipaddress import ip_address
 from time import monotonic
 
 from fastapi import FastAPI, Request, Response
@@ -9,23 +10,36 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.middleware.base import RequestResponseEndpoint
 
-from app.config import ORIGIN
+from app.config import HOSTED, ORIGIN, RATE_LIMIT
+from app.operations import request_sample
 
 windows: dict[tuple[str, bool], deque[float]] = {}
 
 
 def limited(request: Request) -> bool:
     local_ip = request.client.host if request.client else "unknown"
+    if HOSTED and (source := request.headers.get("x-real-ip")):
+        # Hosted API has no published port. The edge overwrites this header.
+        try:
+            local_ip = str(ip_address(source))
+        except ValueError:
+            return True
     auth = request.url.path in (
         "/v1/auth/login",
         "/v1/auth/register",
         "/v1/auth/password",
     )
     current = monotonic()
+    if len(windows) >= 4096 and (local_ip, auth) not in windows:
+        for key, times in list(windows.items()):
+            if not times or current - times[-1] > 60:
+                windows.pop(key, None)
+        if len(windows) >= 4096:
+            return True
     history = windows.setdefault((local_ip, auth), deque())
     while history and history[0] <= current - 60:
         history.popleft()
-    if len(history) >= (20 if auth else 180):
+    if len(history) >= (20 if auth else RATE_LIMIT):
         return True
     history.append(current)
     return False
@@ -49,6 +63,14 @@ def install(app: FastAPI) -> None:
 
     @app.middleware("http")
     async def guard(request: Request, call_next: RequestResponseEndpoint) -> Response:
+        if (
+            HOSTED
+            and request.url.path.startswith("/internal/")
+            and request.headers.get("x-real-ip")
+        ):
+            return error(404, "Not found.")
+        if request.url.path.startswith("/hooks/") and limited(request):
+            return error(429, "Too many requests. Try again in a minute.")
         if request.url.path.startswith("/v1/"):
             if request.headers.get("origin", ORIGIN) != ORIGIN:
                 return error(403, "Origin not allowed.")
@@ -78,7 +100,20 @@ def install(app: FastAPI) -> None:
                         return error(413, "Request exceeds the allowed JSON size.")
             if limited(request):
                 return error(429, "Too many requests. Try again in a minute.")
-        response = await call_next(request)
+        return await call_next(request)
+
+    @app.middleware("http")
+    async def observe(request: Request, call_next: RequestResponseEndpoint) -> Response:
+        start = monotonic()
+        try:
+            response = await call_next(request)
+        except Exception:
+            response = error(500, "Request could not be completed.")
+        request_sample(
+            request.method, response.status_code, round((monotonic() - start) * 1000)
+        )
         response.headers["Cache-Control"] = "no-store"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["X-Frame-Options"] = "DENY"
         response.headers["X-Content-Type-Options"] = "nosniff"
         return response

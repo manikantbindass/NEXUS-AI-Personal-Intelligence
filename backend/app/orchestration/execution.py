@@ -108,6 +108,12 @@ def checkpoint(
             or (phase == "start" and run.status != "queued")
         ):
             return False
+        if phase == "start" and trace.use_model:
+            from app.access import preferences
+
+            if not preferences(db, owner).get("allow_model", True):
+                stop(db, run, "cancelled", "Model routing was disabled.")
+                return False
         if private and not db.scalar(
             select(Integration.id).where(
                 Integration.owner_id == owner,
@@ -170,6 +176,9 @@ def checkpoint(
                 )
             )
             enabled = set(db.scalars(select(Agent.key).where(Agent.enabled)))
+            from app.access import disabled
+
+            enabled -= disabled(db, owner)
             if (
                 not prompt
                 or step.tool != "productivity.review"

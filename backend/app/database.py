@@ -6,14 +6,27 @@ from fastapi import Depends
 from sqlalchemy import create_engine, insert, text
 from sqlalchemy.orm import Session
 
-from app.config import DATABASE
+from app.config import DATABASE, HOSTED, POOL_SIZE
 from app.models import AuditLog
 
 engine = create_engine(
     DATABASE,
     pool_pre_ping=True,
     hide_parameters=True,
-    connect_args={"connect_timeout": 5},
+    pool_size=POOL_SIZE,
+    max_overflow=4,
+    pool_timeout=5,
+    pool_recycle=900,
+    connect_args={
+        "connect_timeout": 5,
+        **(
+            {
+                "options": "-c statement_timeout=25000 -c lock_timeout=5000 -c idle_in_transaction_session_timeout=90000"
+            }
+            if HOSTED
+            else {}
+        ),
+    },
 )
 
 

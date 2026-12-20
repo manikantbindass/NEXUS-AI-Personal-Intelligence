@@ -131,6 +131,8 @@ def estimate(reply: Reply) -> float | None:
 
 
 async def suggest(provider: Provider | None, text: str, trace: Trace) -> Routing:
+    from app.operations import signal
+
     if provider:
         trace.provider = provider.name
         trace.model = provider.model
@@ -141,11 +143,14 @@ async def suggest(provider: Provider | None, text: str, trace: Trace) -> Routing
                 trace.input_tokens = reply.input_tokens
                 trace.output_tokens = reply.output_tokens
                 trace.estimated_usd = estimate(reply)
+                signal("model", False)
                 return reply.route
             except (TimeoutError, httpx.TransportError):
                 if attempt == 1:
                     await asyncio.sleep(0.15)
             except Exception:
                 break
+    if provider:
+        signal("model", True)
     trace.warning = "Model routing unavailable. Using local routing only."
     return Routing(agents=[])

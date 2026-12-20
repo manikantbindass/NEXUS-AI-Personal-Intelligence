@@ -13,7 +13,7 @@ from fastapi.security import APIKeyCookie
 from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 
-from app.config import COOKIE, SECURE_COOKIE
+from app.config import COOKIE, HOSTED, SECURE_COOKIE
 from app.database import DB, audit, set_owner
 from app.models import LoginSession, User, UserProfile
 from app.schemas import Login, PasswordChange, Profile, ProfileUpdate, Register
@@ -104,6 +104,12 @@ def start_session(db: DB, response: Response, owner: UUID, event: str) -> Profil
 
 @router.post("/auth/register", status_code=201)
 def register(data: Register, db: DB, response: Response) -> Profile:
+    if HOSTED:
+        raise HTTPException(403, "Registration is closed. Contact the operator.")
+    return create_account(data, db, response)
+
+
+def create_account(data: Register, db: DB, response: Response) -> Profile:
     owner = db.scalar(
         insert(User)
         .values(

@@ -136,6 +136,9 @@ def finish(
         if rows:
             db.add_all(rows)
         job.status = doc.status = "INDEXED" if rows and not problem else "FAILED"
+        from app.operations import signal
+
+        signal("ingestion", doc.status == "FAILED")
         doc.chunks = len(rows or [])
         doc.problem = problem
         doc.pages = pages
@@ -226,9 +229,13 @@ async def tick() -> bool:
 
 
 async def worker(stop: asyncio.Event) -> None:
+    from app.operations import beat
+
     while not stop.is_set():
         try:
-            if await tick():
+            busy = await tick()
+            beat("indexer")
+            if busy:
                 continue
         except SQLAlchemyError:
             pass

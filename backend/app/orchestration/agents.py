@@ -681,6 +681,9 @@ def invoke(owner: UUID, step: Step, data: TaskInput) -> Result:
                     "Gmail and Google Calendar are disconnected. Connect in Settings."
                 )
             enabled.add("email")
+        from app.access import disabled
+
+        enabled -= disabled(db, owner)
         if not permitted(step, data.instruction, enabled) or step.tool not in HANDLERS:
             raise PermissionError
         return Result.model_validate(
