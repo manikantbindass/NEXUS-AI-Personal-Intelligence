@@ -2,6 +2,21 @@
 
 [Overview](../../README.md) · [Security model](../security/security-model.md) · [Delivery plan](../roadmap/implementation-roadmap.md)
 
+## Phase 10 Developer Intelligence
+
+The existing FastAPI [developer module](../../backend/app/developer) owns GitHub authentication, bounded REST reads, static analysis and local project actions. Developer Intelligence retains the portfolio editor and coding tasks. The workspace bell counts unread developer alerts. The existing lifespan scheduler checks for due projects every minute.
+
+| Storage | Purpose |
+| --- | --- |
+| integrations | Encrypted, short-lived OAuth proof and rotating user credentials in separate provider rows |
+| git_repositories | Selected installation, page, repository ID, encrypted name, phase, blockers and monitoring state |
+| git_records | Encrypted typed records keyed by repository, kind and local or upstream identifier. Five profile snapshots, current issues, open PRs, sampled runs, per-head review findings, user milestones and deduplicated notifications |
+| git_handoffs | Immutable encrypted prompt, expiry, approval outcome, user-reported status and latest encrypted report |
+
+Migration [0009](../../backend/migrations/versions/0009_developer.py) forces row policies and binds dependent rows through composite owner keys. Removing a repository cascades locally. Synchronization authorizes the installation before fetching a snapshot and commits related records together. An error leaves the last successful snapshot visible with its timestamp and failure message. A webhook updates scheduling only. The [integration guide](../github-setup.md) covers sample limits, permissions and external setup.
+
+The handoff service ranks README and previous analysis excerpts with Phase 9 passage matching. An explicitly selected collection contributes cited document locations. No automatic ingestion copies a repository into the private library. Generated prompts are untrusted review material. No external write executor is registered.
+
 ## Phase 9 Knowledge Intelligence
 
 The [knowledge API](../../backend/app/knowledge/api.py) reuses the session, request guard, encryption key, audit table and transaction-local owner of the other modules. The temporary single-PDF endpoint remains independent. [Migration 0008](../../backend/migrations/versions/0008_knowledge_index.py) extends knowledge_documents and adds four forced-policy tables.
@@ -124,7 +139,7 @@ The snapshot includes the date in the account time zone, preferences, owned task
 - The briefing counts unfinished tasks due through today or without a deadline, outstanding study sessions today and pending approvals. The bell uses the saved alert preferences.
 - Study totals count completed sessions only. Accuracy divides total correct answers by total attempted questions on completed entries. A scored entry below 60% is flagged for review. Subject progress counts completed topics out of all recorded topics. Recharts plots daily minutes for the last seven calendar days.
 - Career skill comparisons use case-insensitive, comma-separated terms. References carry a user-selected type, topic, optional publication date, original link and notes. A bookmark never triggers a download. Project progress is entered by the user.
-- The registry indicates available capabilities. The header tracks the current tab’s PDF request from submission to completion or failure. There is no cross-session agent run stream. The Assistant separately polls the run status API. Google is optional. GitHub and publication feeds remain disconnected. The calendar combines dated tasks and study entries.
+- The registry indicates available capabilities. The header tracks the current tab’s PDF request from submission to completion or failure. There is no cross-session agent run stream. The Assistant separately polls the run status API. Google is optional. GitHub requires separate authorization and repository selection. Financial feeds require opt-in. The calendar combines dated tasks and study entries.
 
 ## Phase 2 foundation
 
@@ -241,4 +256,4 @@ Use unique execution keys and transactional state transitions to prevent duplica
 
 The command center now includes thirteen views, shared controls and a Recharts study chart. Future provider panels must distinguish locally entered records, verified imports and generated analysis. Preserve the existing disconnected states when authorization expires or a provider is unavailable.
 
-Before any public rollout, replace loopback URLs with authenticated HTTPS routing. Provision managed PostgreSQL with pgvector, Redis, private object storage, a secret manager and monitoring. Deploy Next.js to Vercel and the API, workers and a single Beat scheduler to Render or AWS. Run migrations once, verify backups, smoke-test health and permissions, and retain a tested rollback release. No cloud resources are provisioned through Phase 9.
+Before any public rollout, replace loopback URLs with authenticated HTTPS routing. Provision managed PostgreSQL with pgvector, Redis, private object storage, a secret manager and monitoring. Deploy Next.js to Vercel and the API, workers and a single Beat scheduler to Render or AWS. Run migrations once, verify backups, smoke-test health and permissions, and retain a tested rollback release. No cloud resources are provisioned through Phase 10.

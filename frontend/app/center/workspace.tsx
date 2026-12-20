@@ -338,14 +338,14 @@ export function Settings({ update }: { update: (user: Profile) => void }) {
             {["Google Drive", "GitHub"].map((name) => (
               <div key={name} className="record">
                 {name}
-                <small>Disconnected</small>
+                <small>{name === "GitHub" && data.github_connected ? "Connected · read only" : "Disconnected"}</small>
               </div>
             ))}
           </Panel>
           <Panel title="Privacy & security" icon={ShieldCheck}>
             <p className="muted">
-              Local sessions last 30 minutes and can be extended up to eight hours. PDF contents are not
-              stored. Entries you save and approval snapshots remain in your private database records.
+              Local sessions last 30 minutes and can be extended up to eight hours. Temporary PDF searches
+              are transient. Knowledge uploads and selected repository snapshots persist until removed.
             </p>
             <p className="muted mt-3">
               Alert preferences affect the in-app bell only. No external notifications are sent.

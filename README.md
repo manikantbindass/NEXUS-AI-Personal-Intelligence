@@ -7,10 +7,11 @@
 </h1>
 
 <p align="center">
-  <strong>Phase 9 · Knowledge Intelligence</strong> &nbsp; / &nbsp; Next.js + FastAPI + PostgreSQL &nbsp; / &nbsp; No model key required
+  <strong>Phase 10 · Developer Intelligence</strong> &nbsp; / &nbsp; Next.js + FastAPI + PostgreSQL &nbsp; / &nbsp; No model key required
 </p>
 <p align="center">
   <a href="#quick-start">Quick start</a> &nbsp; · &nbsp;
+  <a href="#developer-intelligence">Developer</a> &nbsp; · &nbsp;
   <a href="#knowledge-intelligence">Knowledge</a> &nbsp; · &nbsp;
   <a href="#rbi-intelligence">RBI</a> &nbsp; · &nbsp;
   <a href="#gate-preparation">GATE</a> &nbsp; · &nbsp;
@@ -33,6 +34,18 @@ NEXUS AI is a personal workspace for students and early-career developers balanc
 ![Overview with priorities, upcoming deadlines, a seven-day study chart and account activity](docs/command-center.png)
 
 *Screenshots use an isolated browser test account with example tasks and study sessions. A new account starts empty.*
+
+## Developer Intelligence
+
+**What should I fix before the next release?** Connect a read-only GitHub App, select a repository and choose **Sync now**. Open **Actions** to check recent failures, **Reviews** to inspect a pull request, or **Project** to record a blocker and your next milestone. The existing portfolio and coding tasks work offline.
+
+![Developer Intelligence with a simulated account, sample repository and illustrative failed check](docs/developer-desktop.png)
+
+*The screenshot uses generated GitHub responses. Live account authorization and delivery still need verification.*
+
+**Ask Assistant** to review your GitHub projects alongside uploaded notes. Under **Codex**, prepare a task from the current snapshot, earlier analysis and an optional Knowledge collection. Check the exact text and approve it before copying. NEXUS cannot start Codex sessions or write to GitHub.
+
+[Phone preview](docs/developer-phone.png) · [GitHub App setup](docs/github-setup.md) · [Upgrade from Phase 9](docs/setup/local-development.md#phase-10-upgrade) · [Phase 10 results](docs/phase-10-completion.md)
 
 ## Knowledge Intelligence
 
@@ -148,7 +161,7 @@ For a dependent workflow, ask **“Find suitable jobs and prepare an application
 | Audit Logs | Filter your account events by action or resource ID and load older entries. |
 | Settings | Update your account, theme, skills, daily target, in-app alerts and research excerpt limit. Review connection status and privacy information. |
 
-Direct RBI feed access, live GitHub activity and free-form model-generated document answers remain outside this release. The [roadmap](docs/roadmap/implementation-roadmap.md) tracks planned work.
+Direct RBI feed access and free-form model-generated document answers remain outside this release. GitHub activity needs a configured app and explicit repository selection. The [roadmap](docs/roadmap/implementation-roadmap.md) tracks planned work.
 
 <details>
 <summary>Explore study tracking, mobile, PDF search and sign-in</summary>
@@ -209,7 +222,7 @@ NEXUS returns up to five excerpts with matched terms and PDF page numbers. A pas
 
 ## Quick start
 
-Use Python 3.13 and Docker Compose. For native development also install Node.js 24 with npm. Start at the repository root. The Phase 9 preview is local until its branch is published. For the base repository, clone it first.
+Use Python 3.13 and Docker Compose. For native development also install Node.js 24 with npm. Start at the repository root. The Phase 10 preview is local until its branch is published. For the base repository, clone it first.
 
 ```sh
 git clone https://github.com/manikantbindass/NEXUS-AI-Personal-Intelligence.git
@@ -289,7 +302,7 @@ The match count measures word overlap. It cannot establish whether a passage ans
 | Career | Greenhouse and Lever discovery, local resume matching, Gmail leads, applications, reports and interview practice | Automatic employer verification and application submission |
 | GATE | Exam profiles, local lessons, 2026 paper index, graded mocks, revision and reports | Complete coverage of every paper, unrestricted tutoring and official rank predictions |
 | RBI | Dated source checks, version history, policy and indicator charts, alerts, briefings and Grade B practice | Guaranteed live coverage, full-document regulatory review and official marking |
-| Developer | Local portfolio review and coding priorities | GitHub synchronization |
+| Developer | Local portfolio, selected GitHub snapshots, review and CI evidence, monitored updates and manual Codex handoffs | Live app verification and broader analysis |
 | Email | Optional Gmail summaries, categories, local drafts and approved sends | Attachment processing and mailbox changes |
 | Productivity | Priorities, task reviews, calendar availability and approved event creation | Event edits and deletion |
 
@@ -314,7 +327,7 @@ This tracks the project's setup on this branch. Unchecked items are optional or 
 
 ## Student budget
 
-Phase 9 runs on local PostgreSQL without a paid API or hosting plan. Check current limits before provisioning a service.
+Phase 10 runs on local PostgreSQL without a paid model API or hosting plan. Check current limits before provisioning a service.
 
 | Component | Start here | Revisit when |
 | --- | --- | --- |
@@ -388,7 +401,7 @@ Playwright starts both services, exercises the dashboard at desktop, tablet and 
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) before editing. Use a feature branch, include tests and documentation, and open a pull request with check results. Phase 10 and deployment require separate approval.
+Read [AGENTS.md](AGENTS.md) before editing. Use a feature branch, include tests and documentation, and open a pull request with check results after approval. Phase 11 and deployment require separate approval.
 
 <p align="center">
   <a href="#nexus-ai">Back to top ↑</a> &nbsp; · &nbsp;

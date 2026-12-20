@@ -235,7 +235,7 @@ export default function Overview() {
             [
               ["Career opportunities", data.jobs.length + " tracked", BriefcaseBusiness, "career"],
               ["RBI research", rbi(data).length + " references", Landmark, "rbi"],
-              ["GitHub activity", "Disconnected", CodeXml, "developer"],
+              ["GitHub activity", data.github_connected ? data.github_alerts+" unread alerts" : "Disconnected", CodeXml, "developer"],
               ["Enabled agents", enabled.map((a) => a.key).join(", ") || "None", Activity, "settings"],
             ] as const
           ).map(([name, value, Icon, tab]) => (

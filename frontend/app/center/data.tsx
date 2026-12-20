@@ -101,6 +101,8 @@ export type Review = {
   decided_at: string | null;
 };
 export type Data = {
+  github_connected: boolean;
+  github_alerts: number;
   finance_alerts: number;
   google: import("./google").Google;
   preferences: Prefs;

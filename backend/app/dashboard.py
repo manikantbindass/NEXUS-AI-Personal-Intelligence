@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import AfterValidator, Field, HttpUrl, TypeAdapter, model_validator
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
 from app.auth import Active, now
@@ -21,6 +21,8 @@ from app.models import (
     AuditLog,
     Bookmark,
     ChatRun,
+    GitRecord,
+    Integration,
     Opportunity,
     Owned,
     Project,
@@ -152,6 +154,8 @@ class Report(Identified):
 
 
 class Dashboard(Output):
+    github_connected: bool
+    github_alerts: int
     finance_alerts: int
     google: dict[str, object]
     today: date
@@ -235,6 +239,19 @@ def overview(db: DB, active: Active) -> Dashboard:
             ),
             agents=registry(db, active.owner_id),
             google=snapshot(db, active.owner_id),
+            github_connected=bool(
+                db.scalar(
+                    select(Integration.id).where(
+                        Integration.owner_id == active.owner_id,
+                        Integration.provider == "github",
+                    )
+                )
+            ),
+            github_alerts=db.scalar(
+                select(func.count(GitRecord.id)).where(
+                    GitRecord.owner_id == active.owner_id, GitRecord.unread
+                )
+            ),
             finance_alerts=alert_count(
                 db, active.owner_id, now().astimezone(ZoneInfo(account.timezone)).date()
             ),

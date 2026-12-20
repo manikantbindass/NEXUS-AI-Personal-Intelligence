@@ -513,3 +513,55 @@ Index(
     unique=True,
     postgresql_where=GateSession.finished.is_(None),
 )
+
+
+class GitRepository(Owned):
+    __tablename__ = "git_repositories"
+    __table_args__ = (
+        UniqueConstraint("owner_id", "id"),
+        UniqueConstraint("owner_id", "remote"),
+    )
+    installation: Mapped[str]
+    selection_page: Mapped[int]
+    remote: Mapped[str]
+    name: Mapped[str] = mapped_column(Secret())
+    phase: Mapped[str] = mapped_column(Secret(), default="")
+    blocker: Mapped[str] = mapped_column(Secret(), default="")
+    monitored: Mapped[bool] = mapped_column(default=False)
+    due: Mapped[datetime | None]
+    synced: Mapped[datetime | None]
+    problem: Mapped[str] = mapped_column(default="")
+    delivery: Mapped[str] = mapped_column(default="")
+
+
+class GitChild(Owned):
+    __abstract__ = True
+    repository: Mapped[UUID]
+    payload: Mapped[str] = mapped_column(Secret())
+
+
+def git_parent() -> ForeignKeyConstraint:
+    return ForeignKeyConstraint(
+        ["owner_id", "repository"],
+        ["git_repositories.owner_id", "git_repositories.id"],
+        ondelete="CASCADE",
+    )
+
+
+class GitRecord(GitChild):
+    """Versioned snapshots and individually keyed issues, PRs, runs, findings and project events."""
+
+    __tablename__ = "git_records"
+    __table_args__ = (git_parent(), UniqueConstraint("repository", "kind", "key"))
+    kind: Mapped[str]
+    key: Mapped[str]
+    unread: Mapped[bool] = mapped_column(default=False)
+
+
+class Handoff(GitChild):
+    __tablename__ = "git_handoffs"
+    __table_args__ = (git_parent(), Index("ix_git_history", "repository", "created_at"))
+    status: Mapped[str] = mapped_column(default="pending")
+    expires: Mapped[datetime]
+    decided: Mapped[datetime | None]
+    report: Mapped[str] = mapped_column(Secret(), default="")
