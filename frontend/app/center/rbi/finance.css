@@ -1,0 +1,104 @@
+.finance {
+  overflow-wrap: anywhere;
+}
+.finance .record {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.finance .record select {
+  width: auto;
+  max-width: 100%;
+}
+.finance .record .grow {
+  min-width: min(100%, 210px);
+}
+.finance .record small,
+.finance summary small {
+  display: block;
+  margin-top: 6px;
+}
+.finance .fi-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: clamp(18px, 3vw, 38px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 95% 10%, #3e826342, transparent 72%), var(--surface);
+}
+.finance .fi-header small {
+  color: var(--lime);
+  letter-spacing: 0.15em;
+  font-weight: 650;
+  font-size: 11px;
+}
+.fi-header h2 {
+  font-size: clamp(25px, 3vw, 40px);
+  line-height: 1.25;
+  letter-spacing: -0.045em;
+  margin: 8px 0;
+}
+.finance .fi-header .filters {
+  margin-top: 20px;
+}
+.fi-emblem {
+  display: grid;
+  place-items: center;
+  color: var(--lime);
+  flex-shrink: 0;
+  width: 108px;
+  height: 108px;
+  border: 1px solid currentColor;
+  outline: 1px dashed currentColor;
+  outline-offset: 9px;
+  border-radius: 50%;
+  margin-right: 22px;
+}
+.fi-quote {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+.fi-quote strong {
+  font-size: 30px;
+  letter-spacing: -0.04em;
+}
+.fi-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+  gap: 15px;
+}
+.fi-charts .career-role {
+  align-content: start;
+  background: var(--surface);
+}
+.fi-charts svg {
+  width: 100%;
+  max-height: 82px;
+}
+.finance .filters select,
+.finance .more {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.finance .filters input[type="search"] {
+  flex: 1 1 180px;
+}
+.finance .fi-document summary {
+  line-height: 1.65;
+}
+.finance .fi-document[open] summary {
+  margin-bottom: 15px;
+}
+.finance .career-role p {
+  white-space: pre-wrap;
+}
+@media (max-width: 800px) {
+  .fi-emblem {
+    display: none;
+  }
+}

@@ -16,7 +16,7 @@ export async function request<T = void>(path: string, method = "GET", body?: obj
     method,
     headers: { "X-Nexus-Request": "1", ...(body && { "Content-Type": "application/json" }) },
     body: body ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(path.startsWith("/google/") || path === "/career/discover" ? 120000 : 15000),
+    signal: AbortSignal.timeout(path.startsWith("/google/") || path.startsWith("/rbi/check/") || path === "/career/discover" ? 120000 : 15000),
   }).catch(() => { throw new Error("Cannot reach the local API. Check port 8015 and try again."); });
   if (response.status === 401 && path !== "/auth/login") window.location.replace("/login");
   if (!response.ok) {

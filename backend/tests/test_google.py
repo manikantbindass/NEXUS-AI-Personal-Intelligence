@@ -534,3 +534,25 @@ def test_no_unsolicited_google_actions(fake: Fake) -> None:
     assert not any(
         r.method == "POST" and str(r.url) != google.TOKEN for r in fake.calls
     )
+
+
+def test_banking_leads_stay_private(
+    fake: Fake, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def banking(key: str) -> Json:
+        message = item_fixture(key)
+        message["payload"]["headers"][0]["value"] = "RBI monetary policy update"
+        message["payload"]["parts"] = []
+        return message
+
+    item_fixture = item
+    monkeypatch.setattr("tests.test_google.item", banking)
+    c = connected()
+    assert c.post(G + "/sync").is_success
+    calls = len(fake.calls)
+    data = c.get("/v1/rbi").json()
+    assert data["mail"] and set(data["mail"][0]) == {"subject", "sender"}
+    assert not data["items"] and not data["reports"] and len(fake.calls) == calls
+    other = browser()
+    register(other)
+    assert not other.get("/v1/rbi").json()["mail"]

@@ -16,6 +16,7 @@ from app.auth import now
 from app.career import discovery
 from app.gate import scheduler
 from app.models import ChatRun, GoogleMail, GoogleReview, GoogleState, Integration, User
+from app.rbi import service as finance
 
 from . import client as google
 from . import mail
@@ -260,7 +261,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     tasks = [
         asyncio.create_task(worker(poll))
-        for poll in (tick, discovery.tick, scheduler.tick)
+        for poll in (tick, discovery.tick, scheduler.tick, finance.tick)
     ]
     try:
         yield
