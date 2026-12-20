@@ -1,6 +1,7 @@
 "use client";
 
 import { GoogleReviews } from "./center/google";
+import { Workflows, WorkflowApprovals } from "./center/workflows";
 
 import { useState, useEffect, useRef } from "react";
 import {
@@ -126,6 +127,7 @@ export default function Dashboard({ initial }: { initial: Profile }) {
     window.addEventListener("storage", changed);
     document.addEventListener("visibilitychange", refresh);
     document.addEventListener("nexus:developer", refresh);
+    document.addEventListener("nexus:workflows", refresh);
     return () => {
       clearTimeout(start);
       clearInterval(timer);
@@ -136,6 +138,7 @@ export default function Dashboard({ initial }: { initial: Profile }) {
       window.removeEventListener("storage", changed);
       document.removeEventListener("visibilitychange", refresh);
       document.removeEventListener("nexus:developer", refresh);
+      document.removeEventListener("nexus:workflows", refresh);
     };
   }, []);
   useEffect(() => {
@@ -207,6 +210,7 @@ export default function Dashboard({ initial }: { initial: Profile }) {
   const enabled = data.agents.filter((a) => a.enabled);
   const waiting = pending(data);
   const alerts = [
+    ...(data.workflow_alerts ? [{text:data.workflow_alerts+" workflow notifications",target:"workflows" as const}] : []),
     ...(data.github_alerts ? [{text:data.github_alerts+" developer alerts",target:"developer" as const}] : []),
     ...(data.finance_alerts ? [{text:data.finance_alerts+" RBI research alerts",target:"rbi" as const}] : []),
     ...(data.google.connected && data.google.briefing?.unread
@@ -466,6 +470,7 @@ export default function Dashboard({ initial }: { initial: Profile }) {
             {tab === "overview" && <Overview />}
             {tab === "chat" && <Chat refresh={load} />}
             {tab === "career" && <Career />}
+            {tab === "workflows" && <Workflows />}
             {tab === "gate" && <Gate />}
             {tab === "rbi" && <References rbiOnly />}
             {tab === "developer" && <Developer />}
@@ -487,6 +492,7 @@ export default function Dashboard({ initial }: { initial: Profile }) {
             {tab === "calendar" && <Calendar />}
             {(tab === "tasks" || tab === "approvals") && <Tasks reviewsOnly={tab === "approvals"} />}
             {tab === "approvals" && <GoogleReviews />}
+            {tab === "approvals" && <WorkflowApprovals />}
             {tab === "audit" && <Audit />}
             {tab === "settings" && (
               <Settings

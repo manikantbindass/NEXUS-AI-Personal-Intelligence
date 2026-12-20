@@ -7,10 +7,11 @@
 </h1>
 
 <p align="center">
-  <strong>Phase 10 · Developer Intelligence</strong> &nbsp; / &nbsp; Next.js + FastAPI + PostgreSQL &nbsp; / &nbsp; No model key required
+  <strong>Phase 11 · Workflows and scheduling</strong> &nbsp; / &nbsp; Next.js + FastAPI + PostgreSQL &nbsp; / &nbsp; No model key required
 </p>
 <p align="center">
   <a href="#quick-start">Quick start</a> &nbsp; · &nbsp;
+  <a href="#workflows">Workflows</a> &nbsp; · &nbsp;
   <a href="#developer-intelligence">Developer</a> &nbsp; · &nbsp;
   <a href="#knowledge-intelligence">Knowledge</a> &nbsp; · &nbsp;
   <a href="#rbi-intelligence">RBI</a> &nbsp; · &nbsp;
@@ -34,6 +35,16 @@ NEXUS AI is a personal workspace for students and early-career developers balanc
 ![Overview with priorities, upcoming deadlines, a seven-day study chart and account activity](docs/command-center.png)
 
 *Screenshots use an isolated browser test account with example tasks and study sessions. A new account starts empty.*
+
+## Workflows
+
+**What should I focus on today?** Open **Workflows → Morning intelligence briefing**, check the 07:00 Asia/Kolkata schedule, then **Save draft → Activate → Run now**. Review the saved report under **Runs**. The briefing draws on connected mail and calendar summaries, financial evidence, saved research and unreported roles. It flags missing sources.
+
+![Nine opt-in workflows and monitoring controls on a new test account](docs/workflows-library-desktop.png)
+
+Build your own routine with up to twelve steps. Run independent checks together, wait for evidence before continuing, or require a decision in **Approvals**. A server process handles schedules while your browser is closed. Keep the API or dedicated worker and PostgreSQL running. All templates start inactive.
+
+[Phone preview](docs/workflows-library-phone.png) · [Visual builder](docs/workflows-builder-desktop.png) · [Operator and API guide](docs/workflows.md) · [Phase 11 upgrade](docs/setup/local-development.md#phase-11-upgrade) · [Verification report](docs/phase-11-completion.md)
 
 ## Developer Intelligence
 
@@ -142,13 +153,14 @@ For a dependent workflow, ask **“Find suitable jobs and prepare an application
 
 ### Inside the command center
 
-[Phase 4 delivery report](docs/phase-4-completion.md) · [Phase 3 report](docs/phase-3-completion.md) · [Database upgrade](docs/setup/local-development.md#phase-9-upgrade)
+[Phase 4 delivery report](docs/phase-4-completion.md) · [Phase 3 report](docs/phase-3-completion.md) · [Database upgrade](docs/setup/local-development.md#phase-11-upgrade)
 
 | Page | What you can do today |
 | --- | --- |
 | Overview | Review priorities, study totals, pending approvals, enabled capabilities, recent activity and any saved reports. |
 | Assistant | Route instructions, inspect plans and evidence, cancel active runs and reopen private conversations. |
 | Tasks | Add, edit, categorize, complete and delete private tasks. Send a batch of completed tasks for review. |
+| Workflows | Schedule reports, connect specialist steps, review notifications and inspect run and event history. |
 | Career Intelligence | Check public boards, review resume versions, compare scores, track interviews and applications, practice answers and inspect reports. |
 | GATE Preparation | Build a plan, study concepts, attempt timed papers, review errors and track spaced recall alongside your study log. |
 | RBI Intelligence | Monitor selected publishers, compare policy and economic data, save cited briefings and practise Grade B questions. Personal references remain available below the dashboard. |
@@ -222,14 +234,14 @@ NEXUS returns up to five excerpts with matched terms and PDF page numbers. A pas
 
 ## Quick start
 
-Use Python 3.13 and Docker Compose. For native development also install Node.js 24 with npm. Start at the repository root. The Phase 10 preview is local until its branch is published. For the base repository, clone it first.
+Use Python 3.13 and Docker Compose. For native development also install Node.js 24 with npm. Start at the repository root. The Phase 11 preview is local until its branch is published. For the base repository, clone it first.
 
 ```sh
 git clone https://github.com/manikantbindass/NEXUS-AI-Personal-Intelligence.git
 cd NEXUS-AI-Personal-Intelligence
 ```
 
-Use the local `codex/phase-9-knowledge-intelligence` branch for this preview. If you already have Phase 2 through 8 installed, keep the same database and `.env` and follow the [upgrade instructions](docs/setup/local-development.md#apply-migrations). For a fresh installation, generate a local `.env` **once**. The script refuses to replace an existing file. Keep its encryption key private and stable.
+Use the local `codex/phase-11-workflow-engine` branch for this preview. If you already have Phase 2 through 10 installed, keep the same database and `.env` and follow the [upgrade instructions](docs/setup/local-development.md#phase-11-upgrade). For a fresh installation, generate a local `.env` **once**. The script refuses to replace an existing file. Keep its encryption key private and stable.
 
 ```sh
 python scripts/init_env.py
@@ -327,18 +339,20 @@ This tracks the project's setup on this branch. Unchecked items are optional or 
 
 ## Student budget
 
-Phase 10 runs on local PostgreSQL without a paid model API or hosting plan. Check current limits before provisioning a service.
+Phase 11 runs on local PostgreSQL without a paid model API or hosting plan. Check current limits before provisioning a service.
 
 | Component | Start here | Revisit when |
 | --- | --- | --- |
 | GitHub and Next.js | Use the existing repository and run the frontend locally. | You need a shared preview. |
 | Codex and Dots | Use the access already available on your account. | A specific workflow requires cloud execution. |
 | PostgreSQL and pgvector | Evaluate [Supabase](https://supabase.com/) and its free tier if eligible. | Users need saved documents and private search indexes. |
-| Redis and workers | The API runs local Google and Career schedules without Redis. | Jobs must run while the laptop is offline. |
+| Workers | The API runs schedules with PostgreSQL. | Use an always-on host when jobs must run while the laptop is offline. |
 | Frontend and API hosting | Compare [Vercel](https://vercel.com/) and [Render](https://render.com/) plans for their respective workloads. | Authentication, network controls and recovery tests are ready. |
 | AI APIs | Keep model calls off for keyword search. | A retrieval experiment needs a model. Set a usage cap and budget alerts first. |
 
 ## Local API
+
+The [workflow API](docs/workflows.md#api) starts at `/v1/workflows` and uses the same session and write header as the rest of the dashboard.
 
 | Endpoint | Contract |
 | --- | --- |
@@ -401,7 +415,7 @@ Playwright starts both services, exercises the dashboard at desktop, tablet and 
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) before editing. Use a feature branch, include tests and documentation, and open a pull request with check results after approval. Phase 11 and deployment require separate approval.
+Read [AGENTS.md](AGENTS.md) before editing. Use a feature branch, include tests and documentation, and open a pull request with check results after approval. Phase 12 and deployment require separate approval.
 
 <p align="center">
   <a href="#nexus-ai">Back to top ↑</a> &nbsp; · &nbsp;

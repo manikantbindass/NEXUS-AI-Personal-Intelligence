@@ -85,6 +85,10 @@ def ingest(db: Session, owner: UUID, board: Board, rows: list[Json]) -> Json:
         }
         urls[url] = job
         db.flush()
+        if kind == "Discovered":
+            from app.workflows.events import emit
+
+            emit(db, owner, "career.new", str(job.id))
         event(
             db,
             job,

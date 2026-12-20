@@ -2,7 +2,15 @@
 
 ## Local trust boundary
 
-Phase 10 supports separate accounts on a trusted computer. Keep all ports on loopback. Local registration is open. Do not expose the app on a shared network or through a tunnel.
+Phase 11 supports separate accounts on a trusted computer. Keep all ports on loopback. Local registration is open. Do not expose the app on a shared network or through a tunnel.
+
+### Scheduled work and approvals
+
+Only signed-in owners can define and activate routines. The existing origin, request header, size and process-local IP limits apply. Workers set transaction-local ownership, use the specialist registry and select tools from a closed list. Database policies also apply to worker sessions. Signed GitHub webhooks signal a refresh through the existing GitHub App. There is no public workflow event ingestion route. Provider content cannot add a tool, change a dependency or authorize an action.
+
+Definitions, checkpoints and notice text use the existing encryption key. Metadata including timing, event type, status, opaque IDs and source fingerprints remains queryable. Reports can retain sensitive summaries after disconnecting a provider. Knowledge citations resolve against current indexed versions. Keep the key and backups separate. There is no automatic workflow retention policy.
+
+Approvals bind an exact proposal, run, version, step and expiry. The decision endpoint locks the run, checks the proposal digest and consumes the pending state atomically with a local task or document submission. Rejection and expiry cancel the execution. The workflow worker cannot send messages, change calendars, apply for jobs, write to GitHub, delete files, transact or deploy. Sending a report requires the [existing Google review flow](../google-setup.md). Review copied content and recipients carefully. A workflow approval never grants a provider permission.
 
 ### GitHub and developer data
 

@@ -143,6 +143,10 @@ def finish(
         job.lease = None
         job.model = model
         job.metrics = metrics or {}
+        if doc.status == "INDEXED":
+            from app.workflows.events import emit
+
+            emit(db, c.owner, "document.indexed", f"{doc.id}:{doc.version}")
         database.audit(db, c.owner, "knowledge." + doc.status.lower(), c.key)
 
 

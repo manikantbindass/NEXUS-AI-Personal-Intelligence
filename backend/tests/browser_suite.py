@@ -29,7 +29,7 @@ def main() -> int:
         # Each viewport starts its own API process. Do not let a preceding
         # project's traffic exhaust the loopback request budget for the next.
         for project, suite in product(
-            ("desktop", "phone"), ("--grep-invert", "--grep")
+            ("desktop", "phone"), ("--grep", "--grep-invert")
         ):
             status = subprocess.call(
                 [
@@ -38,7 +38,7 @@ def main() -> int:
                     "test",
                     f"--project={project}",
                     suite,
-                    r"(rbi|knowledge)\.spec\.ts",
+                    r"(rbi|knowledge|workflows|workspace)\.spec\.ts",
                 ],
                 cwd=Path(__file__).resolve().parents[2] / "frontend",
                 env={**os.environ, "PGOPTIONS": f"-csearch_path={schema}"},

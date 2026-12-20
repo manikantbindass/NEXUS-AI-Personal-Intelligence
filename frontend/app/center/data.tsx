@@ -16,6 +16,7 @@ import {
   ScrollText,
   Settings2,
   ListTodo,
+  Workflow,
   Sparkles,
 } from "lucide-react";
 
@@ -23,6 +24,7 @@ export const modules = {
   overview: ["Overview", LayoutGrid],
   chat: ["Assistant", Sparkles],
   tasks: ["Tasks", ListTodo],
+  workflows: ["Workflows", Workflow],
   career: ["Career Intelligence", BriefcaseBusiness],
   gate: ["GATE Preparation", GraduationCap],
   rbi: ["RBI Intelligence", Landmark],
@@ -103,6 +105,7 @@ export type Review = {
 export type Data = {
   github_connected: boolean;
   github_alerts: number;
+  workflow_alerts: number;
   finance_alerts: number;
   google: import("./google").Google;
   preferences: Prefs;

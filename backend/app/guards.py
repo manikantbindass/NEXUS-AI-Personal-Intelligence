@@ -65,7 +65,12 @@ def install(app: FastAPI) -> None:
                     limit = (
                         65536
                         if request.url.path.startswith(
-                            ("/v1/career/resumes/", "/v1/gate/", "/v1/rbi/")
+                            (
+                                "/v1/career/resumes/",
+                                "/v1/gate/",
+                                "/v1/rbi/",
+                                "/v1/workflows",
+                            )
                         )
                         else 16384
                     )
