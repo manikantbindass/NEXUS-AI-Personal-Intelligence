@@ -27,6 +27,12 @@ The development role needs permission to create tables and test schemas in this 
 | `COOKIE_SECURE` | Defaults to true when absent. The generated file explicitly disables it for local HTTP. |
 | `INTERNAL_API_URL` | Next.js server only. Compose sets it to http://api:8015/v1. Native development uses http://127.0.0.1:8015/v1. The browser always connects to the latter. |
 
+## Phase 11 upgrade
+
+Stop the API and workers. Back up PostgreSQL and the original `INTEGRATION_KEY` separately. Keep the existing root `.env`. With the virtual environment active in `backend`, run `alembic upgrade head`, `alembic current` and `alembic check`. Expect revision `0010`. Rebuild the frontend and restart the API. There are no new dependencies or required provider keys.
+
+The API starts the scheduler unless `NEXUS_WORKFLOW_WORKER=0`. The default `NEXUS_WORKFLOW_SECONDS=5` controls idle polling. See [worker operations](../workflows.md#worker-operations) before starting a separate process. Use [Workflows](http://127.0.0.1:3001/#workflows) to activate individual drafts. A downgrade to `0009` removes workflow data, history and notification records. It cannot undo previously approved actions.
+
 ## Phase 10 upgrade
 
 Back up PostgreSQL and the root encryption key separately. Stop the API, retain the existing environment and run `alembic upgrade head` followed by `alembic check` from backend with the virtual environment active. Revision `0009` adds three owner-protected tables. Rebuild the web app, restart the API and open [Developer Intelligence](http://127.0.0.1:3001/#developer). GitHub remains optional. The [setup guide](../github-setup.md) covers the callback, read permissions and troubleshooting.

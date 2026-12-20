@@ -2,6 +2,30 @@
 
 [Overview](../../README.md) · [Security model](../security/security-model.md) · [Delivery plan](../roadmap/implementation-roadmap.md)
 
+## Phase 11 Workflows
+
+The [workflow package](../../backend/app/workflows) reuses FastAPI, SQLAlchemy, the existing specialist tools and the application worker lifecycle. The local runtime uses PostgreSQL directly. Redis and Celery remain future options in the target diagram.
+
+```mermaid
+flowchart LR
+    A[Manual launch] --> Q[(Unique execution)]
+    B[Due schedule] --> Q
+    C[Verified sync or local event] --> E[(Event inbox)]
+    E --> Q
+    Q --> L[Lease next eligible steps]
+    L --> S[Bounded parallel reads]
+    S --> P[Check lease and save results]
+    P --> L
+    L --> H[Owner decision]
+    H -->|Approve exact step| L
+    H -->|Reject or expire| X[Cancel]
+    P --> R[Report or failure notice]
+```
+
+Revision `0010` adds five owner-scoped tables with forced row security. `workflows` holds lifecycle, next due time, event subscription and recent job IDs. `workflow_versions` holds encrypted immutable definitions, including ordered steps and policies. `workflow_runs` pins the version and records the occurrence key, timing, status and current lease. Its encrypted checkpoint holds step attempts, typed agent outputs, logs, approval proposals and the report. `workflow_events` records deduplicated trigger receipts and delivery state. `workflow_notices` ties priority, unread state and encrypted text to a run. Composite foreign keys keep parent and child owners aligned.
+
+The poller locks due definitions and events, then claims work in a separate transaction. It commits a lease before dispatching reads. A new transaction checks the lease before publishing results, importing fetched jobs or producing notifications. Expired claims consume retry budget. Prior completed steps survive a retry. A pending approval suspends execution without keeping a database connection open. The owner decision performs an approved local write in the same transaction as the checkpoint. Provider writes remain outside this engine. See [operations and API](../workflows.md).
+
 ## Phase 10 Developer Intelligence
 
 The existing FastAPI [developer module](../../backend/app/developer) owns GitHub authentication, bounded REST reads, static analysis and local project actions. Developer Intelligence retains the portfolio editor and coding tasks. The workspace bell counts unread developer alerts. The existing lifespan scheduler checks for due projects every minute.
@@ -256,4 +280,4 @@ Use unique execution keys and transactional state transitions to prevent duplica
 
 The command center now includes thirteen views, shared controls and a Recharts study chart. Future provider panels must distinguish locally entered records, verified imports and generated analysis. Preserve the existing disconnected states when authorization expires or a provider is unavailable.
 
-Before any public rollout, replace loopback URLs with authenticated HTTPS routing. Provision managed PostgreSQL with pgvector, Redis, private object storage, a secret manager and monitoring. Deploy Next.js to Vercel and the API, workers and a single Beat scheduler to Render or AWS. Run migrations once, verify backups, smoke-test health and permissions, and retain a tested rollback release. No cloud resources are provisioned through Phase 10.
+Before any public rollout, replace loopback URLs with authenticated HTTPS routing. Plan managed PostgreSQL with pgvector, private object storage, a secret manager and monitoring. Run migrations once, verify backups, smoke-test health and permissions, and retain a tested rollback release. Use a single scheduling mechanism for each workflow. No cloud resources are provisioned through Phase 11.
