@@ -84,7 +84,11 @@ def summary(db: Session, owner: UUID) -> dict[str, Any]:
         k: v
         for k, v in db.execute(
             select(WorkflowRun.status, func.count())
-            .where(WorkflowRun.owner_id == owner)
+            .where(
+                WorkflowRun.owner_id == owner,
+                (WorkflowRun.status != "WAITING_FOR_APPROVAL")
+                | (WorkflowRun.ready > now()),
+            )
             .group_by(WorkflowRun.status)
         )
     }

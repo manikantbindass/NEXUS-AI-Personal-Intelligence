@@ -8,9 +8,31 @@ from app import auth, guards, operations
 from app.config import check_environment
 from app.knowledge import api
 from app.orchestration import provider
-from tests.conftest import browser
+from tests.conftest import browser, register
 from tests.test_knowledge import DOC, upload
 from tests.test_workflows import account, advance, start
+
+
+def test_separate_preference_updates_across_sessions() -> None:
+    a, b = browser(), browser()
+    credentials = register(a)
+    assert b.post("/v1/auth/login", json=credentials).is_success
+    path = "/v1/dashboard/preferences"
+    stale = b.put(path, json=dict(target=95, skills="Python")).json()
+    assert a.put(
+        path, json=dict(disabled_agents=["research"], allow_model=False)
+    ).is_success
+    assert b.put(path, json={**stale, "theme": "light"}).status_code == 409
+    assert b.put(path, json=dict(theme="light")).is_success
+    state = a.get("/v1/dashboard").json()["preferences"]
+    assert state == {
+        **stale,
+        "theme": "light",
+        "allow_model": False,
+        "disabled_agents": ["research"],
+    }
+    assert b.put(path, json=dict(skills="SQL")).is_success
+    assert a.put(path, json=dict(disabled_agents=["gate"])).json()["skills"] == "SQL"
 
 
 def test_hosted_config() -> None:

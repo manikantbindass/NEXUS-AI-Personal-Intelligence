@@ -242,14 +242,14 @@ NEXUS returns up to five excerpts with matched terms and PDF page numbers. A pas
 
 ## Quick start
 
-Use Python 3.13 and Docker Compose. For native development also install Node.js 24 with npm. Start at the repository root. Cloning the base repository gives you its default branch. Phase 12 is on a separate local branch pending publication.
+Use Python 3.13 and Docker Compose. For native development also install Node.js 24 with npm. Start at the repository root. Clone the repository to get the default branch.
 
 ```sh
 git clone https://github.com/manikantbindass/NEXUS-AI-Personal-Intelligence.git
 cd NEXUS-AI-Personal-Intelligence
 ```
 
-Use the local `codex/phase-12-production-readiness` branch for this preview. For an existing installation, keep the same database and `.env` and follow the [upgrade instructions](docs/setup/local-development.md#phase-12-upgrade). For a fresh installation, generate a local `.env` **once**. The script refuses to replace an existing file. Keep its encryption key private and stable.
+For an existing installation, keep the same database and `.env` and follow the [upgrade instructions](docs/setup/local-development.md#phase-12-upgrade). For a fresh installation, generate a local `.env` **once**. The script refuses to replace an existing file. Keep its encryption key private and stable.
 
 ```sh
 python scripts/init_env.py

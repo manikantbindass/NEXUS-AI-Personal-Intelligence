@@ -146,7 +146,6 @@ export function SystemSettings() {
             const f = new FormData(e.currentTarget);
             setSaved(
               await run("/dashboard/preferences", "PUT", {
-                ...p,
                 disabled_agents: data.agents.filter((a) => !f.has(a.key)).map((a) => a.key),
                 allow_model: f.has("allow_model"),
               }),

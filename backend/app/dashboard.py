@@ -279,10 +279,17 @@ def overview(db: DB, active: Active) -> Dashboard:
 
 @router.put("/preferences")
 def preferences(data: Preferences, db: DB, active: Active) -> Preferences:
-    row = profile(db, active)
-    for key in ("disabled_agents", "allow_model"):
-        if key not in data.model_fields_set and key in row.preferences:
-            setattr(data, key, row.preferences[key])
+    changes = data.model_dump(exclude_unset=True)
+    permissions = {"disabled_agents", "allow_model"}
+    if changes.keys() & permissions and changes.keys() - permissions:
+        raise HTTPException(409, "Refresh and save permission changes separately.")
+    row = db.scalars(
+        select(UserProfile)
+        .where(UserProfile.owner_id == active.owner_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    ).one()
+    data = Preferences.model_validate({**row.preferences, **changes})
     row.preferences = data.model_dump()
     audit(db, active.owner_id, "preferences.updated")
     db.commit()

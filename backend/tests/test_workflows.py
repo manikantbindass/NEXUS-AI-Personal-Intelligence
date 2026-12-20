@@ -182,7 +182,9 @@ def test_exact_decision(choice: str) -> None:
         == 409
     )
     if choice == "expire":
+        assert c.get("/v1/dashboard").json()["system"]["approvals"] == 1
         expire(c)
+        assert c.get("/v1/dashboard").json()["system"]["approvals"] == 0
     data = dict(
         decision="reject" if choice == "reject" else "approve",
         fingerprint=item["fingerprint"],
