@@ -11,6 +11,10 @@ Read [the system design](docs/architecture/system-design.md), [security model](d
 5. Write tests alongside features. Run the [checks](README.md#verification) after changes. Add negative tests for permissions, untrusted inputs, missing evidence, duplicates and failures where relevant.
 6. Update documentation with each major feature. Report changes, decisions, dependencies, checks run, failures, limitations, required configuration and the next phase. Never claim a check passed without executing it.
 
+## Orchestrator changes
+
+Read the [execution contract](docs/architecture/orchestration.md) before extending chat. Register tool permissions and data scopes together. Keep provider hints restricted to agent identifiers. Test denied access, owner isolation, cancellation and failure handling with deterministic providers. Never require a live API key in CI.
+
 ## Data and actions
 
 - Keep secrets in the environment or a secret manager. Never commit credentials, personal data or .env files.

@@ -27,14 +27,14 @@ def test_migration_tables_and_rls() -> None:
         assert set(inspect(conn).get_table_names()) == set(Base.metadata.tables) | {
             "alembic_version"
         }
-        assert conn.scalar(text("select version_num from alembic_version")) == "0002"
+        assert conn.scalar(text("select version_num from alembic_version")) == "0003"
         assert (
             conn.scalar(
                 text(
                     "select count(*) from pg_class where relnamespace=current_schema()::regnamespace and relrowsecurity and relforcerowsecurity"
                 )
             )
-            == 14
+            == 15
         )
 
 
@@ -220,7 +220,12 @@ def test_crud_and_isolation() -> None:
     assert a.delete(path).status_code == 204
     assert a.get(path).status_code == 404
     assert [r["key"] for r in a.get("/v1/agents").json() if r["enabled"]] == [
-        "research"
+        "career",
+        "developer",
+        "gate",
+        "productivity",
+        "rbi",
+        "research",
     ]
     assert a.get("/v1/agents/research").status_code == 200
 

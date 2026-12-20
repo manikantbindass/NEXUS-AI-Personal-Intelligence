@@ -1,0 +1,108 @@
+# Phase 4 · Central AI orchestrator
+
+Open **Assistant** in the signed-in command center. Enter submits the instruction and Shift+Enter adds a line. Use Auto route to infer intent or select an agent. The default routes run locally without vendor credentials. Every conversation belongs to one account.
+
+![Assistant showing a two-step execution plan and saved conversation in an isolated test account](../assistant.png)
+
+## Example conversation
+
+This example assumes the user has an unfinished GATE topic and a task with a deadline. The actual titles, dates and available minutes come from their records.
+
+> **You** — Plan GATE revision and today's priorities.
+>
+> **NEXUS** — Shows the remaining study minutes allocated to unfinished topics or weak results and a separate list of open tasks due through today.
+>
+> **You** — What about tomorrow?
+>
+> **NEXUS** — Repeats the previous study and priority calculations for tomorrow in the profile time zone.
+>
+> **You** — Review completed tasks.
+>
+> **NEXUS** — If there are completed tasks, creates a ten-minute review of the exact snapshot. Open Approvals to inspect the titles, approve deletion or reject it. If none are complete, no request is created.
+
+The date follow-up reuses only the previous successful study or priority routes in that conversation. This is limited context. Other instructions are classified independently. Neither previous answers nor retrieved evidence can propose a new tool call.
+
+## Request path
+
+```mermaid
+flowchart TD
+  UI[Dashboard Assistant] -->|POST message| API[FastAPI session and ownership checks]
+  API --> Policy[Local intent and permission policy]
+  Policy -->|Unclear and opted in| Model[Optional structured routing hint]
+  Model -->|Validated agent names only| Plan[Server task planner]
+  Policy -->|Known intent| Plan
+  Policy -->|Forbidden action| Block[Record blocked result]
+  Plan --> State[(PostgreSQL conversations, messages and chat runs)]
+  State --> Manager[Execution manager]
+  Manager -->|Ready dependencies| Registry[Registered agent and tool checks]
+  Registry -->|Scoped read| Local[Owner records in read-only transactions]
+  Registry -->|Explicit cleanup request| Review[Existing approval manager]
+  Review -->|Human decision and revalidation| Tasks[Task snapshot]
+  Local --> Report[Structured results and evidence]
+  Review --> Report
+  Report --> State
+  UI -->|Poll run or load history| API
+  API -->|Read owned runs| State
+```
+
+The FastAPI [coordinator](../../backend/app/coordinator.py) exposes the original PDF dispatcher and the [chat router](../../backend/app/orchestration/chat.py). The browser polls authenticated run endpoints. It never connects directly to the database or model.
+
+- **Classify and plan.** [The registry and planner](../../backend/app/orchestration/plan.py) map constrained agent identifiers to tool names, permissions, dependency edges and typed input and output contracts. An unrecognized instruction asks for clarification. Local write restrictions precede routing.
+- **Execute.** [The manager](../../backend/app/orchestration/execution.py) runs independent reads concurrently. A career strategy first filters recent saved listings, compares listed skills, searches user-supplied company references for shortlisted roles and then proposes next steps. All communication passes through typed results. A failed dependency skips its dependents. Other completed branches remain visible.
+- **Constrain context.** [Specialists](../../backend/app/orchestration/agents.py) read only their allowed tables through owner-filtered queries with transaction-local row security. Each read gets a separate database session, the instruction and the results of its declared dependencies. Saved text is untrusted. A linked page opens only when the user clicks its link.
+- **Preserve state.** [Revision 0003](../../backend/migrations/versions/0003_chat_runs.py) adds one owner-protected table, updates the seeded local capabilities and preserves previous tables. The run ID identifies the user message. A conversation has a starting agent, with productivity as the default for unresolved requests. Actual routing is stored per run. Terminal checkpoints save the assistant message and audit event together. Stored traces include tool names, dependencies, attempts, results and available usage counters.
+- **Limit work.** One active run and twelve new instructions per minute per account. Request UUIDs deduplicate retries. The existing API limits also apply. Each read has a four-second deadline and one transient retry. A PostgreSQL statement has a 2.5-second limit. Model hints have two attempts of at most five seconds each. The execution budget is 35 seconds.
+- **Recover.** Work runs in the existing API process. Cancellation and completion lock the same row. A cancelled run discards late results. An in-flight read or model request may finish and incur cost. An interrupted run older than 60 seconds becomes failed on its next status, history or new request check. Resubmit with a new UUID. There is no persistent worker queue or automatic replay of writes.
+
+## Capability boundaries
+
+| Agent | Available locally | Unavailable |
+| --- | --- | --- |
+| Career | Filter saved roles by common entry-level, location, full-stack and remote terms. Rank up to ten recent matches by listed skill overlap and show up to five. Prepare an application strategy. | Live discovery, resume parsing, employer verification and submitting applications |
+| GATE | Allocate the remaining daily goal across up to three recorded topics or weak attempts | Official syllabus verification and question generation |
+| RBI | Locate up to five saved financial references with dates and links | Live policy verification and authoritative explanations |
+| Developer | Review saved project progress and open coding tasks | Repository access, diffs, commits and pull requests |
+| Email | Detect the request and explain the missing grant | Mailbox access, summaries, drafts and sending |
+| Research | Search saved titles, tags and publishers. The Research Library retains the separate temporary PDF workflow. | Live web browsing, OCR, vector retrieval and generative RAG |
+| Productivity | Plan dated and undated tasks and propose a completed-task review | External calendar sync and automatic scheduling |
+
+## Permissions and privacy
+
+Only a narrowly matched instruction such as **Review completed tasks** can create a cleanup proposal. The existing endpoint binds it to the authenticated owner, action, task IDs, titles and update times. An authenticated human must decide it. Approval locks and revalidates the current session, expiry and task snapshot before deleting anything. A stale, replayed, expired or unowned approval cannot execute. Agent handlers have no decision tool.
+
+Sending messages, applications, calendar writes, file changes, GitHub writes and deployments require scoped integrations and explicit user approval. No such executor exists in this phase. Recognized commands are blocked. Even if classification misses a phrase, the allowlist has no external write tool. Prompt text cannot add permissions. No external approval is queued for an unavailable service.
+
+Messages, results, evidence labels and links persist in PostgreSQL, including snapshots of data later edited or removed from workspace lists. There is no automatic history expiry. Do not paste credentials, private access links or sensitive attachments. PDF searches remain transient. Logs and audit events omit raw instructions and results.
+
+## API
+
+Use the existing session cookie and send `X-Nexus-Request: 1` on writes. IDs are UUIDs. Chat request fields are validated and unknown fields are rejected.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `POST /v1/chat/messages` | Send `instruction` and a new `request_id`. Optional fields are `conversation_id`, `agent` and `use_model`. Returns 202 and a run ID. Reuse the same UUID and body on transport retry. |
+| `GET /v1/chat/conversations?offset=0` | Most recently updated threads, up to 50 at a time |
+| `GET /v1/chat/conversations/{id}/messages?offset=0` | Latest 25 instruction and response pairs in chronological order. Increase the offset for earlier pages. |
+| `GET /v1/chat/agents` | Tools, availability, permissions, shared schemas and configured routing provider. The original agent endpoints remain available. |
+| `GET /v1/chat/runs/{id}` | Status, plan, response, evidence, provider usage and current approval state |
+| `GET /v1/chat/runs/{id}/plan` and `GET /v1/chat/runs/{id}/result` | Individual steps or the structured trace |
+| `POST /v1/chat/runs/{id}/cancel` | Cancel queued or running work |
+| `GET /v1/approvals/{id}` and `POST /v1/approvals/{id}/decision` | Inspect the proposal and approve or reject it through the existing authenticated flow |
+
+Poll while status is `queued` or `running`. Terminal states are `completed`, `partial`, `unavailable`, `blocked`, `clarify`, `failed` and `cancelled`. Completing a proposal step is separate from approving it.
+
+## Optional provider configuration
+
+[Local startup and migrations](../setup/local-development.md) work with the existing Phase 3 environment. Configure these optional variables in the root `.env` and restart just the API, or rebuild Compose. Never set provider keys in the web app.
+
+| Variable | Use |
+| --- | --- |
+| `NEXUS_PROVIDER` | Defaults to `local`. Choose `openai` or `compatible` to enable the optional routing checkbox. |
+| `NEXUS_MODEL` | A model available to the configured account that supports strict JSON Schema output over Chat Completions |
+| `OPENAI_API_KEY` | Server-side key for OpenAI only. API access and billing are separate from a ChatGPT subscription. |
+| `NEXUS_COMPATIBLE_URL`, `NEXUS_COMPATIBLE_KEY` | Complete trusted HTTPS Chat Completions endpoint and its own key for a compatible provider |
+| `NEXUS_INPUT_PRICE`, `NEXUS_OUTPUT_PRICE` | Optional USD rates per million tokens. Both rates and the returned usage counts are needed for an estimate. |
+
+The [provider adapter](../../backend/app/orchestration/provider.py) sends only the current instruction and a fixed classification prompt when the user opts in for an unclear instruction. A server operator enabling a provider makes the same configured account available to local users. Set spending limits before enabling it. Returned agent names must pass the schema. Missing configuration, refused or malformed output and exhausted retries fall back to local handling. Usage reflects the successful returned response only. Failed attempts may still be billable.
+
+The HTTP adapter was tested with simulated responses. Live provider compatibility, billing and grants require separate verification. See the [OpenAI developer quickstart](https://developers.openai.com/api/docs/quickstart) and [structured output guide](https://developers.openai.com/api/docs/guides/structured-outputs).

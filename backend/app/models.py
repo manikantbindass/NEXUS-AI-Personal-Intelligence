@@ -102,6 +102,26 @@ class Message(Owned):
     content: Mapped[str]
 
 
+class ChatRun(Owned):
+    """The run ID also identifies its initiating user message."""
+
+    __tablename__ = "chat_runs"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["conversation_id", "owner_id"],
+            ["conversations.id", "conversations.owner_id"],
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("owner_id", "request_id"),
+        Index("ix_run_thread", "conversation_id", "created_at"),
+    )
+    request_id: Mapped[UUID]
+    conversation_id: Mapped[UUID]
+    status: Mapped[str] = mapped_column(String(24))
+    details: Mapped[dict[str, object]] = mapped_column(JSONB)
+    approval_id: Mapped[UUID | None] = mapped_column(ForeignKey("approvals.id"))
+
+
 class Task(Owned):
     __tablename__ = "tasks"
     __table_args__ = (
