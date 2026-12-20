@@ -12,11 +12,12 @@ from sqlalchemy.orm import Session
 
 from app import database
 from app.auth import now
-from app.models import Agent, ChatRun, LoginSession, Message
+from app.config import CIPHER
+from app.models import Agent, ChatRun, GoogleState, Integration, LoginSession, Message
 from app.schemas import ApprovalRequest
 from app.workspace import propose_clear
 
-from . import agents, provider
+from . import agents, google_tools, provider
 from .plan import TOOLS, Result, Step, TaskInput, Trace, permitted, plan
 
 ACTIVE = {"queued", "running"}
@@ -25,22 +26,51 @@ RUN_SECONDS = 35
 LEASE = timedelta(seconds=60)
 
 
+GOOGLE_TOOLS = {
+    "email.summary",
+    "email.draft",
+    "career.interview",
+    "career.mail",
+    "productivity.calendar",
+    "productivity.event",
+}
+
+
+def store_trace(trace: Trace) -> dict[str, object]:
+    if any(s.result and s.tool in GOOGLE_TOOLS for s in trace.steps):
+        return {
+            "google_trace": CIPHER.encrypt(trace.model_dump_json().encode()).decode()
+        }
+    return trace.model_dump(mode="json")
+
+
+def load_trace(run: ChatRun) -> Trace:
+    encrypted = run.details.get("google_trace")
+    if isinstance(encrypted, str):
+        if run.created_at < now() - timedelta(days=1):
+            return Trace(answer="Google results expired.")
+        return Trace.model_validate_json(CIPHER.decrypt(encrypted.encode()))
+    return Trace.model_validate(run.details)
+
+
 def finish(db: Session, run: ChatRun, trace: Trace, status: str) -> None:
     run.status = status
-    run.details = trace.model_dump(mode="json")
+    run.details = store_trace(trace)
     db.add(
         Message(
             owner_id=run.owner_id,
             conversation_id=run.conversation_id,
             role="assistant",
-            content=trace.answer,
+            content="Private Google result in run history."
+            if "google_trace" in run.details
+            else trace.answer,
         )
     )
     database.audit(db, run.owner_id, "chat." + status, run.id)
 
 
 def stop(db: Session, run: ChatRun, status: str, reason: str) -> None:
-    trace = Trace.model_validate(run.details)
+    trace = load_trace(run)
     trace.answer = reason
     for step in trace.steps:
         if step.status in {"pending", "running"}:
@@ -59,6 +89,14 @@ def checkpoint(
     with Session(database.engine) as db, db.begin():
         database.set_owner(db, owner)
         db.execute(text("SET LOCAL lock_timeout = '2s'"))
+        private = any(s.result and s.tool in GOOGLE_TOOLS for s in trace.steps)
+        # Disconnect may race a read-only worker between execution and persistence.
+        if private:
+            db.scalar(
+                select(GoogleState.id)
+                .where(GoogleState.owner_id == owner)
+                .with_for_update(read=True)
+            )
         run = db.scalar(
             select(ChatRun)
             .where(ChatRun.owner_id == owner, ChatRun.id == run_id)
@@ -69,6 +107,15 @@ def checkpoint(
             or run.status not in ACTIVE
             or (phase == "start" and run.status != "queued")
         ):
+            return False
+        if private and not db.scalar(
+            select(Integration.id).where(
+                Integration.owner_id == owner,
+                Integration.provider == "google",
+                Integration.created_at <= run.created_at,
+            )
+        ):
+            finish(db, run, Trace(answer="Google connection changed."), "cancelled")
             return False
         if phase == "failed" or expired(run):
             stop(db, run, "failed", "Execution interrupted. Please retry.")
@@ -147,7 +194,7 @@ def checkpoint(
             finish(db, run, trace, "completed")
         else:
             run.status = "running"
-            run.details = trace.model_dump(mode="json")
+            run.details = store_trace(trace)
         return True
 
 
@@ -169,6 +216,10 @@ async def execute_step(owner: UUID, step: Step, data: TaskInput) -> None:
                 await asyncio.sleep(0.1)
                 continue
             step.error = "Read timed out or service unavailable after two attempts."
+        except google_tools.Unavailable as exc:
+            step.status = "unavailable"
+            step.error = str(exc)
+            return
         except PermissionError:
             step.error = "This tool is unavailable or not authorized."
         except Exception:

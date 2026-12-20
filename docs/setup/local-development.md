@@ -27,6 +27,12 @@ The development role needs permission to create tables and test schemas in this 
 | `COOKIE_SECURE` | Defaults to true when absent. The generated file explicitly disables it for local HTTP. |
 | `INTERNAL_API_URL` | Next.js server only. Compose sets it to http://api:8015/v1. Native development uses http://127.0.0.1:8015/v1. The browser always connects to the latter. |
 
+## Phase 5 upgrade
+
+Keep the root `.env`, database and existing encryption key. Back up the database, then apply the migration commands below. Revision `0004` adds three forced-RLS tables without changing earlier task approvals. Downgrading it drops cached Google data and pending reviews. Disconnect before downgrading so Google access is revoked and the credential is removed from the existing integrations table.
+
+Google is optional. Configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REDIRECT_URI` only on the server as described in the [Google setup guide](../google-setup.md). Use one local API process. Restart it after any environment changes.
+
 ## Phase 4 upgrade
 
 Keep your existing database, encryption key and root environment file. Install the updated requirements because the HTTP client is now a runtime dependency. Run the migration commands below against the same database you used in Phase 3. Revision `0003` creates the owner-protected `chat_runs` table and enables local registry entries. Downgrading it discards run traces and disables the new capabilities. Back up your database first.

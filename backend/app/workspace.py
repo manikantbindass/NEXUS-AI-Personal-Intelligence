@@ -7,7 +7,8 @@ from sqlalchemy import select
 
 from app.auth import Active, now
 from app.database import DB, audit
-from app.models import Agent, Approval, LoginSession, Task
+from app.google.api import registry
+from app.models import Approval, LoginSession, Task
 from app.schemas import (
     AgentView,
     ApprovalRequest,
@@ -28,13 +29,13 @@ def missing() -> HTTPException:
 
 
 @router.get("/agents", response_model=list[AgentView])
-def agents(db: DB, active: Active) -> list[Agent]:
-    return list(db.scalars(select(Agent).order_by(Agent.enabled.desc(), Agent.key)))
+def agents(db: DB, active: Active) -> list[AgentView]:
+    return registry(db, active.owner_id)
 
 
 @router.get("/agents/{key}", response_model=AgentView)
-def agent(key: str, db: DB, active: Active) -> Agent:
-    item = db.scalar(select(Agent).where(Agent.key == key))
+def agent(key: str, db: DB, active: Active) -> AgentView:
+    item = next((a for a in registry(db, active.owner_id) if a.key == key), None)
     if not item:
         raise missing()
     return item

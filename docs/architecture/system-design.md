@@ -2,6 +2,26 @@
 
 [Overview](../../README.md) · [Security model](../security/security-model.md) · [Delivery plan](../roadmap/implementation-roadmap.md)
 
+## Phase 5 Google integration
+
+The existing API hosts [Google routes](../../backend/app/google/api.py), [authorization](../../backend/app/google/oauth.py), [synchronization](../../backend/app/google/sync.py) and [review execution](../../backend/app/google/reviews.py). The application uses one Google account per NEXUS owner. The API passes only public status, summaries and review details to the dashboard. The web app never exchanges codes or handles bearer tokens.
+
+| Path under `/v1/google` | Contract |
+| --- | --- |
+| `POST /connect`, `GET /callback` | Start with an empty JSON object. Include a pending review UUID in `review` for the corresponding extra scope. The callback consumes a one-use state and returns through the same-site landing page. |
+| `GET /status`, `DELETE /disconnect` | Read connection status or revoke and clear local Google records. Check the returned `revoked` flag. |
+| `PUT /preferences`, `POST /sync` | Set interval, briefing_time, timezone, start and end. Sync one bounded page or pass `older=true` for the next older Inbox page. |
+| `GET /mail` | Search extracted summaries with `q`, category, offset and limit. Each item includes classification, fields, importance and suggested action. `career=true` returns deduplicated leads. |
+| `GET /mail/{id}`, `POST /mail/{id}/draft` | Resolve an owned local ID. Fetch inline text on demand or generate an editable local reply. |
+| `GET /calendar?minutes=60`, `GET /briefing` | Return cached primary events, conflicts, available blocks and daily priorities. |
+| `POST /reviews`, `POST /reviews/{id}` | Prepare a send or create action. The second request requires the stored fingerprint and an approve or reject decision. Status includes recent reviews. |
+
+The FastAPI lifespan worker checks for due work approximately once per minute. It selects local owner IDs, sets transaction-local owner context, then locks each Google state with `SKIP LOCKED`. Manual sync uses the same lock. The existing scheduled jobs table had no running task queue. This local worker has no Redis dependency. The persisted next run targets the earlier of the next interval and briefing time. Missed polls coalesce on restart. A single process handles owners sequentially, so slow requests can delay briefings.
+
+The first sync reads the profile history position before loading a 20-message Inbox page. Incremental reads resume a Gmail history page, check changed message labels and upsert by owner and Google ID. A stale history cursor or oversized change set restarts a bounded recent sync. Older pages are available on demand. Each sync refreshes 14 days of expanded primary events, up to five pages of 100. A failed sync rolls back new data and cursors together. Availability is withheld after a failed sync or a snapshot more than three hours old.
+
+[Configuration and live verification](../google-setup.md) · [Privacy limits](../security/security-model.md#google-data)
+
 ## Phase 4 orchestration
 
 The [orchestrator guide](orchestration.md) covers the architecture diagram, sample conversation, private run history, parallel reads, dependencies, approval boundaries and optional provider. The existing dashboard now has a thirteenth view, Assistant. The local coordinator handles natural-language instructions alongside the original explicit PDF route.
@@ -15,7 +35,7 @@ The snapshot includes the date in the account time zone, preferences, owned task
 - The briefing counts unfinished tasks due through today or without a deadline, outstanding study sessions today and pending approvals. The bell uses the saved alert preferences.
 - Study totals count completed sessions only. Accuracy divides total correct answers by total attempted questions on completed entries. A scored entry below 60% is flagged for review. Subject progress counts completed topics out of all recorded topics. Recharts plots daily minutes for the last seven calendar days.
 - Career skill comparisons use case-insensitive, comma-separated terms. References carry a user-selected type, topic, optional publication date, original link and notes. A bookmark never triggers a download. Project progress is entered by the user.
-- The registry indicates available capabilities. The header tracks the current tab’s PDF request from submission to completion or failure. There is no cross-session agent run stream. The Assistant separately polls the run status API. The mailbox, provider calendars, job imports, GitHub activity and publication feeds are disconnected. The calendar combines dated tasks and study entries.
+- The registry indicates available capabilities. The header tracks the current tab’s PDF request from submission to completion or failure. There is no cross-session agent run stream. The Assistant separately polls the run status API. Google is optional. GitHub and publication feeds remain disconnected. The calendar combines dated tasks and study entries.
 
 ## Phase 2 foundation
 
@@ -39,14 +59,16 @@ SQLAlchemy 2 maps the following tables. [Alembic revision 0001](../../backend/mi
 | Tables | Ownership and behavior |
 | --- | --- |
 | `users`, `sessions` | Unique normalized email and Argon2id password hash. Sessions reference a user, store a unique token digest and track both deadlines. These tables support identity lookup before owner context exists. |
-| `agents` | Shared read-only registry. Revision 0003 enables local tools for six specialists. Email remains disabled. |
+| `agents` | Shared read-only registry. Revision 0003 enables local tools for six specialists. The owner-specific view enables Email when Google is linked. |
 | `user_profiles`, `tasks` | One profile per user. Owner and completion indexes support private task queries. |
 | `opportunities`, `study_entries`, `bookmarks`, `projects` | Private planning and reading records. Job URLs are unique per owner. Study entries are indexed by owner and day. |
 | `approvals`, `audit_logs` | A request stores its action, owner, task snapshot, status, expiry and decision time. Audit rows record event type, owner if known and optional target ID. |
 | `conversations`, `messages` | A composite foreign key requires the message and conversation to have the same owner. The chat API stores both user instructions and assistant replies. |
 | `chat_runs` | Revision 0003 stores one owner-scoped trace per instruction, including plan, status, results, usage, request ID and optional approval ID. |
 | `research_reports`, `knowledge_documents` | Agent-linked reports and per-owner document hashes are schema foundations. Local search does not populate these tables. |
-| `integrations`, `scheduled_jobs` | Encrypted credential field per owner and provider. Jobs reference agents and have per-owner execution keys. No external providers or scheduler are running. |
+| `integrations`, `scheduled_jobs` | Encrypted credential field per owner and provider. Jobs reference agents and have per-owner execution keys. The local Google poller uses its own persisted next-run time. |
+
+Revision [0004](../../backend/migrations/versions/0004_google_intelligence.py) adds owner-scoped Google sync state, mail summaries and single-use review records with forced RLS. Each new table references the existing user with cascading deletion.
 
 For protected records the API filters by the authenticated owner and sets a transaction-local PostgreSQL owner for forced row-level policies. Audit entries are appended in the same transaction as changes. A rejected, expired or changed batch leaves tasks intact. An approved batch deletes only the reviewed tasks under row locks. Individual task deletion remains a direct user command.
 
@@ -128,4 +150,4 @@ Use unique execution keys and transactional state transitions to prevent duplica
 
 The command center now includes thirteen views, shared controls and a Recharts study chart. Future provider panels must distinguish locally entered records, verified imports and generated analysis. Preserve the existing disconnected states when authorization expires or a provider is unavailable.
 
-Before any public rollout, replace loopback URLs with authenticated HTTPS routing. Provision managed PostgreSQL with pgvector, Redis, private object storage, a secret manager and monitoring. Deploy Next.js to Vercel and the API, workers and a single Beat scheduler to Render or AWS. Run migrations once, verify backups, smoke-test health and permissions, and retain a tested rollback release. No cloud resources are provisioned through Phase 4.
+Before any public rollout, replace loopback URLs with authenticated HTTPS routing. Provision managed PostgreSQL with pgvector, Redis, private object storage, a secret manager and monitoring. Deploy Next.js to Vercel and the API, workers and a single Beat scheduler to Render or AWS. Run migrations once, verify backups, smoke-test health and permissions, and retain a tested rollback release. No cloud resources are provisioned through Phase 5.

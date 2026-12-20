@@ -32,6 +32,7 @@ class Evidence(Input):
 
 
 class Result(Input):
+    event: dict[str, str] | None = None
     summary: str = Field(min_length=1, max_length=6000)
     sources: list[Evidence] = Field(default_factory=list, max_length=10)
 
@@ -58,6 +59,9 @@ def capability(
 
 A = AgentKey
 TOOLS = {
+    "career.mail": capability(
+        A.career, "Review extracted job evidence from Gmail", "plan:read"
+    ),
     "career.list": capability(
         A.career, "Find matching saved opportunities", "own:jobs"
     ),
@@ -82,11 +86,14 @@ TOOLS = {
     "developer.review": capability(
         A.developer, "Review portfolio progress and coding tasks", "own:projects"
     ),
-    "email.summary": capability(
-        A.email,
-        "Email summaries require a connected mailbox. Gmail is disconnected.",
-        "mail:read",
-        False,
+    "email.summary": capability(A.email, "Search synced Gmail summaries", "own:mail"),
+    "email.draft": capability(A.email, "Suggest local responses", "own:mail"),
+    "career.interview": capability(A.career, "Analyze interview evidence", "plan:read"),
+    "productivity.calendar": capability(
+        A.productivity, "Read primary calendar and find slots", "own:calendar"
+    ),
+    "productivity.event": capability(
+        A.productivity, "Prepare an event for review", "own:calendar"
     ),
     "research.search": capability(
         A.research, "Search saved references by topic", "own:references"
@@ -137,6 +144,10 @@ class Trace(Input):
     selected: AgentKey | None = None
 
 
+EVENT = re.compile(
+    r"(?:please )?(?:create|prepare|schedule) (?:an? )?([a-z ]{2,60}) event (?:for )?(today|tomorrow) at (1[0-2]|[1-9])(?::([0-5]\d))? ?(am|pm)[.!?]?",
+    re.I,
+)
 REVIEW = re.compile(
     r"(?:please )?(?:review|clear|delete|remove) (?:my |all )?completed tasks[.!?]?",
     re.I,
@@ -157,7 +168,7 @@ RULES = {
     A.gate: r"\b(?:gate|study|revise|revision|mock tests?|syllabus)\b",
     A.rbi: r"\b(?:rbi|monetary policy|banking|inflation|repo rate|imf|world bank)\b",
     A.developer: r"\b(?:github|repos?|repositor(?:y|ies)|portfolio|pull requests?|commits?|coding|projects?)\b",
-    A.email: r"\b(?:e-?mails?|gmail|inbox|mailbox)\b",
+    A.email: r"\b(?:e-?mails?|gmail|inbox|mailbox|recruiters?|interview invitations?)\b",
     A.research: r"\b(?:research|references?|library|articles?|papers?|pdfs?|technology|documents?)\b",
     A.productivity: r"\b(?:tasks?|priorit(?:y|ies|ize)|deadlines?|briefing|agenda|calendar|focus|plan my day)\b",
 }
@@ -193,12 +204,44 @@ def plan(
     if REVIEW.fullmatch(text) and selected in (None, A.productivity):
         add("productivity.review")
         return trace
+    if (
+        selected in (None, A.productivity)
+        and (match := EVENT.fullmatch(text))
+        and not any(re.search(pattern, match[1], re.I) for pattern in BLOCKED.values())
+    ):
+        add("productivity.event")
+        return trace
     for action, pattern in BLOCKED.items():
         if re.search(pattern, text, re.I | re.S):
             trace.blocked = action
             trace.answer = "This action requires explicit human approval and an authorized executor. No action was taken. Use Approvals for existing task reviews."
             return trace
     agents = [selected] if selected else (classify(text) or suggested or [])
+    if A.email in agents and (A.email in classify(text) or selected == A.email):
+        draft = bool(re.search(r"\b(?:draft|replies|responses)\b", text, re.I))
+        add("email.draft" if draft else "email.summary")
+        if (
+            not draft
+            and not selected
+            and re.search("interview", text, re.I)
+            and re.search("plan|preparation|prepare", text, re.I)
+        ):
+            add("career.interview", "email.summary")
+            add("productivity.calendar", "career.interview")
+        elif (
+            not draft
+            and not selected
+            and re.search(r"jobs?|opportunit|recruiter", text, re.I)
+        ):
+            add("career.mail", "email.summary")
+        return trace
+    if selected in (None, A.productivity) and re.search(
+        r"\b(?:meetings?|calendar|free slot|availability|appointments?|events?|study slot)\b",
+        text,
+        re.I,
+    ):
+        add("productivity.calendar")
+        return trace
     for agent in dict.fromkeys(agents):
         if agent == A.career:
             add("career.list")

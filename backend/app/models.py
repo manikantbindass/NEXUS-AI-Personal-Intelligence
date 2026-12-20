@@ -245,3 +245,45 @@ class Project(Owned):
     url: Mapped[str]
     documentation: Mapped[str]
     progress: Mapped[int]
+
+
+class GoogleState(Owned):
+    __tablename__ = "google_states"
+    __table_args__ = (UniqueConstraint("owner_id"),)
+    pending: Mapped[str | None] = mapped_column(Secret())
+    preferences: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict)
+    cursor: Mapped[str | None] = mapped_column(Secret())
+    events: Mapped[str | None] = mapped_column(Secret())
+    synced: Mapped[datetime | None]
+    attempted: Mapped[datetime | None]
+    next_run: Mapped[datetime | None] = mapped_column(index=True)
+    failure: Mapped[str | None]
+    briefing: Mapped[str | None] = mapped_column(Secret())
+
+
+class GoogleMail(Owned):
+    __tablename__ = "google_mail"
+    __table_args__ = (
+        UniqueConstraint("owner_id", "remote_id"),
+        Index("ix_google_received", "owner_id", "received"),
+    )
+    remote_id: Mapped[str]
+    received: Mapped[datetime]
+    category: Mapped[str]
+    important: Mapped[bool]
+    unread: Mapped[bool]
+    facts: Mapped[str] = mapped_column(Secret())
+
+
+class GoogleReview(Owned):
+    __tablename__ = "google_reviews"
+    __table_args__ = (
+        Index("ix_google_review", "owner_id", "status", "expires_at"),
+        CheckConstraint(
+            "status in ('pending','rejected','expired','claimed','completed','unknown','failed')"
+        ),
+    )
+    action: Mapped[str]
+    payload: Mapped[str] = mapped_column(Secret())
+    status: Mapped[str] = mapped_column(default="pending")
+    expires_at: Mapped[datetime]

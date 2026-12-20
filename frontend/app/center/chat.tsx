@@ -1,5 +1,7 @@
 "use client";
 
+import { EventForm, type Appointment } from "./google";
+
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   ArrowUp,
@@ -30,7 +32,7 @@ type Step = {
   attempts: number;
   status: string;
   error: string;
-  result: { summary: string; sources: Evidence[] } | null;
+  result: { event?: Appointment | null; summary: string; sources: Evidence[] } | null;
 };
 type Run = {
   id: string;
@@ -105,6 +107,12 @@ function Exchange({ run }: { run: Run }) {
         )}
         {trace.warning && <p className="muted">{trace.warning}</p>}
         <p className="answer">{active(run) ? "Working on your request…" : trace.answer}</p>
+        {trace.steps.map((s) => s.result?.event && <EventForm key={s.tool} initial={s.result.event} />)}
+        {trace.steps.some((s) => s.tool === "email.draft" && s.result) && (
+          <button className="outline" onClick={() => go("inbox")}>
+            Review replies in Inbox
+          </button>
+        )}
         {sources.length > 0 && (
           <details>
             <summary>Workspace sources · {sources.length}</summary>

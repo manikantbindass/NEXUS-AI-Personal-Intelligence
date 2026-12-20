@@ -1,5 +1,7 @@
 "use client";
 
+import { Mailbox } from "./mail";
+
 import { useState } from "react";
 import {
   BookMarked,
@@ -63,7 +65,11 @@ export function Career() {
         add={{ section: "jobs" }}
         label="Save opportunity"
       />
-      <Offline>Job discovery is disconnected. Saved listings are entered manually.</Offline>
+      {data.google.connected ? (
+        <Mailbox career />
+      ) : (
+        <Offline>Job discovery is disconnected. Saved listings are entered manually.</Offline>
+      )}
       <Panel
         title="Tracked opportunities"
         icon={BriefcaseBusiness}
