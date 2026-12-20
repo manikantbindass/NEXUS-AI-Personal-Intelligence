@@ -58,7 +58,7 @@ export default function Research({limit=5,onActivity}:{limit?:number;onActivity?
       if (response.ok) setResults(data);
       else setError(typeof data.detail === "string" ? data.detail : "Check your document and search terms.");
     } catch {
-      setError("Search unavailable. Check that the local API is running on port 8015 and try again.");
+      setError("Search unavailable. Check the connection and try again.");
     } finally {
       setBusy(false);
       onActivity?.(false);

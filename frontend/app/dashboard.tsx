@@ -496,9 +496,9 @@ export default function Dashboard({ initial }: { initial: Profile }) {
             {tab === "audit" && <Audit />}
             {tab === "settings" && (
               <Settings
-                update={(p) => {
+                update={async (p) => {
                   setUser(p);
-                  void load();
+                  await load();
                 }}
               />
             )}

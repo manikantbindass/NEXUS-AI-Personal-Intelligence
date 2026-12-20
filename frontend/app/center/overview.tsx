@@ -1,6 +1,7 @@
 "use client";
 
 import { GoogleBrief } from "./google";
+import {SystemOverview} from "./system";
 
 import {
   ArrowUpRight,
@@ -123,7 +124,7 @@ export default function Overview() {
     ["Saved references", data.sources.filter((s) => s.saved).length, BookOpen, "research", "gold"],
     [
       "Pending approvals",
-      reviews.length +
+        reviews.length + data.system.approvals +
         (data.google.connected ? data.google.reviews.filter((r) => r.status === "pending").length : 0),
       ShieldCheck,
       "approvals",
@@ -189,6 +190,7 @@ export default function Overview() {
           </button>
         ))}
       </div>
+      <SystemOverview />
       <div className="split">
         <Panel title="Today’s priorities" icon={CircleCheck} action={<More tab="tasks" />}>
           {focus.length === 0 ? (

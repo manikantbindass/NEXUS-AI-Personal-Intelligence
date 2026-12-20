@@ -4,6 +4,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+ARG NEXT_PUBLIC_NEXUS_HOSTED=0
+ENV NEXT_PUBLIC_NEXUS_HOSTED=$NEXT_PUBLIC_NEXUS_HOSTED
 RUN npm run build && npm prune --omit=dev
 
 FROM node:24-bookworm-slim

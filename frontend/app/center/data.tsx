@@ -52,6 +52,8 @@ export const topics = [
 export const sourceCategories = ["General", "Technology", "GATE", ...topics];
 
 export type Prefs = {
+  disabled_agents:string[];
+  allow_model:boolean;
   theme: "light" | "dark";
   target: number;
   skills: string;
@@ -103,6 +105,7 @@ export type Review = {
   decided_at: string | null;
 };
 export type Data = {
+  system: import("./system").System;
   github_connected: boolean;
   github_alerts: number;
   workflow_alerts: number;

@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { ArrowRight, LockKeyhole, UserRoundPlus } from "lucide-react";
-import { request } from "../api";
+import { request, hosted } from "../api";
 
 const subscribe = () => () => {};
 
@@ -48,8 +48,8 @@ export default function Login() {
       {join && <p className="muted text-xs mt-2">Use 12–128 characters.</p>}
       {error && <p role="alert" className="error">{error}</p>}
       <button className="submit" disabled={!ready || busy}>{busy ? "Please wait…" : join ? "Create account" : "Sign in"}<ArrowRight size={17}/></button>
-      <button type="button" disabled={!ready || busy} className="accent block mx-auto text-sm mt-6"
-        onClick={()=>{setJoin(!join);setError("");}}>{join ? "Already registered? Sign in" : "New here? Create an account"}</button>
+      {!hosted && <button type="button" disabled={!ready || busy} className="accent block mx-auto text-sm mt-6"
+        onClick={()=>{setJoin(!join);setError("");}}>{join ? "Already registered? Sign in" : "New here? Create an account"}</button>}
     </form>
   </div>;
 }

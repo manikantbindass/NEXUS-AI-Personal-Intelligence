@@ -1,12 +1,13 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { API } from "./api";
+import { API, hosted } from "./api";
 import Dashboard from "./dashboard";
 
 export default async function Home() {
   const token = (await cookies()).get("nexus_session")?.value;
   if (!token || !/^[\w-]{43}$/.test(token)) redirect("/login");
   const origin = process.env.INTERNAL_API_URL || API;
+  if (hosted && origin !== "http://api:8015/v1") throw Error("Invalid internal API configuration");
   const signal = AbortSignal.timeout(8000);
   const readProfile = () =>
     fetch(origin + "/profile", {
@@ -31,7 +32,7 @@ export default async function Home() {
         <p>
           {response?.status === 429
             ? "Too many requests. Wait one minute before retrying."
-            : "Check the local API and database, then refresh this page."}
+            : "The workspace could not load. Please retry shortly."}
         </p>
         <form method="get" action="/">
           <button className="primary mt-4">Try again</button>

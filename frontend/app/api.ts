@@ -7,7 +7,8 @@ export type Profile = {
   absolute_expiry: string;
 };
 
-export const API = "http://127.0.0.1:8015/v1";
+export const hosted = process.env.NEXT_PUBLIC_NEXUS_HOSTED === "1";
+export const API = hosted ? "/v1" : "http://127.0.0.1:8015/v1";
 
 export async function uploadKnowledge(file: File, params: URLSearchParams) {
   if (file.size > 5 * 1024 * 1024) throw new Error("Choose a file up to 5 MiB.");
@@ -31,7 +32,7 @@ export async function request<T = void>(path: string, method = "GET", body?: obj
     headers: { "X-Nexus-Request": "1", ...(body && { "Content-Type": "application/json" }) },
     body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(path.startsWith("/github/") || path.startsWith("/google/") || path.startsWith("/rbi/check/") || path === "/career/discover" ? 120000 : 15000),
-  }).catch(() => { throw new Error("Cannot reach the local API. Check port 8015 and try again."); });
+  }).catch(() => { throw new Error(hosted ? "Service unavailable. Check your connection and try again." : "Cannot reach the local API. Check port 8015 and try again."); });
   if (response.status === 401 && path !== "/auth/login") window.location.replace("/login");
   if (!response.ok) {
     const data = await response.json().catch(() => null);
