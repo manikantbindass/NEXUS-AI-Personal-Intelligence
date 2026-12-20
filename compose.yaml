@@ -1,0 +1,14 @@
+services:
+  api:
+    build: ./backend
+    ports:
+      - "127.0.0.1:8015:8015"
+    mem_limit: 1g
+    security_opt:
+      - no-new-privileges:true
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:3001:3000"
+    security_opt:
+      - no-new-privileges:true
