@@ -7,10 +7,11 @@
 </h1>
 
 <p align="center">
-  <strong>Phase 6 · Career Intelligence</strong> &nbsp; / &nbsp; Next.js + FastAPI + PostgreSQL &nbsp; / &nbsp; No model key required
+  <strong>Phase 7 · GATE Preparation Intelligence</strong> &nbsp; / &nbsp; Next.js + FastAPI + PostgreSQL &nbsp; / &nbsp; No model key required
 </p>
 <p align="center">
   <a href="#quick-start">Quick start</a> &nbsp; · &nbsp;
+  <a href="#gate-preparation">GATE</a> &nbsp; · &nbsp;
   <a href="#career-intelligence">Career</a> &nbsp; · &nbsp;
   <a href="#ask-nexus">Ask NEXUS</a> &nbsp; · &nbsp;
   <a href="#inside-the-command-center">Command center</a> &nbsp; · &nbsp;
@@ -30,6 +31,26 @@ NEXUS AI is a personal workspace for students and early-career developers balanc
 ![Overview with priorities, upcoming deadlines, a seven-day study chart and account activity](docs/command-center.png)
 
 *Screenshots use an isolated browser test account with example tasks and study sessions. A new account starts empty.*
+
+## GATE Preparation
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/gate-cycle-still.png">
+  <img src="docs/gate-cycle.svg" width="100%" alt="GATE study cycle — Plan, learn, practice and review">
+</picture>
+
+**What should I revise today?** Open **GATE Preparation → Set up GATE**. Choose your paper, year, study days and available hours. Your original study log stays available even without an exam profile.
+
+![A timed GATE practice set with a saved answer and a review flag](docs/gate-desktop.png)
+
+1. **Plan your week.** Rate topic confidence and difficulty in **Syllabus**. In **Planner**, filter by subject or topic, then add individual blocks to your study log. A Calendar proposal always needs your approval.
+2. **Work through a concept.** Choose a lesson in **Tutor**, request an example and ask for a shorter recap. Save your own formulas, mistakes and authorized documents under **Notes**.
+3. **Choose a question source.** Practice locally generated problems or open a question in its original [2026 master paper](https://gate2026.iitg.ac.in/QPs-answer-keys.html). The index covers CS1, CS2 and DA. Imported questions keep their own provenance.
+4. **Test and review.** Leave and resume a timed set while its clock continues. Review skipped items, retry errors, rate recall and inspect results under **Analytics**. Ask the Assistant “Test me on the topics I got wrong yesterday” to prepare a retry.
+
+The built-in maps summarize selected concepts from the [2026](https://gate2026.iitg.ac.in/exam-papers-and-syllabus.html) and [2027](https://gate2027.iitm.ac.in/exam_papers_and_syllabus) General Aptitude, CS and DA syllabi. Other papers need manual additions. The English tutor and generated exercises use a limited set of local templates. Marks describe your attempt only.
+
+[Phone layout](docs/gate-phone.png) · [Upgrade from Phase 6](docs/setup/local-development.md#phase-7-upgrade) · [Coverage, scoring and verification](docs/phase-7-completion.md)
 
 ## Career Intelligence
 
@@ -76,7 +97,7 @@ For a dependent workflow, ask **“Find suitable jobs and prepare an application
 
 ### Inside the command center
 
-[Phase 4 delivery report](docs/phase-4-completion.md) · [Phase 3 report](docs/phase-3-completion.md) · [Database upgrade](docs/setup/local-development.md#phase-6-upgrade)
+[Phase 4 delivery report](docs/phase-4-completion.md) · [Phase 3 report](docs/phase-3-completion.md) · [Database upgrade](docs/setup/local-development.md#phase-7-upgrade)
 
 | Page | What you can do today |
 | --- | --- |
@@ -84,7 +105,7 @@ For a dependent workflow, ask **“Find suitable jobs and prepare an application
 | Assistant | Route instructions, inspect plans and evidence, cancel active runs and reopen private conversations. |
 | Tasks | Add, edit, categorize, complete and delete private tasks. Send a batch of completed tasks for review. |
 | Career Intelligence | Check public boards, review resume versions, compare scores, track interviews and applications, practice answers and inspect reports. |
-| GATE Preparation | Plan study dates, track subject completion, log mocks and revisions, and inspect entries below 60% accuracy. Only completed sessions add minutes. |
+| GATE Preparation | Build a plan, study concepts, attempt timed papers, review errors and track spaced recall alongside your study log. |
 | RBI Intelligence | Sort your policy and financial references by publication date. Filter by topic, format or saved status. All entries are unverified, with an explicit label for AI analysis. |
 | Developer Intelligence | Track portfolio progress, technologies, repository links, documentation and coding tasks. |
 | Research Library | Search one local PDF and maintain a separate catalog of references, dates, notes and tags. |
@@ -151,18 +172,18 @@ After [starting the app](#quick-start), open **Research Library** and choose a P
 NEXUS returns up to five excerpts with matched terms and PDF page numbers. A passage containing both words ranks above one containing just one. If neither appears, the results panel says so. [See how ranking works](#how-search-works).
 
 > [!NOTE]
-> Search looks for exact words in one file at a time. Run OCR separately for image-only scans. The app saves only the references you enter explicitly. Research PDF contents and queries remain temporary. Career resume uploads persist until deleted. Use trusted PDFs on a trusted computer and keep the API local.
+> Search looks for exact words in one file at a time. Run OCR separately for image-only scans. The app saves only the references you enter explicitly. Research PDF contents and queries remain temporary. Career resumes and extracted GATE notes persist until deleted. Use trusted PDFs on a trusted computer and keep the API local.
 
 ## Quick start
 
-Use Python 3.13 and Docker Compose. For native development also install Node.js 24 with npm. Start at the repository root. The Phase 6 preview is local until its branch is published. For the base repository, clone it first.
+Use Python 3.13 and Docker Compose. For native development also install Node.js 24 with npm. Start at the repository root. The Phase 7 preview is local until its branch is published. For the base repository, clone it first.
 
 ```sh
 git clone https://github.com/manikantbindass/NEXUS-AI-Personal-Intelligence.git
 cd NEXUS-AI-Personal-Intelligence
 ```
 
-Use the local `codex/phase-6-career-intelligence` branch for this preview. If you already have Phase 2 through 5 installed, keep the same database and `.env` and follow the [upgrade instructions](docs/setup/local-development.md#apply-migrations). For a fresh installation, generate a local `.env` **once**. The script refuses to replace an existing file. Keep its encryption key private and stable.
+Use the local `codex/phase-7-gate-intelligence` branch for this preview. If you already have Phase 2 through 6 installed, keep the same database and `.env` and follow the [upgrade instructions](docs/setup/local-development.md#apply-migrations). For a fresh installation, generate a local `.env` **once**. The script refuses to replace an existing file. Keep its encryption key private and stable.
 
 ```sh
 python scripts/init_env.py
@@ -233,7 +254,7 @@ The match count measures word overlap. It cannot establish whether a passage ans
 | --- | --- | --- |
 | Research | Saved reference search and separate local PDF citations | Web discovery and generative RAG |
 | Career | Greenhouse and Lever discovery, local resume matching, Gmail leads, applications, reports and interview practice | Automatic employer verification and application submission |
-| GATE | Daily targets, planned topics and weak-topic revision | Generated exams and verified question banks |
+| GATE | Exam profiles, local lessons, 2026 paper index, graded mocks, revision and reports | Complete coverage of every paper, unrestricted tutoring and official rank predictions |
 | RBI | Dated, user-supplied financial references | Live policy verification |
 | Developer | Local portfolio review and coding priorities | GitHub synchronization |
 | Email | Optional Gmail summaries, categories, local drafts and approved sends | Attachment processing and mailbox changes |
@@ -260,7 +281,7 @@ This tracks the project's setup on this branch. Unchecked items are optional or 
 
 ## Student budget
 
-Phase 6 runs on local PostgreSQL without a paid API or hosting plan. Check current limits before provisioning a service.
+Phase 7 runs on local PostgreSQL without a paid API or hosting plan. Check current limits before provisioning a service.
 
 | Component | Start here | Revisit when |
 | --- | --- | --- |
@@ -279,6 +300,7 @@ Phase 6 runs on local PostgreSQL without a paid API or hosting plan. Check curre
 | `POST /v1/auth/{register,login,refresh,logout,password}` | Register or sign in, rotate or revoke a session, or change a password. |
 | `GET / PUT /v1/profile` | Read the signed-in account or update its display name and IANA time zone. |
 | `/v1/tasks` and `/v1/tasks/{id}` | List, create, read, patch and delete owned tasks. |
+| `/v1/gate` | [Exam profiles, imports, tutoring, timed attempts, feedback and reports](docs/architecture/system-design.md#phase-7-gate-preparation) |
 | `/v1/career` | [Private resume, board, matching, tracking, practice and reporting routes](docs/architecture/system-design.md#phase-6-career-intelligence) |
 | `/v1/google` | [Connection, sync, mail, calendar, briefing and approval routes](docs/architecture/system-design.md#phase-5-google-integration) |
 | `GET /v1/dashboard` | Read the private workspace, preferences, local date, recent audit events, reports and registry. |
@@ -319,7 +341,7 @@ npx playwright install chromium
 npm test
 ```
 
-Playwright starts both services, exercises the dashboard at desktop, tablet and phone widths, and searches a generated PDF. Set `BROWSER_CHANNEL=chrome` to use installed Chrome instead. Set `CAPTURE_CAREER=1` for Career screenshots or `CAPTURE_README=1` to refresh the screenshots with isolated test fixtures. `NEXT_TELEMETRY_DISABLED=1` disables Next.js telemetry.
+Playwright starts both services, exercises the dashboard at desktop, tablet and phone widths, and searches a generated PDF. Set `BROWSER_CHANNEL=chrome` to use installed Chrome instead. Set `CAPTURE_GATE=1` for GATE screenshots, `CAPTURE_CAREER=1` for Career screenshots or `CAPTURE_README=1` to refresh the screenshots with isolated test fixtures. `NEXT_TELEMETRY_DISABLED=1` disables Next.js telemetry.
 
 ## Troubleshooting
 
@@ -329,7 +351,7 @@ Playwright starts both services, exercises the dashboard at desktop, tablet and 
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) before editing. Use a feature branch, include tests and documentation, and open a pull request with check results. Phase 7 and deployment require separate approval.
+Read [AGENTS.md](AGENTS.md) before editing. Use a feature branch, include tests and documentation, and open a pull request with check results. Phase 8 and deployment require separate approval.
 
 <p align="center">
   <a href="#nexus-ai">Back to top ↑</a> &nbsp; · &nbsp;

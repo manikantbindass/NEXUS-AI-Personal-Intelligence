@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="224" viewBox="0 0 1200 224" role="img" aria-labelledby="title">
+  <title id="title">GATE preparation · Plan, learn, practise and review</title>
+  <style>
+    text { font: italic 38px Georgia, "Times New Roman", serif; fill: #fff3d6; text-anchor: middle }
+    @keyframes travel { from { stroke-dashoffset: -120 } to { stroke-dashoffset: -1320 } }
+    @keyframes highlight { 0%, 24%, 100% { opacity: .15 } 12% { opacity: 1 } }
+    @keyframes revolve { to { transform: rotate(360deg) } }
+    @media (prefers-reduced-motion: no-preference) {
+      .beam { animation: travel 8s linear infinite }
+      .halo { animation: highlight 8s ease-in-out infinite }
+      .orbit { animation: revolve 20s linear infinite }
+      .reverse { animation-direction: reverse }
+    }
+  </style>
+  <defs>
+    <clipPath id="frame"><rect width="1200" height="224" rx="20"/></clipPath>
+    <radialGradient id="night" cx=".5" cy=".38" r=".75">
+      <stop stop-color="#182f80"/><stop offset=".5" stop-color="#0d1a45"/><stop offset="1" stop-color="#050919"/>
+    </radialGradient>
+    <radialGradient id="bloom">
+      <stop stop-color="#d6d7ff"/><stop offset=".46" stop-color="#797eff" stop-opacity=".62"/><stop offset="1" stop-color="#486bff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2=".7" y2="1">
+      <stop stop-color="#ffdea3"/><stop offset=".3" stop-color="#fff6d4"/><stop offset=".71" stop-color="#df9f56"/><stop offset="1" stop-color="#fff7ce"/>
+    </linearGradient>
+    <linearGradient id="silk">
+      <stop stop-color="#5772ff"/><stop offset=".22" stop-color="#b596ff"/><stop offset=".46" stop-color="#83dbff"/><stop offset=".74" stop-color="#9a86fc"/><stop offset="1" stop-color="#ffb673"/>
+    </linearGradient>
+    <path id="star" d="M0 -10Q1 -1 9 0Q1 1 0 10Q-1 1 -9 0Q-1 -1 0 -10" fill="#ffedbc"/>
+    <g id="seal">
+      <circle r="46" fill="#0a1330" stroke="url(#gold)" stroke-width="1.8"/>
+      <circle r="41" fill="none" stroke="#8397fc" opacity=".45"/>
+      <circle r="54" fill="none" stroke="#f7dda4" stroke-width="2" stroke-dasharray="1 6.07" opacity=".7"/>
+    </g>
+    <g id="spark">
+      <path d="M-58 0a58 58 0 0 1 58 -58M58 0a58 58 0 0 1 -58 58" stroke="url(#gold)" fill="none"/>
+      <use xlink:href="#star" y="-58"/><circle cy="58" r="3.5" fill="#ffe5af"/>
+    </g>
+    <path id="thread" d="M-150 88H1350"/>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="224" fill="url(#night)"/>
+    <g fill="none" stroke="url(#silk)" opacity=".35">
+      <path d="M-20 16C90 145 210 145 300 88S510 31 600 88S810 145 900 88S1110 31 1220 160"/>
+      <path d="M-20 24C90 138 210 138 300 88S510 38 600 88S810 138 900 88S1110 38 1220 152"/>
+      <path d="M-20 32C90 131 210 131 300 88S510 45 600 88S810 131 900 88S1110 45 1220 144"/>
+      <path d="M-20 40C90 124 210 124 300 88S510 52 600 88S810 124 900 88S1110 52 1220 136"/>
+      <path d="M-20 48C90 117 210 117 300 88S510 59 600 88S810 117 900 88S1110 59 1220 128"/>
+      <path d="M-20 56C90 110 210 110 300 88S510 66 600 88S810 110 900 88S1110 66 1220 120"/>
+      <path d="M-20 64C90 103 210 103 300 88S510 73 600 88S810 103 900 88S1110 73 1220 112"/>
+      <path d="M-20 72C90 96 210 96 300 88S510 80 600 88S810 96 900 88S1110 80 1220 104"/>
+      <path d="M-20 80C90 89 210 89 300 88S510 87 600 88S810 89 900 88S1110 87 1220 96"/>
+      <path d="M-20 88C90 82 210 82 300 88S510 94 600 88S810 82 900 88S1110 94 1220 88"/>
+      <path d="M-20 96C90 75 210 75 300 88S510 101 600 88S810 75 900 88S1110 101 1220 80"/>
+      <path d="M-20 104C90 68 210 68 300 88S510 108 600 88S810 68 900 88S1110 108 1220 72"/>
+      <path d="M-20 112C90 61 210 61 300 88S510 115 600 88S810 61 900 88S1110 115 1220 64"/>
+      <path d="M-20 120C90 54 210 54 300 88S510 122 600 88S810 54 900 88S1110 122 1220 56"/>
+      <path d="M-20 128C90 47 210 47 300 88S510 129 600 88S810 47 900 88S1110 129 1220 48"/>
+      <path d="M-20 136C90 40 210 40 300 88S510 136 600 88S810 40 900 88S1110 136 1220 40"/>
+      <path d="M-20 144C90 33 210 33 300 88S510 143 600 88S810 33 900 88S1110 143 1220 32"/>
+      <path d="M-20 152C90 26 210 26 300 88S510 150 600 88S810 26 900 88S1110 150 1220 24"/>
+      <path d="M-20 160C90 19 210 19 300 88S510 157 600 88S810 19 900 88S1110 157 1220 16"/>
+    </g>
+    <use xlink:href="#thread" stroke="#f9d18a" opacity=".4"/>
+    <use xlink:href="#thread" class="beam" stroke="#fff0b9" stroke-width="4" stroke-dasharray="54 1146" stroke-linecap="round"/>
+    <use xlink:href="#thread" class="beam" stroke="#fff" stroke-width="2" stroke-dasharray="6 1194" stroke-linecap="round"/>
+    <g transform="translate(150 88)">
+      <circle r="95" fill="url(#bloom)" class="halo" opacity=".52" style="animation-delay:0s"/>
+      <use xlink:href="#seal"/>
+      <g class="orbit" style="animation-delay:-2s"><use xlink:href="#spark"/></g>
+      <path d="M-22 -14Q-22 -19 -17 -19H17Q22 -19 22 -14V16Q22 21 17 21H-17Q-22 21 -22 16Z M-12 -24V-14M12 -24V-14M-22 -7H22M-10 6L-3 13 11 0" stroke="url(#gold)" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      <text y="106">Plan</text>
+    </g>
+    <g transform="translate(450 88)">
+      <circle r="95" fill="url(#bloom)" class="halo" opacity=".52" style="animation-delay:2s"/>
+      <use xlink:href="#seal"/>
+      <g class="orbit reverse" style="animation-delay:-5s"><use xlink:href="#spark"/></g>
+      <path d="M0 -14Q-10 -23 -25 -18V16Q-11 12 0 21Q11 12 25 16V-18Q10 -23 0 -14V21 M-18 -8Q-12 -9 -7 -6M-18 1Q-12 0 -7 3M18 -8Q12 -9 7 -6M18 1Q12 0 7 3" stroke="url(#gold)" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      <text y="106">Learn</text>
+    </g>
+    <g transform="translate(750 88)">
+      <circle r="95" fill="url(#bloom)" class="halo" opacity=".52" style="animation-delay:4s"/>
+      <use xlink:href="#seal"/>
+      <g class="orbit" style="animation-delay:-8s"><use xlink:href="#spark"/></g>
+      <path d="M-20 6A20 20 0 1 1 20 6A20 20 0 1 1 -20 6 M-7 -24H7M0 -24V-15M15 -9L20 -14M0 6L9 -5M-14 6H-12M12 6H14M0 18V20" stroke="url(#gold)" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      <text y="106">Practice</text>
+    </g>
+    <g transform="translate(1050 88)">
+      <circle r="95" fill="url(#bloom)" class="halo" opacity=".52" style="animation-delay:6s"/>
+      <use xlink:href="#seal"/>
+      <g class="orbit reverse" style="animation-delay:-11s"><use xlink:href="#spark"/></g>
+      <path d="M-21 -5A22 22 0 1 1 -19 11M-21 -19V-5H-8 M-9 0L-2 7L11 -7" stroke="url(#gold)" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      <text y="106">Review</text>
+    </g>
+    <use xlink:href="#star" x="300" y="88"/><use xlink:href="#star" x="600" y="88"/><use xlink:href="#star" x="900" y="88"/>
+  </g>
+</svg>

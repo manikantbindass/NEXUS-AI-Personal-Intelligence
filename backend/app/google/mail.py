@@ -14,7 +14,7 @@ from .client import GMAIL, Json, request
 
 RULES = {
     "Suspicious": r"verify your password|send (?:your )?(?:otp|password)|gift cards?|claim your prize|seed phrase",
-    "GATE": r"\bgate\b.{0,16}(?:exam|20\d\d|admit|syllabus|prep|score)|graduate aptitude",
+    "GATE": r"\bgate\b.{0,45}(?:exam|20\d\d|admit|prep|score|syllabus|registration|schedule|notification|resource|answer key|course)|graduate aptitude|(?:registration|admit card|schedule|exam).{0,40}\bgate\b",
     "RBI & banking": r"\brbi\b|reserve bank|grade b|monetary policy|banking",
     "Assessments": r"coding (?:test|challenge)|online assessment|assessment invitation",
     "Offers": r"offer letter|pleased to offer|job offer",
@@ -148,6 +148,16 @@ def analyze(item: Json) -> Json:
     role = extract(r"(?:job title|role|position)\s*[:\-]\s*([^\n;]+)")
     contact = parseaddr(sender)[1]
     fields = {"deadline": deadline}
+    if category == "GATE":
+        fields["mentioned_dates"] = ", ".join(
+            dict.fromkeys(
+                re.findall(
+                    r"\b(?:20\d\d-\d\d-\d\d|\d{1,2}[/.-]\d{1,2}[/.-]20\d\d|\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+20\d{2})\b",
+                    subject + "\n" + body[:6000],
+                    re.I,
+                )
+            )
+        )[:140]
     if category in CAREER:
         fields.update(
             company=extract(r"(?:company|employer)\s*[:\-]\s*([^\n;]+)"),

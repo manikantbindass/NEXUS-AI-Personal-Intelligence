@@ -7,6 +7,7 @@ from uuid import UUID
 
 from pydantic import Field
 
+from app.gate.contracts import Start
 from app.schemas import Input
 
 
@@ -32,6 +33,7 @@ class Evidence(Input):
 
 
 class Result(Input):
+    practice: Start | None = None
     event: dict[str, str] | None = None
     summary: str = Field(min_length=1, max_length=6000)
     sources: list[Evidence] = Field(default_factory=list, max_length=10)
@@ -165,7 +167,7 @@ BLOCKED = {
 }
 RULES = {
     A.career: r"\b(?:jobs?|career|roles?|opportunities|resume|résumé|interviews?|applications?|hiring)\b",
-    A.gate: r"\b(?:gate|study|revise|revision|mock tests?|syllabus)\b",
+    A.gate: r"\b(?:gate|study|revise|revision|mock tests?|syllabus|weakest subjects?|practice questions?|test me|explain this concept|formulas?|previous.year questions?|pyqs?)\b",
     A.rbi: r"\b(?:rbi|monetary policy|banking|inflation|repo rate|imf|world bank)\b",
     A.developer: r"\b(?:github|repos?|repositor(?:y|ies)|portfolio|pull requests?|commits?|coding|projects?)\b",
     A.email: r"\b(?:e-?mails?|gmail|inbox|mailbox|recruiters?|interview invitations?)\b",

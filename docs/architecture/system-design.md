@@ -2,6 +2,24 @@
 
 [Overview](../../README.md) · [Security model](../security/security-model.md) · [Delivery plan](../roadmap/implementation-roadmap.md)
 
+## Phase 7 GATE Preparation
+
+The [study dashboard](../../frontend/app/center/gate/index.tsx) keeps the earlier study panels. Its [authenticated router](../../backend/app/gate/api.py) uses the same origin, session, audit and owner transaction as the command center. No additional worker service or model key is required.
+
+| Route under `/v1/gate` | Contract |
+| --- | --- |
+| GET root and PUT `/profile` | Load the active paper and year, or save and activate a profile. A running attempt blocks switching. |
+| POST `/topics`, PUT `/progress`, POST `/planner` | Append unverified versioned topics, rate difficulty and recall, or calculate available blocks. Save selected blocks through the existing study API. |
+| POST `/tutor`, `/questions`, `/notes`, `/notes/file` | Request a local explanation or add private material. DELETE `/materials/{id}` removes a saved import. |
+| POST `/sessions`, GET or PUT `/sessions/{id}`, POST `/sessions/{id}/submit` | Start, resume, save or finish an attempt. A read after the deadline also finalizes it. |
+| PUT `/feedback`, POST `/reports/{period}` | Bookmark, flag, resolve or refresh a daily or weekly summary. |
+
+[Catalog](../../backend/app/gate/catalog.py) and [archive](../../backend/app/gate/archive.py) are source-controlled. The server associates versioned topic summaries with a source PDF and stores official key metadata independently of [original exercises](../../backend/app/gate/practice.py). Private imports cannot override either collection. [Exam logic](../../backend/app/gate/exam.py) snapshots the selected questions and grading configuration, locks the owner's profile and test and checks the cursor and revision on saves. An expired write cannot alter answers. A single transaction finalizes marks, creates a study entry, advances recall and writes an audit event. Repeated submission returns the stored result.
+
+[Learning analysis](../../backend/app/gate/learning.py) groups finished attempts by subject and topic. It reads current study dates so moving a recall reminder updates planning. The existing API lifespan polls [due attempts and reports](../../backend/app/gate/scheduler.py) every minute. Each owner runs in a separate database transaction. Scheduled reporting is opt-in for the active profile. Reports reuse the existing agent and report table. Google event creation remains behind the [review workflow](../google-setup.md).
+
+See [coverage and grading examples](../phase-7-completion.md), [migration instructions](../setup/local-development.md#phase-7-upgrade) and [privacy boundaries](../security/security-model.md#gate-data).
+
 ## Phase 6 Career Intelligence
 
 The [Career dashboard](../../frontend/app/center/career/index.tsx) and [router](../../backend/app/career/api.py) extend the original opportunity tracker. The dashboard and [Assistant](orchestration.md#phase-6-tools) share the same [scoring functions](../../backend/app/career/matching.py). The dashboard ranks the full local set. The Assistant considers a bounded recent subset.
@@ -104,6 +122,7 @@ SQLAlchemy 2 maps the following tables. [Alembic revision 0001](../../backend/mi
 | `conversations`, `messages` | A composite foreign key requires the message and conversation to have the same owner. The chat API stores both user instructions and assistant replies. |
 | `chat_runs` | Revision 0003 stores one owner-scoped trace per instruction, including plan, status, results, usage, request ID and optional approval ID. |
 | `research_reports`, `knowledge_documents` | Agent-linked reports and per-owner document hashes are schema foundations. Local search does not populate these tables. |
+| `gate_profiles`, `gate_materials`, `gate_sessions` | [Revision 0006](../../backend/migrations/versions/0006_gate_preparation.py) enforces one active profile and one running test per owner, per-profile material fingerprints and owner-matched references. |
 | `career_states`, `resumes`, `career_events` | [Revision 0005](../../backend/migrations/versions/0005_career_intelligence.py) adds three forced-RLS tables. A composite owner and job foreign key ties events to opportunities. The existing opportunities table gains listing metadata, a unique per-owner source key and encrypted tracking. |
 | `integrations`, `scheduled_jobs` | Encrypted credential field per owner and provider. Jobs reference agents and have per-owner execution keys. The local Google poller uses its own persisted next-run time. |
 
@@ -189,4 +208,4 @@ Use unique execution keys and transactional state transitions to prevent duplica
 
 The command center now includes thirteen views, shared controls and a Recharts study chart. Future provider panels must distinguish locally entered records, verified imports and generated analysis. Preserve the existing disconnected states when authorization expires or a provider is unavailable.
 
-Before any public rollout, replace loopback URLs with authenticated HTTPS routing. Provision managed PostgreSQL with pgvector, Redis, private object storage, a secret manager and monitoring. Deploy Next.js to Vercel and the API, workers and a single Beat scheduler to Render or AWS. Run migrations once, verify backups, smoke-test health and permissions, and retain a tested rollback release. No cloud resources are provisioned through Phase 6.
+Before any public rollout, replace loopback URLs with authenticated HTTPS routing. Provision managed PostgreSQL with pgvector, Redis, private object storage, a secret manager and monitoring. Deploy Next.js to Vercel and the API, workers and a single Beat scheduler to Render or AWS. Run migrations once, verify backups, smoke-test health and permissions, and retain a tested rollback release. No cloud resources are provisioned through Phase 7.
