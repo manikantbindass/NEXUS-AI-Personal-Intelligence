@@ -1,0 +1,5 @@
+# Optional override for a new local PostgreSQL 17 database.
+# The administrator enables the extension separately. See docs/knowledge.md.
+services:
+  db:
+    image: pgvector/pgvector:pg17

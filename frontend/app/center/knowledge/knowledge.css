@@ -1,0 +1,250 @@
+.ki {
+  overflow-wrap: anywhere;
+}
+.ki-hero {
+  display: grid;
+  gap: 16px;
+  padding: clamp(18px, 3vw, 36px);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: radial-gradient(ellipse at top right, #54967538, transparent 65%), var(--surface);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.ki-hero:after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -195px;
+  right: -80px;
+  width: 560px;
+  height: 420px;
+  transform: rotate(-24deg);
+  background: repeating-radial-gradient(
+    ellipse at center,
+    transparent 0 11px,
+    color-mix(in srgb, var(--lime) 20%, transparent) 12px,
+    transparent 13px
+  );
+  mask-image: linear-gradient(to left, black, transparent 92%);
+}
+.ki-hero h2 {
+  font-size: clamp(23px, 3vw, 34px);
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+.ki-eyebrow,
+.ki-dialog .ki-block small {
+  color: var(--lime);
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  font-weight: 650;
+}
+.ki-eyebrow,
+.ki-ask,
+.ki-line,
+.ki-hit,
+.ki-metrics small,
+.ki-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ki-ask {
+  padding: 8px 8px 8px 17px;
+  border: 1px solid var(--line);
+  background: var(--base);
+  border-radius: 14px;
+  color: var(--muted);
+}
+.ki-ask:focus-within {
+  border-color: var(--lime);
+}
+.center .ki .ki-ask input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  padding: 8px 0;
+  outline: none;
+  color: var(--ink);
+  font-size: 15px;
+}
+.ki-ask button {
+  flex: none;
+}
+.ki .filters :is(select, input) {
+  width: auto;
+  flex: 0 1 auto;
+  max-width: 100%;
+  min-width: 0;
+}
+.ki summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
+}
+.ki summary svg {
+  display: inline;
+  vertical-align: middle;
+  margin-right: 5px;
+}
+.ki details[open] summary {
+  margin-bottom: 12px;
+}
+.ki-metrics {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.ki-metrics > div {
+  padding: 17px;
+  min-width: 0;
+}
+.ki-metrics small {
+  gap: 6px;
+  font-size: 12px;
+}
+.ki-metrics strong {
+  font-size: clamp(18px, 1.8vw, 23px);
+  font-weight: 600;
+  display: block;
+  margin-top: 6px;
+  letter-spacing: -0.03em;
+}
+.ki-metrics svg {
+  color: var(--lime);
+}
+.ki-file {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  display: grid;
+  gap: 10px;
+}
+.ki-line,
+.ki-hit {
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.ki-icon {
+  color: var(--lime);
+  font-size: 11px;
+  font-weight: 650;
+  background: var(--accent-bg);
+  padding: 14px 7px;
+  border-radius: 10px;
+  text-align: center;
+  width: 48px;
+}
+.ki-grow,
+.ki-hit > div {
+  flex: 1;
+  min-width: min(145px, 100%);
+}
+.ki-link {
+  text-align: left;
+  font-size: 15px;
+  font-weight: 600;
+  max-width: 100%;
+}
+.ki-link:hover,
+.ki summary:hover {
+  color: var(--lime);
+}
+.ki-state {
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: var(--hover);
+  font-size: 11px;
+  letter-spacing: 0.045em;
+}
+.ki-state[data-state="INDEXED"] {
+  background: var(--accent-bg);
+  color: var(--lime);
+}
+.ki [role="alert"],
+.ki-state[data-state="FAILED"] {
+  color: light-dark(#9c4300, #ffb48a);
+}
+.ki-hit,
+.ki-block {
+  border-left: 2px solid var(--lime);
+  padding: 10px 18px;
+  background: var(--base);
+  border-radius: 0 12px 12px 0;
+}
+.ki blockquote,
+.ki-text {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+.ki-heading {
+  justify-content: space-between;
+}
+.ki-dialog {
+  position: fixed;
+  margin: auto;
+  width: min(720px, 94vw);
+  max-height: 85dvh;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  padding: clamp(16px, 3vw, 30px);
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.ki-dialog::backdrop {
+  background: #020705b8;
+  backdrop-filter: blur(4px);
+}
+.ki-dialog mark {
+  background: var(--lime);
+  color: var(--base);
+}
+@media (max-width: 1150px) {
+  .ki-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .ki .title-line {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .ki-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ki-metrics > div {
+    padding: 12px;
+  }
+  .ki-ask {
+    gap: 6px;
+    padding: 6px 6px 6px 12px;
+  }
+  .ki-ask > svg {
+    display: none;
+  }
+  .ki .ki-ask button {
+    padding: 9px;
+  }
+  .ki-line {
+    gap: 10px;
+  }
+  .ki .ki-hit {
+    padding: 12px;
+  }
+  .ki-hit > div {
+    flex: 1 0 100%;
+  }
+  .ki .ki-hero .filters select {
+    flex: 1 0 100%;
+  }
+}

@@ -97,6 +97,64 @@ def lookup(db: DB, owner: UUID, run_id: UUID, lock: bool = False) -> ChatRun:
     return item
 
 
+def resolve_knowledge(db: DB, owner: UUID, item: ChatRun, prompt: str) -> Trace:
+    from app.knowledge.retrieval import scoped_prompt, span
+    from app.models import KnowledgeChunk as Chunk
+    from app.models import KnowledgeDocument as Doc
+
+    trace = execution.load_trace(item)
+    for step in trace.steps:
+        if (
+            step.tool != "research.knowledge"
+            or not step.result
+            or not step.result.sources
+        ):
+            continue
+        result = step.result
+        previous = result.summary
+        refs = {e.record_id: e for e in result.sources}
+        pairs = db.execute(
+            select(Doc, Chunk)
+            .join(Chunk, Doc.id == Chunk.document_id)
+            .where(
+                Doc.owner_id == owner,
+                Chunk.owner_id == owner,
+                Chunk.id.in_(refs),
+                Doc.status == "INDEXED",
+                Doc.version == Chunk.version,
+            )
+        )
+        valid = {c.id: (d, c) for d, c in pairs}
+        result.sources = []
+        lines: list[str] = []
+        for key, ref in refs.items():
+            if key not in valid:
+                continue
+            doc, chunk = valid[key]
+            best, _ = span(chunk.body, scoped_prompt(prompt)[0])
+            if not best:
+                continue
+            ref.label = " · ".join(
+                x
+                for x in (
+                    doc.filename,
+                    f"v{doc.version}",
+                    f"Page {chunk.page}" if chunk.page else "",
+                    chunk.section,
+                )
+                if x
+            )
+            result.sources.append(ref)
+            lines.append(f"[{len(lines) + 1}] {ref.label} — {best[:550]}")
+        result.summary = (
+            "From your uploads\n" + "\n".join(lines)
+            if lines
+            else "The cited version is no longer available."
+        )
+        trace.answer = trace.answer.replace(previous, result.summary, 1)
+    return trace
+
+
 def view(db: DB, active: Active, item: ChatRun) -> RunView:
     prompt = db.scalar(
         select(Message.content).where(
@@ -113,7 +171,7 @@ def view(db: DB, active: Active, item: ChatRun) -> RunView:
         status=item.status,
         instruction=prompt,
         created_at=item.created_at,
-        trace=execution.load_trace(item),
+        trace=resolve_knowledge(db, active.owner_id, item, prompt),
         approval=approval_view(owned_approval(db, active, item.approval_id))
         if item.approval_id
         else None,

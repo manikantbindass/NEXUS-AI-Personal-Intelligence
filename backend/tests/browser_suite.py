@@ -38,7 +38,7 @@ def main() -> int:
                     "test",
                     f"--project={project}",
                     suite,
-                    "rbi.spec.ts",
+                    r"(rbi|knowledge)\.spec\.ts",
                 ],
                 cwd=Path(__file__).resolve().parents[2] / "frontend",
                 env={**os.environ, "PGOPTIONS": f"-csearch_path={schema}"},

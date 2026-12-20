@@ -2,6 +2,8 @@ from datetime import date, datetime
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
+    ARRAY,
+    REAL,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -181,12 +183,92 @@ class ScheduledJob(Owned):
     run_at: Mapped[datetime] = mapped_column(index=True)
 
 
+class KnowledgeCollection(Owned):
+    __tablename__ = "knowledge_collections"
+    __table_args__ = (
+        UniqueConstraint("owner_id", "id"),
+        UniqueConstraint("owner_id", "name"),
+    )
+    name: Mapped[str] = mapped_column(String(80))
+
+
 class KnowledgeDocument(Owned):
     __tablename__ = "knowledge_documents"
-    __table_args__ = (UniqueConstraint("owner_id", "sha256"),)
+    __table_args__ = (
+        UniqueConstraint("owner_id", "sha256"),
+        UniqueConstraint("owner_id", "id"),
+        ForeignKeyConstraint(
+            ["owner_id", "collection_id"],
+            ["knowledge_collections.owner_id", "knowledge_collections.id"],
+        ),
+        Index("ix_knowledge_state", "owner_id", "status"),
+    )
+    collection_id: Mapped[UUID | None]
+    version: Mapped[int] = mapped_column(server_default="0")
+    status: Mapped[str] = mapped_column(String(16), server_default="FAILED")
+    kind: Mapped[str] = mapped_column(String(10), server_default="")
+    size: Mapped[int] = mapped_column(server_default="0")
+    original: Mapped[bytes | None] = mapped_column(LargeBinary, deferred=True)
+    indexed_at: Mapped[datetime | None]
+    chunks: Mapped[int] = mapped_column(server_default="0")
+    problem: Mapped[str] = mapped_column(server_default="")
     filename: Mapped[str] = mapped_column(String(255))
     sha256: Mapped[str] = mapped_column(String(64))
     pages: Mapped[int]
+
+
+class IndexJob(Owned):
+    """A version retains its digest and processing history, never obsolete source bytes."""
+
+    __tablename__ = "knowledge_jobs"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["owner_id", "document_id"],
+            ["knowledge_documents.owner_id", "knowledge_documents.id"],
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("document_id", "version"),
+    )
+    document_id: Mapped[UUID]
+    version: Mapped[int]
+    digest: Mapped[str]
+    filename: Mapped[str]
+    status: Mapped[str]
+    lease: Mapped[UUID | None]
+    started: Mapped[datetime | None]
+    attempts: Mapped[int] = mapped_column(default=0)
+    model: Mapped[str] = mapped_column(default="")
+    metrics: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict)
+
+
+class KnowledgeChunk(Owned):
+    __tablename__ = "knowledge_chunks"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["owner_id", "document_id"],
+            ["knowledge_documents.owner_id", "knowledge_documents.id"],
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("document_id", "ordinal"),
+        Index("ix_chunk_reuse", "owner_id", "model", "digest"),
+    )
+    document_id: Mapped[UUID]
+    version: Mapped[int]
+    ordinal: Mapped[int]
+    page: Mapped[int | None]
+    section: Mapped[str] = mapped_column(Secret())
+    body: Mapped[str] = mapped_column(Secret())
+    digest: Mapped[str]
+    model: Mapped[str]
+    embedding: Mapped[list[float]] = mapped_column(ARRAY(REAL))
+
+
+class KnowledgeUsage(Owned):
+    __tablename__ = "knowledge_usage"
+    __table_args__ = (UniqueConstraint("owner_id"),)
+    requests: Mapped[int]
+    token_estimate: Mapped[int]
+    latency_ms: Mapped[int]
 
 
 class Opportunity(Owned):
