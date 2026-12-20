@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -76,11 +76,18 @@ class Profile(Output):
     absolute_expiry: datetime
 
 
+Category = Literal["Personal", "GATE", "RBI", "Career", "Development", "Research"]
+
+
 class TaskCreate(Input):
     title: Title
+    category: Category = "Personal"
+    due_date: date | None = None
 
 
 class TaskUpdate(Input):
+    category: Category | None = None
+    due_date: date | None = None
     title: Title | None = None
     completed: bool | None = Field(default=None, strict=True)
 
@@ -89,6 +96,8 @@ class TaskView(Output):
     id: UUID
     title: str
     completed: bool
+    category: str
+    due_date: date | None
     created_at: datetime
     updated_at: datetime
 

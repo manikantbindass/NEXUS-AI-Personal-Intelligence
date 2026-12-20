@@ -1,97 +1,479 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import { BookOpen, ListChecks, LogOut, Settings2, UserRound, KeyRound } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import {
+  Activity,
+  Bell,
+  ChevronDown,
+  LogOut,
+  Menu,
+  Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Search,
+  Sun,
+  X,
+} from "lucide-react";
 import { request, type Profile } from "./api";
-import Research from "./research";
-import Hero from "./hero";
+import Brand from "./brand";
+import {
+  Context,
+  dueItems,
+  matches,
+  modules,
+  pending,
+  pretty,
+  tabs,
+  type Data,
+  type Edit,
+  type Tab,
+} from "./center/data";
+import Editor from "./center/editor";
+import Overview from "./center/overview";
+import { Career, Gate, Developer, References } from "./center/records";
+import { Calendar, InboxView, Settings, Audit } from "./center/workspace";
 import Tasks from "./tasks";
+import Research from "./research";
 
-const tabs = [
-  { name: "Research", icon: BookOpen },
-  { name: "Tasks", icon: ListChecks },
-  { name: "Account", icon: Settings2 },
-];
+type Popup = "profile" | "alerts" | "agents" | "search" | null;
+function selected(): Tab {
+  return tabs.find((t) => "#" + t === window.location.hash) ?? "overview";
+}
 
-export default function Dashboard({initial}: {initial: Profile}) {
+export default function Dashboard({ initial }: { initial: Profile }) {
   const [user, setUser] = useState(initial);
-  const [tab, setTab] = useState("Research");
+  const [data, setData] = useState<Data>();
+  const [tab, setTab] = useState<Tab>("overview");
+  const [collapsed, collapse] = useState(false);
+  const [drawer, openDrawer] = useState(false);
+  const [popup, pop] = useState<Popup>(null);
+  const [query, setQuery] = useState("");
+  const [search, setSearch] = useState("");
+  const [editor, edit] = useState<Edit>();
+  const [busy, setBusy] = useState(false);
+  const [searchingPDF, setSearchingPDF] = useState(false);
   const [error, setError] = useState("");
-
+  const searchBox = useRef<HTMLInputElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const timer = window.setTimeout(() => window.location.reload(), Math.max(0, Date.parse(user.expires_at) - Date.now() + 1000));
-    const changed = (event: StorageEvent) => {
-      if (event.key === "nexus-session-event") window.location.reload();
-    };
-    window.addEventListener("storage", changed);
-    return () => { window.clearTimeout(timer); window.removeEventListener("storage", changed); };
-  }, [user]);
+    if (!drawer) return;
+    const trigger = menuButton.current;
+    closeButton.current?.focus();
+    return () => trigger?.focus();
+  }, [drawer]);
+  const version = useRef(0);
+  const writing = useRef(false);
 
+  async function load() {
+    const id = ++version.current;
+    try {
+      const result = await request<Data>("/dashboard");
+      if (id === version.current) {
+        setData(result);
+        setError("");
+      }
+    } catch (e) {
+      if (id === version.current) setError((e as Error).message);
+    }
+  }
+  useEffect(() => {
+    function route() {
+      setTab(selected());
+      openDrawer(false);
+      pop(null);
+      setSearch("");
+      edit(undefined);
+      window.scrollTo(0, 0);
+    }
+    function keys(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        pop(null);
+        openDrawer(false);
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchBox.current?.focus();
+        pop("search");
+      }
+    }
+    function outside(e: PointerEvent) {
+      if (!(e.target as Element).closest(".popover-anchor")) pop(null);
+    }
+    function changed(e: StorageEvent) {
+      if (e.key === "nexus-session-event") window.location.reload();
+    }
+    function refresh() {
+      if (!document.hidden && !writing.current) void load();
+    }
+    const timer = setInterval(refresh, 60000);
+    const start = setTimeout(() => {
+      route();
+      void load();
+    }, 0);
+    const desktop = window.matchMedia("(min-width:961px)");
+    function leaveDrawer() {
+      openDrawer(false);
+    }
+    desktop.addEventListener("change", leaveDrawer);
+    window.addEventListener("hashchange", route);
+    window.addEventListener("keydown", keys);
+    window.addEventListener("pointerdown", outside);
+    window.addEventListener("storage", changed);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearTimeout(start);
+      clearInterval(timer);
+      desktop.removeEventListener("change", leaveDrawer);
+      window.removeEventListener("hashchange", route);
+      window.removeEventListener("keydown", keys);
+      window.removeEventListener("pointerdown", outside);
+      window.removeEventListener("storage", changed);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
+  useEffect(() => {
+    const timer = setTimeout(
+      () => window.location.reload(),
+      Math.max(0, Date.parse(user.expires_at) - Date.now() + 1000),
+    );
+    return () => clearTimeout(timer);
+  }, [user.expires_at]);
+  function go(next: Tab) {
+    if (selected() !== next) window.history.pushState(null, "", "#" + next);
+    setTab(next);
+    pop(null);
+    openDrawer(false);
+    setSearch("");
+    edit(undefined);
+    window.scrollTo(0, 0);
+  }
+  async function run(path: string, method: string, body?: object) {
+    if (writing.current) return false;
+    writing.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      await request(path, method, body);
+      await load();
+      return true;
+    } catch (e) {
+      await load();
+      setError((e as Error).message);
+      return false;
+    } finally {
+      writing.current = false;
+      setBusy(false);
+    }
+  }
   async function logout() {
     try {
       await request("/auth/logout", "POST");
       localStorage.setItem("nexus-session-event", String(Date.now()));
       window.location.replace("/login");
-    } catch (e) { setError((e as Error).message); }
+    } catch (e) {
+      setError((e as Error).message);
+    }
   }
+  if (!data)
+    return (
+      <main className="wrap py-20">
+        {error ? (
+          <div role="alert">
+            {error}{" "}
+            <button className="primary" onClick={load}>
+              Try again
+            </button>
+          </div>
+        ) : (
+          <p role="status" className="muted">
+            Loading command center…
+          </p>
+        )}
+      </main>
+    );
 
-  return <>
-    <nav className="tabs" aria-label="Workspace">
-      {tabs.map(({name,icon: Icon}) => <button key={name} aria-pressed={name === tab} onClick={()=>setTab(name)}>
-        <Icon size={16}/>{name}
-      </button>)}
-      <button className="ml-auto" onClick={logout} aria-label="Sign out"><LogOut size={16}/><span className="hidden sm:inline">Sign out</span></button>
-    </nav>
-    {error && <p role="alert" className="error">{error}</p>}
-    <div hidden={tab !== "Research"}>
-      <Hero label="Research & knowledge" title="Research Library" subtitle="Search a PDF for keywords and trace each passage to its page."/>
-      <Research/>
-      <footer className="my-7 text-sm muted">Your PDF stays on this computer. The app saves no documents or search history.</footer>
-    </div>
-    {tab === "Tasks" && <Tasks/>}
-    {tab === "Account" && <Account user={user} update={setUser}/>}
-  </>;
-}
-
-function Account({user, update}: {user: Profile; update: (user: Profile) => void}) {
-  const [message,setMessage] = useState("");
-  const [error,setError] = useState("");
-  const [busy,setBusy] = useState(false);
-  async function save(event: FormEvent<HTMLFormElement>, path: string, success: string) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    setBusy(true);
-    setMessage("");
-    setError("");
-    try {
-      const result = await request<Profile>(path, path === "/profile" ? "PUT" : "POST", Object.fromEntries(new FormData(form)));
-      update(result);
-      if (path === "/auth/password") form.reset();
-      setMessage(success);
-    } catch(e) { setError((e as Error).message); }
-    finally { setBusy(false); }
+  const prefs = data.preferences;
+  const enabled = data.agents.filter((a) => a.enabled);
+  const waiting = pending(data);
+  const alerts = [
+    ...(prefs.approvals
+      ? waiting.map((r) => ({
+          text: "Review " + r.snapshot.length + " completed tasks",
+          target: "approvals" as const,
+        }))
+      : []),
+    ...(prefs.deadlines
+      ? dueItems(data)
+          .filter((d) => d.day <= data.today)
+          .map((d) => ({ text: d.title + " · " + pretty(d.day), target: "calendar" as const }))
+      : []),
+  ];
+  const results = query.trim()
+    ? [
+        ...tabs
+          .filter((t) => matches(query, modules[t][0]))
+          .map((t) => ({ title: modules[t][0], kind: "Page", action: () => go(t) })),
+        ...(["tasks", "study", "jobs", "sources", "projects"] as const).flatMap((section) =>
+          data[section]
+            .filter((item) =>
+              matches(query, ...Object.values(item).filter((v): v is string => typeof v === "string")),
+            )
+            .map((item) => ({
+              title: item.title,
+              kind: section,
+              action: () => {
+                pop(null);
+                edit({ item, section });
+              },
+            })),
+        ),
+      ].slice(0, 10)
+    : tabs.map((t) => ({ title: modules[t][0], kind: "Page", action: () => go(t) }));
+  function toggle(name: Popup) {
+    pop(popup === name ? null : name);
   }
-  return <>
-    <Hero label="Account" title="Profile & security" subtitle={user.email}/>
-    <div className="grid gap-5 md:grid-cols-2">
-      <form className="panel form-panel" onSubmit={e=>save(e,"/profile","Profile saved.")}>
-        <h2><UserRound/>Profile</h2>
-        <label>Display name<input name="display_name" required maxLength={80} defaultValue={user.display_name}/></label>
-        <label>Time zone<input name="timezone" required maxLength={64} defaultValue={user.timezone}/></label>
-        <button disabled={busy} className="submit">Save profile</button>
-      </form>
-      <form className="panel form-panel" onSubmit={e=>save(e,"/auth/password","Password changed. Other sessions signed out.")}>
-        <h2><KeyRound/>Change password</h2>
-        <label>Current password<input name="current_password" required type="password" autoComplete="current-password"/></label>
-        <label>New password<input name="new_password" required minLength={12} maxLength={128} type="password" autoComplete="new-password" placeholder="At least 12 characters"/></label>
-        <button disabled={busy} className="submit">Update password</button>
-      </form>
-    </div>
-    {error && <p className="error" role="alert">{error}</p>}
-    <p className="mt-4 accent" role="status">{message}</p>
-    <form className="my-6 flex flex-wrap items-center gap-4 text-sm" onSubmit={e=>save(e,"/auth/refresh","Session renewed within the eight-hour limit.")}>
-      <span className="muted">Session ends at {new Date(user.expires_at).toLocaleTimeString("en-GB",{timeZone:user.timezone})} · {user.timezone}</span>
-      <button disabled={busy} className="accent underline">Extend session</button>
-    </form>
-  </>;
+  return (
+    <Context.Provider value={{ data, user, go, edit, run, busy, search, setSearch }}>
+      <div
+        className={"center " + (collapsed ? "compact " : "") + (drawer ? "drawer " : "") + prefs.theme}
+      >
+        <a
+          href="#content"
+          onClick={(e) => {
+            e.preventDefault();
+            document.getElementById("content")?.focus();
+          }}
+          className="skip"
+        >
+          Skip navigation
+        </a>
+        {drawer && (
+          <button className="scrim" aria-label="Dismiss menu" onClick={() => openDrawer(false)} />
+        )}
+        <aside className="rail" aria-label="Main menu">
+          <div className="brand-row">
+            <Brand />
+            <button
+              className="mobile icon"
+              ref={closeButton}
+              onClick={() => openDrawer(false)}
+              aria-label="Close navigation"
+            >
+              <X />
+            </button>
+          </div>
+          <nav aria-label="Workspace">
+            {tabs.map((t) => {
+              const [label, Icon] = modules[t];
+              const groups: Partial<Record<Tab, string>> = {
+                overview: "Workspace",
+                career: "Intelligence",
+                inbox: "Organize",
+                audit: "System",
+              };
+              const group = groups[t];
+              return (
+                <div key={t}>
+                  {group && <p className="group-title">{group}</p>}
+                  <button
+                    className="nav-item"
+                    aria-current={tab === t ? "page" : undefined}
+                    title={label}
+                    aria-label={label}
+                    onClick={() => go(t)}
+                  >
+                    <Icon />
+                    <span>{label}</span>
+                    {t === "approvals" && waiting.length > 0 && <b>{waiting.length}</b>}
+                  </button>
+                </div>
+              );
+            })}
+          </nav>
+          <button
+            className="nav-item collapse-control"
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            onClick={() => collapse(!collapsed)}
+          >
+            {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+            <span>Collapse sidebar</span>
+          </button>
+        </aside>
+        <div className="stage" inert={drawer}>
+          <header className="top">
+            <button
+              className="mobile icon"
+              ref={menuButton}
+              aria-label="Open navigation"
+              aria-expanded={drawer}
+              onClick={() => openDrawer(true)}
+            >
+              <Menu />
+            </button>
+            <div className="popover-anchor finder">
+              <Search size={17} />
+              <input
+                ref={searchBox}
+                type="search"
+                value={query}
+                aria-label="Global search"
+                placeholder="Search workspace"
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  pop("search");
+                }}
+                onFocus={() => pop("search")}
+              />
+              <kbd>Ctrl K</kbd>
+              {popup === "search" && (
+                <div className="popover">
+                  {results.length === 0 && <p>No pages or records found.</p>}
+                  {results.map((r, i) => (
+                    <button
+                      key={i}
+                      onClick={() => {
+                        r.action();
+                        setQuery("");
+                      }}
+                    >
+                      {r.title}
+                      <small>{r.kind}</small>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <span className="top-date">
+              {pretty(data.today, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}
+            </span>
+            <div className="popover-anchor">
+              <button
+                className={"agent-indicator" + (searchingPDF ? " running" : "")}
+                title="Agent activity in this tab"
+                aria-expanded={popup === "agents"}
+                aria-label={searchingPDF ? "Research agent searching PDF" : "Agent availability"}
+                onClick={() => toggle("agents")}
+              >
+                <Activity size={15} />
+                <span>{searchingPDF ? "Searching PDF" : enabled.length + " enabled"}</span>
+              </button>
+              {popup === "agents" && (
+                <div className="popover">
+                  <strong>Agent availability</strong>
+                  <p>
+                    {searchingPDF ? "Searching a PDF in this tab." : "No active search in this tab."}
+                  </p>
+                  {data.agents.map((a) => (
+                    <p key={a.key}>
+                      {a.key} · {a.enabled ? "Available locally" : "Unavailable"}
+                    </p>
+                  ))}
+                </div>
+              )}
+            </div>
+            <button
+              className="icon"
+              disabled={busy}
+              aria-label="Toggle theme"
+              onClick={() =>
+                run("/dashboard/preferences", "PUT", {
+                  ...prefs,
+                  theme: prefs.theme === "dark" ? "light" : "dark",
+                })
+              }
+            >
+              {prefs.theme === "dark" ? <Sun /> : <Moon />}
+            </button>
+            <div className="popover-anchor">
+              <button
+                className="icon"
+                aria-label="Notifications"
+                aria-expanded={popup === "alerts"}
+                onClick={() => toggle("alerts")}
+              >
+                <Bell />
+                {!!alerts.length && <i />}
+              </button>
+              {popup === "alerts" && (
+                <div className="popover">
+                  <strong>Notifications</strong>
+                  {alerts.length === 0 ? (
+                    <p>No alerts right now.</p>
+                  ) : (
+                    alerts.map((a, i) => (
+                      <button key={i} onClick={() => go(a.target)}>
+                        {a.text}
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+            <div className="popover-anchor">
+              <button
+                className="avatar"
+                aria-label="Profile menu"
+                aria-expanded={popup === "profile"}
+                onClick={() => toggle("profile")}
+              >
+                <b>{user.display_name.slice(0, 1).toUpperCase()}</b>
+                <ChevronDown size={14} />
+              </button>
+              {popup === "profile" && (
+                <div className="popover">
+                  <strong>{user.display_name}</strong>
+                  <p>{user.email}</p>
+                  <button onClick={() => go("settings")}>Account settings</button>
+                  <button onClick={logout}>
+                    <LogOut size={15} />
+                    Sign out
+                  </button>
+                </div>
+              )}
+            </div>
+          </header>
+          <main id="content" tabIndex={-1}>
+            {error && (
+              <div className="warning" role="alert">
+                {error}
+                <button onClick={load}>Refresh</button>
+              </div>
+            )}
+            {tab === "overview" && <Overview />}
+            {tab === "career" && <Career />}
+            {tab === "gate" && <Gate />}
+            {tab === "rbi" && <References rbiOnly />}
+            {tab === "developer" && <Developer />}
+            <div data-research hidden={tab !== "research"}>
+              <div className="title-line">
+                <div>
+                  <h1>Research Library</h1>
+                  <p>Search a PDF on this computer or explore saved references.</p>
+                </div>
+              </div>
+              <Research limit={prefs.passages} onActivity={setSearchingPDF} />
+              <p className="muted text-sm my-4">
+                PDF searches are temporary. Only references you add below are saved.
+              </p>
+              {tab === "research" && <References />}
+            </div>
+            {tab === "inbox" && <InboxView />}
+            {tab === "calendar" && <Calendar />}
+            {(tab === "tasks" || tab === "approvals") && <Tasks reviewsOnly={tab === "approvals"} />}
+            {tab === "audit" && <Audit />}
+            {tab === "settings" && (
+              <Settings
+                update={(p) => {
+                  setUser(p);
+                  void load();
+                }}
+              />
+            )}
+          </main>
+          {editor && <Editor edit={editor} close={() => edit(undefined)} />}
+        </div>
+      </div>
+    </Context.Provider>
+  );
 }

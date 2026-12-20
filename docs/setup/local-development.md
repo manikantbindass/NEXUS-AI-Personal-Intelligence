@@ -38,7 +38,7 @@ alembic check
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8015 --no-access-log --no-proxy-headers
 ```
 
-Revision `0001` creates the 13 application tables, indexes, policies and seven registry rows. Compose applies pending migrations when starting the API. Native development requires an explicit upgrade. The test suite exercises upgrade, downgrade to base and re-upgrade in a fresh schema. **Downgrading this initial migration drops all application tables.** Back up any valued database before a schema change. Do not test downgrades on your working database.
+Revision `0001` creates the 13 application tables, indexes, policies and seven registry rows. Revision `0002` adds four private tables with forced owner policies, profile preferences and two task fields. Existing tasks receive the Personal category and no deadline. For an upgrade from Phase 2, keep the same database and `.env`, apply `alembic upgrade head` and run `npm ci` in `frontend/`. Downgrading `0002` discards the new records, preferences, categories and dates. Compose applies pending migrations when starting the API. Native development requires an explicit upgrade. The test suite exercises upgrade, downgrade to base and re-upgrade in a fresh schema. **Downgrading this initial migration drops all application tables.** Back up any valued database before a schema change. Do not test downgrades on your working database.
 
 Open a second terminal and run `npm ci` then `npm run dev` from `frontend/`. Browse to [the workspace](http://127.0.0.1:3001). Use 127.0.0.1 consistently. The API allows this exact web origin only. Do not mix localhost and 127.0.0.1 or expose these ports.
 
