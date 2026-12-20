@@ -23,9 +23,19 @@ The development role needs permission to create tables and test schemas in this 
 | `POSTGRES_HOST`, `POSTGRES_PORT` | Native API defaults to 127.0.0.1 and 5432. The container API uses db and 5432. |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Application database, login and secret. SQLAlchemy constructs the connection URL from these parts. |
 | `POSTGRES_ADMIN_PASSWORD` | Separate bootstrap secret for the Compose database only. |
-| `INTEGRATION_KEY` | URL-safe base64 Fernet key for credential fields. Keep the same key across restarts and store it separately from backups. |
+| `INTEGRATION_KEY` | URL-safe base64 Fernet key for credential fields and private Google and Career content. Keep the same key across restarts and store it separately from backups. |
 | `COOKIE_SECURE` | Defaults to true when absent. The generated file explicitly disables it for local HTTP. |
 | `INTERNAL_API_URL` | Next.js server only. Compose sets it to http://api:8015/v1. Native development uses http://127.0.0.1:8015/v1. The browser always connects to the latter. |
+
+## Phase 6 upgrade
+
+Keep the existing root `.env`, database and `INTEGRATION_KEY`. Back up the database and encryption key separately. Apply [the migration commands](#apply-migrations) and confirm `0005 (head)`. The new revision extends opportunities and adds three protected tables for resume versions, scheduled state and career history. Downgrade removes these fields and tables. Restore a matching backup for a rollback to Phase 5 because its tracker understands fewer stages.
+
+1. Confirm a resume in **Career Intelligence → Resumes**. Correct any missed headings and enter experience years yourself. Until confirmation, the app uses your self-reported workspace skills.
+2. Under **Settings → Career preferences**, edit locations, roles, levels, employment types and learning interests. Add up to five permitted company boards. Use **Greenhouse** with slug `hackerrank` and employer **HackerRank** for [this public board](https://job-boards.greenhouse.io/hackerrank), or **Lever** with `drivetrain` and **Drivetrain** for [this board](https://jobs.lever.co/drivetrain). Confirm the employer name yourself, particularly for Lever. Enter the slug alone. No API key is needed.
+3. Save, then select **Career Intelligence → Discovery → Check boards**. Inspect the result for each board. Network restrictions, a denied robots rule or an incomplete response can prevent import. Recheck manually after five minutes. Removing a board stops future reads and preserves its records.
+4. Optionally enable the scheduler and choose daily or weekly reports. Defaults are 10:30 in Asia/Kolkata with the scheduler paused. Use a single running API process. Reminders appear in Career and its reports. No outbound notifications are sent.
+5. For mail evidence, follow the [Google setup guide](../google-setup.md) and sync the authorized Inbox. Review a matched message before using its suggested reply. Discovery and matching also work without Google.
 
 ## Phase 5 upgrade
 

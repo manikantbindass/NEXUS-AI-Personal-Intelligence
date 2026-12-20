@@ -4,9 +4,23 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Trash2, X } from "lucide-react";
 import { categories, sourceCategories, useCenter, type Edit } from "./data";
 
-export const modes = ["Remote", "Hybrid", "On-site"];
+export const modes = ["Remote", "Hybrid", "On-site", "Unspecified"];
 export const levels = ["Unspecified", "Fresher", "0–2 years", "2+ years"];
-export const stages = ["Saved", "Applied", "Interview", "Offer", "Closed"];
+export const stages = [
+  "Saved",
+  "Shortlisted",
+  "Ready to apply",
+  "Applied",
+  "Assessment pending",
+  "Interview scheduled",
+  "Interview completed",
+  "Offer received",
+  "Rejected",
+  "Withdrawn",
+  "Closed",
+  "Interview",
+  "Offer",
+];
 export const kinds = ["Article", "Document", "Personal notes", "AI analysis"];
 export const sessions = ["Topic", "Study", "Revision", "Mock"];
 const labels = {

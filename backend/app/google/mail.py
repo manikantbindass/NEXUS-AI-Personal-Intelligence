@@ -14,9 +14,14 @@ from .client import GMAIL, Json, request
 
 RULES = {
     "Suspicious": r"verify your password|send (?:your )?(?:otp|password)|gift cards?|claim your prize|seed phrase",
-    "Interviews": r"interview|technical round|phone screen",
     "GATE": r"\bgate\b.{0,16}(?:exam|20\d\d|admit|syllabus|prep|score)|graduate aptitude",
     "RBI & banking": r"\brbi\b|reserve bank|grade b|monetary policy|banking",
+    "Assessments": r"coding (?:test|challenge)|online assessment|assessment invitation",
+    "Offers": r"offer letter|pleased to offer|job offer",
+    "Rejections": r"not moving forward|not (?:been )?selected|application (?:was )?rejected|regret to inform",
+    "Confirmations": r"application received|received your application|thank you for applying",
+    "Follow-ups": r"follow.up.{0,40}(?:application|interview)|application reminder",
+    "Interviews": r"interview|technical round|phone screen",
     "Recruiters": r"recruiter|talent acquisition|headhunter",
     "Jobs": r"\bjob\b|job offer|hiring|vacancy|application (?:for|status)|internship|career opportunity",
     "Academic": r"university|college|academic|semester|campus|\.edu\b",
@@ -31,7 +36,25 @@ REPLIES = {
     "Academic": "Thank you for the update. Could you confirm any required documents and the submission process?",
     "General": "Thank you for getting in touch. I appreciate the connection and would be glad to discuss next steps.",
 }
-CAREER = {"Jobs", "Recruiters", "Interviews"}
+REPLIES.update(
+    {
+        "Assessments": "Thank you. Could you confirm the assessment window and format?",
+        "Offers": "Thank you for sharing the offer. I will review the terms and follow up.",
+        "Rejections": "Thank you for the update. I would appreciate any feedback you can share.",
+        "Confirmations": "Thank you for confirming receipt of my application.",
+        "Follow-ups": "Thank you for following up. Could you confirm the next steps?",
+    }
+)
+CAREER = {
+    "Jobs",
+    "Recruiters",
+    "Interviews",
+    "Assessments",
+    "Offers",
+    "Rejections",
+    "Confirmations",
+    "Follow-ups",
+}
 
 
 class Plain(HTMLParser):

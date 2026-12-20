@@ -72,10 +72,10 @@ TOOLS = {
         A.career, "Prepare an application strategy", "plan:read"
     ),
     "career.resume": capability(
-        A.career,
-        "Resume parsing is unavailable. Add skills in Settings for keyword matching.",
-        "resume:read",
-        False,
+        A.career, "Check the reviewed resume for missing evidence", "own:resume"
+    ),
+    "career.practice": capability(
+        A.career, "Prepare job-specific practice questions", "own:jobs"
     ),
     "gate.plan": capability(
         A.gate, "Build a study plan using your target and weak topics", "own:study"
@@ -248,6 +248,8 @@ def plan(
             add("career.rank", "career.list")
             if re.search("resume|résumé", text, re.I):
                 add("career.resume")
+            if re.search("interview|mock questions", text, re.I):
+                add("career.practice", "career.rank")
             if re.search(r"strategy|application|suitable|shortlist", text, re.I):
                 add("research.companies", "career.rank")
                 add("career.strategy", "career.rank", "research.companies")

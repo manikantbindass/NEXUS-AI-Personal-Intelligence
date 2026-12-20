@@ -2,6 +2,44 @@
 
 [Overview](../../README.md) · [Security model](../security/security-model.md) · [Delivery plan](../roadmap/implementation-roadmap.md)
 
+## Phase 6 Career Intelligence
+
+The [Career dashboard](../../frontend/app/center/career/index.tsx) and [router](../../backend/app/career/api.py) extend the original opportunity tracker. The dashboard and [Assistant](orchestration.md#phase-6-tools) share the same [scoring functions](../../backend/app/career/matching.py). The dashboard ranks the full local set. The Assistant considers a bounded recent subset.
+
+```mermaid
+flowchart LR
+    Resume[Resume upload] --> Worker[Local parser]
+    Worker --> Review[Candidate review]
+    Review --> Match[Scoring and ranking]
+    Boards[Public boards] --> Fetch[Allowlisted adapters]
+    Fetch --> Jobs[(Owner opportunities)]
+    Manual[Manual entry] --> Jobs
+    Jobs --> Match
+    Match --> Career[Career dashboard]
+    Match --> Reports[Private reports]
+    Mail[Authorized Gmail cache] --> Career
+    Library[Saved references] --> Career
+    Career --> Draft[Local draft]
+    Draft --> Approval[Existing Google review]
+```
+
+| Path under `/v1/career` | Contract |
+| --- | --- |
+| `GET /v1/career` (full path) | Settings, sync state, resume version metadata, ranked jobs, analytics and recent reports. |
+| `PUT /settings`, `POST /discover` | Replace preferences or fetch configured boards. A manual check has a five-minute cooldown. |
+| `POST /resumes` | Raw bytes and a percent-encoded UTF-8 `X-Filename` header. Returns a private version ID. |
+| `GET /resumes/{id}`, `GET /resumes/{id}/file` | Read extracted text, heading lines, structured fields and weak sections or download the original as an attachment. |
+| `PUT /resumes/{id}`, `DELETE /resumes/{id}` | Confirm the full corrected candidate profile or delete the version. The last confirmed version supplies match evidence. |
+| `GET /jobs/{id}`, `PUT /jobs/{id}` | Read source evidence, matching mail, application kit and history or save a stage and optional tracker fields. Omitted fields survive stage changes. |
+| `POST /jobs/{id}/practice` | Evaluate an answer for a question key offered for that job and append the evaluation to history. |
+| `POST /reports/{daily,weekly}` | Generate a dated snapshot. Regeneration replaces that period and day. The newest eight reports are retained. |
+
+[Discovery](../../backend/app/career/discovery.py) normalizes provider, board slug and external ID, then checks canonical URLs after removing fragments and selected tracking parameters. Fingerprints distinguish edits from repeat sightings. A complete successful feed can mark a missing role unlisted. An error leaves prior records intact. Application status remains the owner's decision. Passing a deadline affects recommendations without cancelling recorded interviews.
+
+A second poll loop shares the FastAPI lifespan with Google. Every minute it looks for due accounts, installs the transaction-local owner and takes the same PostgreSQL row lock as manual discovery. Concurrent work skips the locked owner. A savepoint isolates each board. Failed boards get up to two scheduled retries after 15 and 30 minutes, bounded by the next daily run. The first scheduled run of a local week produces a rolling seven-day report when enabled. The next-run timestamp survives restarts. Missed days coalesce. A manual refresh that wins the lock after a missed run also produces any due reports. Earlier manual checks and preference-only edits preserve pending work. A retry that runs after the next daily deadline checks all boards. The daily and weekly reports share one ranking snapshot and retain the last known result for each configured board. The in-process worker requires a running API and processes accounts sequentially.
+
+See [verification and scoring](../phase-6-completion.md), [configuration](../setup/local-development.md#phase-6-upgrade) and [privacy](../security/security-model.md#career-data).
+
 ## Phase 5 Google integration
 
 The existing API hosts [Google routes](../../backend/app/google/api.py), [authorization](../../backend/app/google/oauth.py), [synchronization](../../backend/app/google/sync.py) and [review execution](../../backend/app/google/reviews.py). The application uses one Google account per NEXUS owner. The API passes only public status, summaries and review details to the dashboard. The web app never exchanges codes or handles bearer tokens.
@@ -66,6 +104,7 @@ SQLAlchemy 2 maps the following tables. [Alembic revision 0001](../../backend/mi
 | `conversations`, `messages` | A composite foreign key requires the message and conversation to have the same owner. The chat API stores both user instructions and assistant replies. |
 | `chat_runs` | Revision 0003 stores one owner-scoped trace per instruction, including plan, status, results, usage, request ID and optional approval ID. |
 | `research_reports`, `knowledge_documents` | Agent-linked reports and per-owner document hashes are schema foundations. Local search does not populate these tables. |
+| `career_states`, `resumes`, `career_events` | [Revision 0005](../../backend/migrations/versions/0005_career_intelligence.py) adds three forced-RLS tables. A composite owner and job foreign key ties events to opportunities. The existing opportunities table gains listing metadata, a unique per-owner source key and encrypted tracking. |
 | `integrations`, `scheduled_jobs` | Encrypted credential field per owner and provider. Jobs reference agents and have per-owner execution keys. The local Google poller uses its own persisted next-run time. |
 
 Revision [0004](../../backend/migrations/versions/0004_google_intelligence.py) adds owner-scoped Google sync state, mail summaries and single-use review records with forced RLS. Each new table references the existing user with cascading deletion.
@@ -150,4 +189,4 @@ Use unique execution keys and transactional state transitions to prevent duplica
 
 The command center now includes thirteen views, shared controls and a Recharts study chart. Future provider panels must distinguish locally entered records, verified imports and generated analysis. Preserve the existing disconnected states when authorization expires or a provider is unavailable.
 
-Before any public rollout, replace loopback URLs with authenticated HTTPS routing. Provision managed PostgreSQL with pgvector, Redis, private object storage, a secret manager and monitoring. Deploy Next.js to Vercel and the API, workers and a single Beat scheduler to Render or AWS. Run migrations once, verify backups, smoke-test health and permissions, and retain a tested rollback release. No cloud resources are provisioned through Phase 5.
+Before any public rollout, replace loopback URLs with authenticated HTTPS routing. Provision managed PostgreSQL with pgvector, Redis, private object storage, a secret manager and monitoring. Deploy Next.js to Vercel and the API, workers and a single Beat scheduler to Render or AWS. Run migrations once, verify backups, smoke-test health and permissions, and retain a tested rollback release. No cloud resources are provisioned through Phase 6.

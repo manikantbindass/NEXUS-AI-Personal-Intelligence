@@ -1,5 +1,11 @@
 # Central AI orchestrator
 
+## Phase 6 tools
+
+The coordinator registers read-only Career tools in [the plan](../../backend/app/orchestration/plan.py) and checks model access in [the handlers](../../backend/app/orchestration/agents.py). `career.list` filters local opportunities, including synced listings. `career.rank` uses the confirmed profile or workspace skills, Career preferences and dated listing evidence. `career.resume` returns section gaps and reports missing review when no version is confirmed. `career.practice` selects the first ranked role for practice prompts.
+
+Try “Compare my resume with job requirements” or “Prepare job interview questions.” Use Discovery to refresh a board. Upload, profile confirmation, tracker edits and recruiter reviews stay in the authenticated UI. The optional classification provider receives no attached resume, source record or generated kit.
+
 ## Phase 5 tools
 
 The same seven specialists share the registry. A linked account enables the Email specialist. `email.summary` and `email.draft` filter the owner's synced cache and show up to ten matching excerpts or suggestions. `career.mail` and `career.interview` consume only the preceding email result. `productivity.calendar` reads the primary snapshot and availability window. When asked for an interview plan it depends on Career. `productivity.event` prepares a one-hour suggestion for a supported today or tomorrow request. All these tools run read-only. See [tool handlers](../../backend/app/orchestration/google_tools.py).
@@ -64,7 +70,7 @@ The FastAPI [coordinator](../../backend/app/coordinator.py) exposes the original
 
 | Agent | Available locally | Unavailable |
 | --- | --- | --- |
-| Career | Filter saved roles by common entry-level, location, full-stack and remote terms. Rank up to ten recent matches by listed skill overlap and show up to five. Prepare an application strategy. | Live discovery, resume parsing, employer verification and submitting applications |
+| Career | Rank up to ten recent local matches, show up to five, check resume sections, prepare practice questions and suggest a strategy. | Refreshing a board from chat, verifying employers and submitting applications |
 | GATE | Allocate the remaining daily goal across up to three recorded topics or weak attempts | Official syllabus verification and question generation |
 | RBI | Locate up to five saved financial references with dates and links | Live policy verification and authoritative explanations |
 | Developer | Review saved project progress and open coding tasks | Repository access, diffs, commits and pull requests |
