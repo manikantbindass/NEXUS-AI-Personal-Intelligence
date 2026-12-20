@@ -78,6 +78,8 @@ def notify(db: Session, repo: Repo, key: str, message: str) -> None:
 
 
 def publish(db: Session, repo: Repo, batch: JSON) -> None:
+    from app.workflows.events import emit
+
     previous = records(db, repo, "snapshot")
     profile = batch["snapshot"]
     old = json.loads(previous[0].payload) if previous else {}
@@ -125,11 +127,14 @@ def publish(db: Session, repo: Repo, batch: JSON) -> None:
         for item in batch[kind]:
             key = str(item.get("number", item.get("id")))
             store(db, repo, kind, item, key)
+            if kind in ("issue", "pull"):
+                emit(db, repo.owner_id, "github." + kind, str(repo.id) + ":" + key)
             if kind == "run" and item["status"] in (
                 "failure",
                 "timed_out",
                 "startup_failure",
             ):
+                emit(db, repo.owner_id, "github.failure", str(repo.id) + ":" + key)
                 notify(db, repo, "failed" + key, "Failed workflow · " + item["name"])
             elif kind == "pull" and not item["draft"]:
                 notify(

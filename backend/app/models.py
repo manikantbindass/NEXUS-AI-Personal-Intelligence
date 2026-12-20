@@ -565,3 +565,93 @@ class Handoff(GitChild):
     expires: Mapped[datetime]
     decided: Mapped[datetime | None]
     report: Mapped[str] = mapped_column(Secret(), default="")
+
+
+class Workflow(Owned):
+    __tablename__ = "workflows"
+    __table_args__ = (
+        UniqueConstraint("owner_id", "id"),
+        Index("ix_workflow_due", "owner_id", "status", "due"),
+    )
+    version: Mapped[int]
+    status: Mapped[str]
+    due: Mapped[datetime | None]
+    activated: Mapped[datetime | None]
+    event: Mapped[str]
+    reported: Mapped[list[str]] = mapped_column(JSONB, default=list)
+
+
+class WorkflowVersion(Owned):
+    __tablename__ = "workflow_versions"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["owner_id", "flow"],
+            ["workflows.owner_id", "workflows.id"],
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("owner_id", "flow", "version"),
+    )
+    flow: Mapped[UUID]
+    version: Mapped[int]
+    definition: Mapped[str] = mapped_column(Secret())
+
+
+class WorkflowRun(Owned):
+    __tablename__ = "workflow_runs"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["owner_id", "flow", "version"],
+            [
+                "workflow_versions.owner_id",
+                "workflow_versions.flow",
+                "workflow_versions.version",
+            ],
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("owner_id", "flow", "identity"),
+        UniqueConstraint("owner_id", "id"),
+        Index("ix_workflow_queue", "owner_id", "status", "ready"),
+    )
+    flow: Mapped[UUID]
+    version: Mapped[int]
+    identity: Mapped[str]
+    status: Mapped[str]
+    ready: Mapped[datetime]
+    lease: Mapped[UUID | None]
+    started: Mapped[datetime | None]
+    finished: Mapped[datetime | None]
+    checkpoint: Mapped[str] = mapped_column(Secret())
+
+
+class WorkflowEvent(Owned):
+    __tablename__ = "workflow_events"
+    __table_args__ = (
+        UniqueConstraint("owner_id", "kind", "fingerprint"),
+        Index("ix_event_queue", "owner_id", "status", "ready"),
+    )
+    kind: Mapped[str]
+    fingerprint: Mapped[str]
+    status: Mapped[str]
+    ready: Mapped[datetime]
+    attempts: Mapped[int] = mapped_column(default=0)
+    deliveries: Mapped[int] = mapped_column(default=0)
+
+
+class WorkflowNotice(Owned):
+    __tablename__ = "workflow_notices"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["owner_id", "run"],
+            ["workflow_runs.owner_id", "workflow_runs.id"],
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("owner_id", "run", "key"),
+        Index("ix_flow_notice", "owner_id", "unread", "created_at"),
+    )
+    run: Mapped[UUID]
+    key: Mapped[str]
+    category: Mapped[str]
+    priority: Mapped[str]
+    agent: Mapped[str]
+    unread: Mapped[bool] = mapped_column(default=True)
+    message: Mapped[str] = mapped_column(Secret())

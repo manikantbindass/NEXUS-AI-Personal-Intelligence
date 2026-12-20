@@ -98,6 +98,10 @@ def update_mail(db: Session, state: GoogleState, token: str, older: bool) -> int
                 db.delete(row)
             continue
         received, info = mail.parse(item, token)
+        if info["important"] and (not row or not row.important):
+            from app.workflows.events import emit
+
+            emit(db, owner, "gmail.important", key)
         if not row:
             row = GoogleMail(owner_id=owner, remote_id=key)
             db.add(row)
@@ -246,10 +250,12 @@ def tick() -> None:
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     stop = asyncio.Event()
 
+    import os
     from collections.abc import Callable
 
     from app.developer.service import tick as monitor
     from app.knowledge.worker import worker as index_documents
+    from app.workflows.worker import worker as run_workflows
 
     async def worker(poll: Callable[[], None]) -> None:
         while not stop.is_set():
@@ -267,6 +273,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         for poll in (tick, discovery.tick, scheduler.tick, finance.tick, monitor)
     ]
     tasks.append(asyncio.create_task(index_documents(stop)))
+    if os.getenv("NEXUS_WORKFLOW_WORKER", "1") == "1":
+        tasks.append(asyncio.create_task(run_workflows(stop)))
     try:
         yield
     finally:

@@ -30,6 +30,7 @@ from app.models import (
     StudyEntry,
     Task,
     UserProfile,
+    WorkflowNotice,
 )
 from app.rbi.service import alert_count
 from app.schemas import AgentView, ApprovalView, Input, Name, Output, TaskView, Title
@@ -156,6 +157,7 @@ class Report(Identified):
 class Dashboard(Output):
     github_connected: bool
     github_alerts: int
+    workflow_alerts: int
     finance_alerts: int
     google: dict[str, object]
     today: date
@@ -250,6 +252,11 @@ def overview(db: DB, active: Active) -> Dashboard:
             github_alerts=db.scalar(
                 select(func.count(GitRecord.id)).where(
                     GitRecord.owner_id == active.owner_id, GitRecord.unread
+                )
+            ),
+            workflow_alerts=db.scalar(
+                select(func.count(WorkflowNotice.id)).where(
+                    WorkflowNotice.owner_id == active.owner_id, WorkflowNotice.unread
                 )
             ),
             finance_alerts=alert_count(

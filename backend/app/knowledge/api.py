@@ -224,6 +224,9 @@ def enqueue(
             status=doc.status,
         )
     )
+    from app.workflows.events import emit
+
+    emit(db, owner, "document.uploaded", f"{doc.id}:{doc.version}")
     save(db, owner, "updated" if replace else "uploaded", doc.id)
     return summary(doc)
 

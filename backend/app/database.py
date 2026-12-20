@@ -35,6 +35,20 @@ def set_owner(db: Session, owner: UUID) -> None:
 def audit(
     db: Session, owner: UUID | None, event: str, target: UUID | None = None
 ) -> None:
+    if (
+        owner
+        and target
+        and event
+        in (
+            "approval.requested",
+            "google.send.prepared",
+            "google.create.prepared",
+            "github.handoff_prepared",
+        )
+    ):
+        from app.workflows.events import emit
+
+        emit(db, owner, "approval.requested", str(target))
     db.execute(
         insert(AuditLog).inline().values(owner_id=owner, event=event, target_id=target)
     )
