@@ -1,4 +1,6 @@
-# Connect Gmail and Google Calendar locally
+# Connect Gmail and Google Calendar
+
+For [hosted use](operations.md), register a different web client for each environment with the exact callback `https://<domain>/v1/google/callback`. Keep the ID, secret and matching redirect URI on the API host. Verify consent, expiry, denial and disconnect with synthetic accounts. Obtain separate approval for any test send or event creation. Loopback instructions below are for local development.
 
 NEXUS starts disconnected. A Google account in ChatGPT or a signed-in browser does not grant this application access. Use a dedicated Google test account with non-sensitive mail and events. No Google credentials are required to run the rest of NEXUS or its automated tests.
 

@@ -1,6 +1,12 @@
 .env
 .env.*
 !.env.example
+runtime.env
+migration.env
+*.dump
+*.dump.age
+*.pem
+*.key
 client_secret*.json
 credentials.json
 token.json
