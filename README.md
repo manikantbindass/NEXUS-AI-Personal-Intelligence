@@ -7,7 +7,7 @@
 </h1>
 
 <p align="center">
-  <strong>Phase 12 · Local verification and release preparation</strong> &nbsp; / &nbsp; Next.js + FastAPI + PostgreSQL &nbsp; / &nbsp; No model key required
+  <strong>NEXUS AI · Web and Android beta</strong> &nbsp; / &nbsp; Next.js + FastAPI + PostgreSQL &nbsp; / &nbsp; No model key required
 </p>
 <p align="center">
   <a href="#quick-start">Quick start</a> &nbsp; · &nbsp;
@@ -42,7 +42,7 @@ Open **Overview → System health** to see which workers have checked in, what r
 
 In **Settings**, save the specialists that Assistant and workflows may use. Disabling one leaves its own workspace and sync schedule available. Disconnect an integration separately to remove its access. Optional model routing requires both permission and a per-request choice. **Usage and limits** shows recorded activity, with warnings on Overview at 80% of the document or model allowance. For schedules and in-app notifications, open **Workflows**.
 
-**Release status** · Tested locally. No staging or production deployment. Read the [audit](docs/phase-12-audit.md), [verification and blockers](docs/phase-12-completion.md) and [operator guide](docs/operations.md) before provisioning anything. The hosted profile keeps registration closed and stores documents in PostgreSQL.
+**Web and Android beta** · [Open NEXUS](https://nexus-ai-manikant.vercel.app/login) or [download the signed Android companion](https://github.com/manikantbindass/NEXUS-AI-Personal-Intelligence/releases/tag/v0.13.0-beta.1). This is a private workspace. Public registration is closed. The APK opens the online workspace in your browser. See [setup, sign-in options and limits](docs/mobile-release.md), the [Phase 12 audit](docs/phase-12-audit.md) and the [operations guide](docs/operations.md).
 
 ## Workflows
 
