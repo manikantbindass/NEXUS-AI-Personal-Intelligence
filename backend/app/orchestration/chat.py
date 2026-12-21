@@ -59,7 +59,13 @@ class Catalog(Output):
 @router.get("/agents")
 def catalog(db: DB, active: Active) -> Catalog:
     enabled = {a.key for a in registry(db, active.owner_id) if a.enabled}
-    model = provider.configured()
+    from app.access import preferences
+
+    model = (
+        provider.configured()
+        if preferences(db, active.owner_id).get("allow_model", True)
+        else None
+    )
     return Catalog(
         tools={
             key: spec.model_copy(
@@ -266,6 +272,15 @@ def send(data: Send, db: DB, active: Active, background: BackgroundTasks) -> Run
     if recent and recent >= 12:
         raise HTTPException(429, "Wait a minute before sending another instruction.")
     trace = plan(data.instruction, data.agent)
+    if data.use_model:
+        from app.access import model_requests, preferences
+        from app.config import MODEL_REQUESTS
+
+        if not preferences(db, owner).get("allow_model", True):
+            raise HTTPException(403, "Model routing is disabled in Settings.")
+        if model_requests(db, owner) >= MODEL_REQUESTS:
+            raise HTTPException(429, "Daily model request budget reached.")
+        audit(db, owner, "model.requested")
     trace.use_model = data.use_model
     if data.conversation_id:
         conversation = thread(db, owner, data.conversation_id)

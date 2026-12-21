@@ -1,8 +1,23 @@
 # Security model
 
+## Phase 12 review
+
+This is a code and configuration review with local regression tests. A public rollout still requires the [release gates](../phase-12-completion.md) and [operator controls](../operations.md).
+
+| Boundary | Enforced in this profile | Residual risk or operator check |
+| --- | --- | --- |
+| Session and browser | Hosted enrollment requires an operator terminal. Argon2, hashed opaque tokens, a 30-minute renewable window with an eight-hour ceiling, Secure/HttpOnly/Strict cookies, an exact origin and a required write header protect browser sessions. Hosted script nonces, frame denial, inert rendering and no-store responses reduce exposure. | Verify actual TLS, callback cookies and revocation in staging. Inline styles remain enabled. MFA, self-service recovery and identity verification are absent. |
+| Ownership and queries | Typed inputs, bound SQL values, owner predicates and transaction-local row policies protect private data. Runtime grants are restricted to mapped tables and schema version reads. Registry and version are read-only, audit rows are append/read only. | Users and sessions require lookup before owner context. The trusted API sets the owner. Do not expose SQL access or grant the runtime role to users. |
+| Files and deserialization | Size, format, parser limits and owner-scoped versions apply. Filenames are metadata. Parse document content as data. Stored originals and provider credentials use the server encryption key. | Searchable content and other records can be readable to database operators. Require volume and backup encryption, parser isolation and independent malware controls before accepting untrusted public uploads. Never load user-supplied model artifacts. |
+| Providers | Fixed callbacks, scoped OAuth flows and signed GitHub deliveries are independent of browser authentication. Compatible routing requires an operator-selected HTTPS host. Provider credentials stay on the server. | Restrict outbound DNS and traffic on the host. Host pinning alone cannot prevent private address resolution. Verify actual grants, webhook delivery, disconnect and rotation. |
+| Agents | Untrusted emails, pages and passages provide evidence only. A provider sees an opted-in instruction and returns typed routing hints with a 300-token output ceiling. Local authorization, registry settings, scope checks and approval state govern execution. | Review the instruction before opting in. A model response, workflow report or prepared handoff cannot prove an external effect. Reconcile uncertain actions at the provider before retrying. |
+| Availability and logging | Per-process rolling IP limits, per-owner model and library budgets, limited concurrency, SQL deadlines and bounded retries. Hosted request events contain method, status and duration. Errors avoid input echoes and SQL parameters. | Keep access logs off and restrict infrastructure logs. Test incident alerts and retention. Do not log URLs with callback codes, cookies, prompts, file content or request bodies. |
+
+Review [OWASP logging guidance](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) when connecting an external collector. Scan results apply only to the revisions, packages and rules tested.
+
 ## Local trust boundary
 
-Phase 11 supports separate accounts on a trusted computer. Keep all ports on loopback. Local registration is open. Do not expose the app on a shared network or through a tunnel.
+The local profile supports separate accounts on a trusted computer. Keep all ports on loopback. Local registration is open. Do not expose the app on a shared network or through a tunnel.
 
 ### Scheduled work and approvals
 
@@ -90,11 +105,11 @@ For a consequential operation, display the requesting agent, service, action, af
 
 This covers sending or forwarding messages, archiving or deleting mail, submitting applications, changing important calendar events, modifying files, pushing or merging code and deploying to production. Only explicitly reviewed Gmail sends and new primary calendar events have external executors.
 
-## Gates before hosting
+## Gates before expanding hosted access
 
-- Add verified identities, account recovery, TLS, OAuth state and PKCE, narrow redirect allowlists, key rotation, revocation and role enforcement. Keep secrets outside Git.
-- Separate migration and runtime privileges, cover remaining identity tables and test restoration and deletion. Protect object storage and encrypt backups.
-- Isolate parsers with CPU, memory, time and network limits. Add request deadlines, per-user rate limits, malware screening, upload quotas and dependency vulnerability checks.
+- Verify identity, recovery, TLS, callback allowlists, key rotation, revocation and role enforcement. Keep secrets outside Git.
+- Verify migration and runtime privileges on the managed database, cover remaining identity tables and rehearse full restoration and deletion. Encrypt backups.
+- Isolate parsers with CPU, memory, time and network limits. Verify deadlines, rate limits, screening, quotas and dependency scans under load.
 - Treat emails, web pages, retrieved text and model outputs as untrusted. Validate tool arguments and citations. Restrict outbound destinations and redirects, block private and metadata addresses, and recheck resolved addresses to prevent SSRF.
 - Test malicious instructions, missing citations, expired approvals, revoked credentials, provider outages and duplicate executions. Record redacted audit events with limited retention and alert on failures.
 

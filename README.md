@@ -7,7 +7,7 @@
 </h1>
 
 <p align="center">
-  <strong>Phase 11 · Workflows and scheduling</strong> &nbsp; / &nbsp; Next.js + FastAPI + PostgreSQL &nbsp; / &nbsp; No model key required
+  <strong>Phase 12 · Local verification and release preparation</strong> &nbsp; / &nbsp; Next.js + FastAPI + PostgreSQL &nbsp; / &nbsp; No model key required
 </p>
 <p align="center">
   <a href="#quick-start">Quick start</a> &nbsp; · &nbsp;
@@ -32,9 +32,17 @@ NEXUS AI is a personal workspace for students and early-career developers balanc
 
 **Start on Overview.** See what needs attention today, add a task with a deadline, or check how much study time you logged this week. Use **Ctrl K** or **⌘ K** to find a page or reopen a record. The briefing summarizes your own records using the date in your profile time zone.
 
-![Overview with priorities, upcoming deadlines, a seven-day study chart and account activity](docs/command-center.png)
+![Overview with worker health, workflows, approvals, indexed passages, projects and study activity](docs/system-desktop.png)
 
 *Screenshots use an isolated browser test account with example tasks and study sessions. A new account starts empty.*
+
+### Check the system
+
+Open **Overview → System health** to see which workers have checked in, what runs next, and whether a connection or resource limit needs attention. Follow the cards to review an approval, read the latest workflow report, inspect indexed files or update project progress. [Phone preview](docs/system-phone.png)
+
+In **Settings**, save the specialists that Assistant and workflows may use. Disabling one leaves its own workspace and sync schedule available. Disconnect an integration separately to remove its access. Optional model routing requires both permission and a per-request choice. **Usage and limits** shows recorded activity, with warnings on Overview at 80% of the document or model allowance. For schedules and in-app notifications, open **Workflows**.
+
+**Release status** · Tested locally. No staging or production deployment. Read the [audit](docs/phase-12-audit.md), [verification and blockers](docs/phase-12-completion.md) and [operator guide](docs/operations.md) before provisioning anything. The hosted profile keeps registration closed and stores documents in PostgreSQL.
 
 ## Workflows
 
@@ -234,14 +242,14 @@ NEXUS returns up to five excerpts with matched terms and PDF page numbers. A pas
 
 ## Quick start
 
-Use Python 3.13 and Docker Compose. For native development also install Node.js 24 with npm. Start at the repository root. The Phase 11 preview is local until its branch is published. For the base repository, clone it first.
+Use Python 3.13 and Docker Compose. For native development also install Node.js 24 with npm. Start at the repository root. Clone the repository to get the default branch.
 
 ```sh
 git clone https://github.com/manikantbindass/NEXUS-AI-Personal-Intelligence.git
 cd NEXUS-AI-Personal-Intelligence
 ```
 
-Use the local `codex/phase-11-workflow-engine` branch for this preview. If you already have Phase 2 through 10 installed, keep the same database and `.env` and follow the [upgrade instructions](docs/setup/local-development.md#phase-11-upgrade). For a fresh installation, generate a local `.env` **once**. The script refuses to replace an existing file. Keep its encryption key private and stable.
+For an existing installation, keep the same database and `.env` and follow the [upgrade instructions](docs/setup/local-development.md#phase-12-upgrade). For a fresh installation, generate a local `.env` **once**. The script refuses to replace an existing file. Keep its encryption key private and stable.
 
 ```sh
 python scripts/init_env.py
@@ -333,13 +341,13 @@ This tracks the project's setup on this branch. Unchecked items are optional or 
 - [ ] **05 · Check Drive access.** Use an available connector or plan a separate, narrowly scoped Drive API integration.
 - [ ] **06 · Configure [Codex Cloud](https://chatgpt.com/codex).** Select the repository, install dependencies, configure setup scripts and review network access.
 - [x] **07 · Run Phase 1.** Document the architecture, build the local Research Library and verify search in desktop and mobile layouts.
-- [ ] **08 · Prepare cloud services.** Choose database and hosting plans once storage and authentication are ready. Keep Redis local initially.
+- [ ] **08 · Prepare cloud services.** Verify separate hosts, PostgreSQL, backups and monitoring. The scheduler uses PostgreSQL leases.
 - [ ] **09 · Implement integrations.** Add one provider at a time using [Google OAuth](https://developers.google.com/identity/protocols/oauth2) where applicable. Test denied and revoked access.
 - [ ] **10 · Deploy and test.** Verify login, data isolation, approvals, scheduled jobs and recovery in staging before a production release.
 
 ## Student budget
 
-Phase 11 runs on local PostgreSQL without a paid model API or hosting plan. Check current limits before provisioning a service.
+Phase 12 runs on local PostgreSQL without a paid model API or hosting plan. Check current limits before provisioning a service.
 
 | Component | Start here | Revisit when |
 | --- | --- | --- |
@@ -357,6 +365,7 @@ The [workflow API](docs/workflows.md#api) starts at `/v1/workflows` and uses the
 | Endpoint | Contract |
 | --- | --- |
 | [`GET /health`](http://127.0.0.1:8015/health) | Returns `{"status":"ok"}` when the API is listening. |
+| [`GET /ready`](http://127.0.0.1:8015/ready) | Checks database access, schema revision and worker progress. The hosted profile requires seven fresh heartbeats. |
 | `POST /v1/auth/{register,login,refresh,logout,password}` | Register or sign in, rotate or revoke a session, or change a password. |
 | `GET / PUT /v1/profile` | Read the signed-in account or update its display name and IANA time zone. |
 | `/v1/tasks` and `/v1/tasks/{id}` | List, create, read, patch and delete owned tasks. |
@@ -415,7 +424,7 @@ Playwright starts both services, exercises the dashboard at desktop, tablet and 
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) before editing. Use a feature branch, include tests and documentation, and open a pull request with check results after approval. Phase 12 and deployment require separate approval.
+Read [AGENTS.md](AGENTS.md) before editing. Use a feature branch, include tests and documentation, and open a pull request with check results after approval. Publishing, merging and deploying require separate approval.
 
 <p align="center">
   <a href="#nexus-ai">Back to top ↑</a> &nbsp; · &nbsp;

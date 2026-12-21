@@ -15,9 +15,9 @@ from starlette.concurrency import run_in_threadpool
 
 from app.agents.research import DocumentError
 from app.auth import Active
-from app.config import CIPHER
+from app.config import CIPHER, LIBRARY_MB
 from app.database import DB, audit
-from app.models import IndexJob
+from app.models import IndexJob, UserProfile
 from app.models import KnowledgeChunk as Chunk
 from app.models import KnowledgeCollection as Collection
 from app.models import KnowledgeDocument as Doc
@@ -187,7 +187,16 @@ def enqueue(
 ) -> Json:
 
     digest = hashlib.sha256(content).hexdigest()
+    db.scalars(
+        select(UserProfile.id).where(UserProfile.owner_id == owner).with_for_update()
+    ).one()
     doc = owned(db, owner, replace, True) if replace else None
+    used = db.scalar(select(func.sum(Doc.size)).where(Doc.owner_id == owner)) or 0
+    if used - (doc.size if doc else 0) + len(content) > LIBRARY_MB * 1024 * 1024:
+        raise HTTPException(
+            413,
+            "Knowledge storage limit reached. Remove unused files or contact the operator.",
+        )
     if doc and doc.status in ("UPLOADED", "PROCESSING"):
         raise HTTPException(409, "Wait for indexing to finish.")
     if db.scalar(select(Doc.id).where(Doc.owner_id == owner, Doc.sha256 == digest)):

@@ -41,6 +41,8 @@ async def tick(owner: UUID) -> bool:
 
 
 async def worker(stop: asyncio.Event) -> None:
+    from app.operations import beat, signal
+
     try:
         interval = max(1, min(60, int(os.getenv("NEXUS_WORKFLOW_SECONDS", "5"))))
     except ValueError:
@@ -55,7 +57,9 @@ async def worker(stop: asyncio.Event) -> None:
                 try:
                     busy = await tick(owner) or busy
                 except Exception:
+                    signal("dispatch", True)
                     log.warning("workflow_poll_failed", extra={"stage": "dispatch"})
+            beat("scheduler")
         except Exception:
             log.warning("workflow_database_unavailable")
         try:

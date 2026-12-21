@@ -21,6 +21,9 @@ from .sync import next_run, synchronize
 
 
 def registry(db: Session, owner: UUID) -> list[AgentView]:
+    from app.access import disabled
+
+    denied = disabled(db, owner)
     linked = google.linked(db, owner)
     items = [
         AgentView.model_validate(a)
@@ -32,6 +35,8 @@ def registry(db: Session, owner: UUID) -> list[AgentView]:
             item.description = (
                 "Read synced Gmail summaries and prepare local responses."
             )
+        if item.key in denied:
+            item.enabled = False
     return items
 
 

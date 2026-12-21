@@ -1,0 +1,77 @@
+name: nexus-${NEXUS_ENV:?set the release environment}
+x-service: &service
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  pids_limit: 180
+  logging:
+    driver: local
+    options: { max-size: "10m", max-file: "3" }
+x-backend: &backend
+  build: ./backend
+  image: nexus-api:${RELEASE_SHA:?set an immutable revision}
+  environment:
+    NEXUS_ENV: ${NEXUS_ENV:?}
+    NEXUS_DOMAIN: ${NEXUS_DOMAIN:?}
+    COOKIE_SECURE: "true"
+    PGSSLROOTCERT: /etc/nexus/db-ca.crt
+    NEXUS_WORKFLOW_WORKER: "1"
+  volumes:
+    - ${NEXUS_CONFIG:?}/db-ca.crt:/etc/nexus/db-ca.crt:ro
+  read_only: true
+  tmpfs: ["/tmp:size=128m,mode=1777"]
+  mem_limit: 1536m
+services:
+  migrate:
+    <<: *backend
+    profiles: ["maintenance"]
+    env_file:
+      - path: ${NEXUS_CONFIG:?}/migration.env
+        format: raw
+    command: ["alembic", "upgrade", "head"]
+  api:
+    <<: [*backend, *service]
+    env_file:
+      - path: ${NEXUS_CONFIG:?}/runtime.env
+        format: raw
+    stop_grace_period: 100s
+    command: ["python","-m","uvicorn","app.main:app","--host","0.0.0.0","--port","8015","--no-access-log","--no-proxy-headers","--limit-concurrency","48","--timeout-graceful-shutdown","15"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://127.0.0.1:8015/ready',timeout=5)"]
+      interval: 15s
+      timeout: 6s
+      retries: 4
+      start_period: 90s
+  web:
+    <<: *service
+    build:
+      context: ./frontend
+      args: { NEXT_PUBLIC_NEXUS_HOSTED: "1" }
+    image: nexus-web:${RELEASE_SHA:?}
+    environment:
+      INTERNAL_API_URL: http://api:8015/v1
+      NEXT_PUBLIC_NEXUS_HOSTED: "1"
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+  edge:
+    <<: *service
+    image: caddy:2-alpine
+    cap_add: [NET_BIND_SERVICE]
+    mem_limit: 256m
+    ports: ["80:80","443:443"]
+    environment:
+      NEXUS_DOMAIN: ${NEXUS_DOMAIN:?}
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - edge-config:/config
+    depends_on:
+      api: {condition: service_healthy}
+      web: {condition: service_healthy}
+volumes:
+  certificates:
+  edge-config:

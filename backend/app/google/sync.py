@@ -255,22 +255,32 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     from app.developer.service import tick as monitor
     from app.knowledge.worker import worker as index_documents
+    from app.operations import beat, signal, workers
     from app.workflows.worker import worker as run_workflows
 
-    async def worker(poll: Callable[[], None]) -> None:
+    workers.clear()
+
+    async def worker(name: str, poll: Callable[[], None]) -> None:
         while not stop.is_set():
             try:
                 await asyncio.to_thread(poll)
-            except SQLAlchemyError:
-                pass
+                beat(name)
+            except Exception:
+                signal(name, True)
             try:
                 await asyncio.wait_for(stop.wait(), 60)
             except TimeoutError:
                 continue
 
     tasks = [
-        asyncio.create_task(worker(poll))
-        for poll in (tick, discovery.tick, scheduler.tick, finance.tick, monitor)
+        asyncio.create_task(worker(name, poll))
+        for name, poll in (
+            ("google", tick),
+            ("career", discovery.tick),
+            ("gate", scheduler.tick),
+            ("rbi", finance.tick),
+            ("github", monitor),
+        )
     ]
     tasks.append(asyncio.create_task(index_documents(stop)))
     if os.getenv("NEXUS_WORKFLOW_WORKER", "1") == "1":
@@ -279,4 +289,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         yield
     finally:
         stop.set()
-        await asyncio.gather(*tasks)
+        _, pending = await asyncio.wait(tasks, timeout=75)
+        for task in pending:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        workers.clear()

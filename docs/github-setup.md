@@ -2,6 +2,10 @@
 
 [Local setup](setup/local-development.md) · [Security model](security/security-model.md) · [Phase 10 report](phase-10-completion.md)
 
+## Hosted configuration
+
+Use a separate app per environment. Under the [hosted profile](operations.md), register `https://<domain>/v1/github/callback` and `https://<domain>/hooks/github`. Store app credentials and a distinct webhook secret in the API runtime file. Repeat read-only consent, repository selection, signature, revocation and disconnect checks on a dedicated test repository before enabling real data.
+
 ## Start locally
 
 Keep the existing root `.env` and back up the database and `INTEGRATION_KEY` separately. New installations can use `python scripts/init_env.py`. Stop the API, activate the backend environment and run `alembic upgrade head` and `alembic check` from backend. The expected revision is `0009`. The app works without GitHub. The original portfolio editor and coding tasks remain available in Developer Intelligence.

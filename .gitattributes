@@ -1,0 +1,4 @@
+infra/*.sh text eol=lf
+infra/Caddyfile text eol=lf
+infra/*.env.example text eol=lf
+.github/workflows/*.yml text eol=lf

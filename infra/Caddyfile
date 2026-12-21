@@ -1,0 +1,49 @@
+{
+	admin off
+	log default {
+		level ERROR
+		output discard
+	}
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 45s
+			idle 60s
+		}
+	}
+}
+
+{$NEXUS_DOMAIN} {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		X-Frame-Options "DENY"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+	request_body {
+		max_size 6MB
+	}
+	@api path /v1/* /health /ready /hooks/github
+	handle @api {
+		reverse_proxy api:8015 {
+			header_up X-Real-IP {remote_host}
+			transport http {
+				dial_timeout 5s
+				response_header_timeout 130s
+			}
+		}
+	}
+	handle /internal/* {
+		respond 404
+	}
+	handle {
+		reverse_proxy web:3000 {
+			header_up -X-Real-IP
+			transport http {
+				response_header_timeout 30s
+			}
+		}
+	}
+}

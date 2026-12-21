@@ -10,25 +10,27 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from app import auth, dashboard, guards, workspace
 from app.agents.research import DocumentError, SearchRequest, SearchResult
 from app.career.api import router as career_router
-from app.config import ORIGIN
+from app.config import ORIGIN, TRUSTED
 from app.coordinator import chat_router, dispatch
 from app.developer import api as developer
 from app.gate.api import router as gate_router
 from app.google import api, sync
 from app.knowledge.api import router as knowledge_router
+from app.operations import router as operations_router
 from app.rbi.api import router as finance_router
 from app.workflows.api import router as workflow_router
 
 MAX_BYTES = 5 * 1024 * 1024
 app = FastAPI(
     title="NEXUS AI",
-    version="0.11.0",
+    version="0.12.0",
     lifespan=sync.lifespan,
     docs_url=None,
     redoc_url=None,
     description="Send X-Nexus-Request: 1 on writes. Register or login to obtain the session cookie.",
 )
 guards.install(app)
+app.include_router(operations_router)
 app.include_router(auth.router)
 app.include_router(workflow_router)
 app.include_router(developer.router)
@@ -48,9 +50,7 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
     allow_headers=["Content-Type", "X-Filename", "X-Query", "X-Nexus-Request"],
 )
-app.add_middleware(
-    TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "api"]
-)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=TRUSTED)
 slots = anyio.CapacityLimiter(2)
 
 

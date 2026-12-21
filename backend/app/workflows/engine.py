@@ -122,6 +122,9 @@ def report(state: Json, indices: list[int] | None = None) -> str:
 
 
 def finish(db: Session, run: Run, state: Json, status: str, reason: str = "") -> None:
+    from app.operations import signal
+
+    signal("workflow", status == "FAILED")
     run.status = status
     run.lease = None
     run.finished = now()

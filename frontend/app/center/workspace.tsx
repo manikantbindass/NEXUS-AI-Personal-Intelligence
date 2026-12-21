@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { request, type Profile } from "../api";
 import Account from "./account";
+import {SystemSettings} from "./system";
 import { clock, dayOffset, eventLabel, matches, pretty, useCenter, type EventRow } from "./data";
 import { Empty, Filter, Offline, Panel, Search, Status, Title } from "./ui";
 
@@ -264,13 +265,14 @@ export function Audit() {
   );
 }
 
-export function Settings({ update }: { update: (user: Profile) => void }) {
+export function Settings({ update }: { update: (user: Profile) => Promise<void> }) {
   const { user, data, run, busy } = useCenter();
   const p = data.preferences;
   const [saved, setSaved] = useState(false);
   return (
     <div className="stack">
       <Title name="Settings" description="Manage your profile, account and workspace." />
+        <SystemSettings/>
       <GoogleSettings />
       <CareerSettings />
       <Account user={user} update={update} />

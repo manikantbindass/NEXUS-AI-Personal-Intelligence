@@ -34,6 +34,7 @@ from app.models import (
 )
 from app.rbi.service import alert_count
 from app.schemas import AgentView, ApprovalView, Input, Name, Output, TaskView, Title
+from app.status import summary
 from app.workspace import approval_view, missing
 
 router = APIRouter(prefix="/v1/dashboard", tags=["Command center"])
@@ -52,6 +53,12 @@ Keywords = Annotated[str, Field(max_length=500)]
 
 
 class Preferences(Input):
+    disabled_agents: list[
+        Literal[
+            "career", "gate", "rbi", "research", "productivity", "developer", "email"
+        ]
+    ] = Field(default_factory=list, max_length=7)
+    allow_model: bool = Field(default=True, strict=True)
     theme: Literal["dark", "light"] = "dark"
     deadlines: bool = True
     approvals: bool = True
@@ -155,6 +162,7 @@ class Report(Identified):
 
 
 class Dashboard(Output):
+    system: dict[str, object]
     github_connected: bool
     github_alerts: int
     workflow_alerts: int
@@ -216,6 +224,7 @@ def overview(db: DB, active: Active) -> Dashboard:
         dict(
             today=now().astimezone(ZoneInfo(account.timezone)).date(),
             preferences=account.preferences,
+            system=summary(db, active.owner_id),
             jobs=list(
                 db.scalars(
                     select(Opportunity)
@@ -270,7 +279,18 @@ def overview(db: DB, active: Active) -> Dashboard:
 
 @router.put("/preferences")
 def preferences(data: Preferences, db: DB, active: Active) -> Preferences:
-    profile(db, active).preferences = data.model_dump()
+    changes = data.model_dump(exclude_unset=True)
+    permissions = {"disabled_agents", "allow_model"}
+    if changes.keys() & permissions and changes.keys() - permissions:
+        raise HTTPException(409, "Refresh and save permission changes separately.")
+    row = db.scalars(
+        select(UserProfile)
+        .where(UserProfile.owner_id == active.owner_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    ).one()
+    data = Preferences.model_validate({**row.preferences, **changes})
+    row.preferences = data.model_dump()
     audit(db, active.owner_id, "preferences.updated")
     db.commit()
     return data

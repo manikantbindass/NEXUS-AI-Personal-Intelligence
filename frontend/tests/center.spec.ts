@@ -15,6 +15,8 @@ async function capture(page: Page, name: string) {
 test("commands, filters, preferences and responsive navigation", async ({ page }) => {
   await signUp(page);
   const desktop = test.info().project.name === "desktop";
+  await expect(page.getByRole("heading",{name:"System health"})).toBeVisible();
+  if(process.env.CAPTURE_RELEASE)await page.screenshot({path:"../docs/system-"+test.info().project.name+".png",fullPage:true});
   if (desktop) {
     await page.getByRole("button", { name: "Collapse sidebar" }).click();
     await page.getByRole("button", { name: "Expand sidebar" }).click();
@@ -62,6 +64,9 @@ test("commands, filters, preferences and responsive navigation", async ({ page }
   await page.getByRole("button", { name: "Week", exact: true }).click();
   await expect(page.locator(".day")).toHaveCount(7);
   await navigate(page, "Settings");
+  await page.getByLabel("Allow optional model routing").uncheck();
+  await page.getByRole("button",{name:"Save permissions"}).click();
+  await expect(page.getByText("Permissions saved.")).toBeVisible();
   await page.getByLabel("Daily study target").fill("90");
   await page.getByRole("button", { name: "Save preferences" }).click();
   await expect(page.getByText("Preferences saved.")).toBeVisible();
@@ -70,6 +75,7 @@ test("commands, filters, preferences and responsive navigation", async ({ page }
   await page.reload();
   await expect(page.locator(".center.light")).toBeVisible();
   await expect(page.getByLabel("Daily study target")).toHaveValue("90");
+  await expect(page.getByLabel("Allow optional model routing")).not.toBeChecked();
   if (desktop) await page.setViewportSize({ width: 820, height: 1080 });
   for (const name of [
     "Audit Logs",

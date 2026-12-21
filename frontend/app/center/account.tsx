@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from "react";
 import { KeyRound, UserRound } from "lucide-react";
 import { request, type Profile } from "../api";
-export default function Account({ user, update }: { user: Profile; update: (user: Profile) => void }) {
+export default function Account({ user, update }: { user: Profile; update: (user: Profile) => Promise<void> }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -18,7 +18,7 @@ export default function Account({ user, update }: { user: Profile; update: (user
         path === "/profile" ? "PUT" : "POST",
         Object.fromEntries(new FormData(form)),
       );
-      update(result);
+      await update(result);
       if (path === "/auth/password") form.reset();
       setMessage(success);
     } catch (e) {

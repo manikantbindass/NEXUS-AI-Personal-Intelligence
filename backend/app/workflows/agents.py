@@ -126,6 +126,10 @@ def career(db: Session, owner: UUID, node: Node, seen: list[str]) -> Output:
 
 
 def commit_boards(db: Session, owner: UUID, out: Output) -> None:
+    from app.access import disabled
+
+    if "career" in disabled(db, owner):
+        raise PermissionError
     state = service.state_for(db, owner, True)
     boards = Settings.model_validate_json(state.settings).boards
     if {b.key for b in boards} != set(out.boards):
@@ -226,7 +230,11 @@ def execute(
             "rbi.study",
             "productivity.summary",
         ):
-            if not db.scalar(select(Agent.enabled).where(Agent.key == agent)):
+            from app.access import disabled
+
+            if agent in disabled(db, owner) or not db.scalar(
+                select(Agent.enabled).where(Agent.key == agent)
+            ):
                 raise PermissionError
             if agent == "career":
                 return career(db, owner, node, seen)

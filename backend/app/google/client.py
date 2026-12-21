@@ -11,9 +11,10 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.config import PUBLIC_API
 from app.models import GoogleState, Integration
 
-CALLBACK = "http://127.0.0.1:8015/v1/google/callback"
+CALLBACK = PUBLIC_API + "/v1/google/callback"
 TOKEN = "https://oauth2.googleapis.com/token"
 REVOKE = "https://oauth2.googleapis.com/revoke"
 GMAIL = "https://gmail.googleapis.com/gmail/v1/users/me"
@@ -102,6 +103,11 @@ def request(
             ) as response,
         ):
             status = response.status_code
+            from app.operations import signal
+
+            signal("google_api", status >= 500)
+            if status in (401, 403):
+                signal("google_access", True)
             if status == 429:
                 raise HTTPException(429, "Google rate limit reached. Try again later.")
             if status == 404:

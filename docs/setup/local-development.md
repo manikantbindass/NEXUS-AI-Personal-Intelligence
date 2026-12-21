@@ -2,6 +2,12 @@
 
 [README](../../README.md) · [Architecture](../architecture/system-design.md) · [Security](../security/security-model.md)
 
+## Phase 12 upgrade
+
+Keep your existing local database, encryption key and environment file. Back up before upgrading. Follow the [Phase 11 steps](#phase-11-upgrade) for older installations. The schema remains at 0010. Run `alembic upgrade head` and `alembic check` from the activated backend, then rebuild the frontend and restart both services. For Compose, use `docker compose up --build`. The new limits default to the values in [.env.example](../../.env.example). Leave hosted settings unset on loopback.
+
+Check `http://127.0.0.1:8015/health` and `http://127.0.0.1:8015/ready`. Sign in at `http://127.0.0.1:3001` and check Overview. After a hosted frontend smoke test, unset `NEXT_PUBLIC_NEXUS_HOSTED` and rebuild before using local registration. See [operations](../operations.md) for separate hosted instructions.
+
 ## Choose one database
 
 From the root, run `python scripts/init_env.py` once. This uses only the Python standard library and fills the blank values in [.env.example](../../.env.example). The generated root `.env` stays outside Git and both Docker build contexts. Keep its contents out of screenshots, command history and logs.
