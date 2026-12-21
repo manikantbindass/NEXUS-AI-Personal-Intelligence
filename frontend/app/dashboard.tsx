@@ -69,6 +69,22 @@ export default function Dashboard({ initial }: { initial: Profile }) {
   }, [drawer]);
   const version = useRef(0);
   const writing = useRef(false);
+  useEffect(() => {
+    if (!data?.system.serverless) return;
+    let checking=false;
+    const tick=async()=>{
+      if (checking||document.hidden)return;
+      checking=true;
+      try{await request("/maintenance/tick","POST");}
+      catch{setError("Background check delayed. Open Workflows to check the last run.");}
+      finally{checking=false;}
+    };
+    const start=setTimeout(tick,1500);
+    const timer=setInterval(tick,60000);
+    window.addEventListener("nexus:tick",tick);
+    window.addEventListener("nexus:workflows",tick);
+    return ()=>{clearTimeout(start);clearInterval(timer);window.removeEventListener("nexus:tick",tick);window.removeEventListener("nexus:workflows",tick);};
+  },[data?.system.serverless]);
 
   async function load() {
     const id = ++version.current;

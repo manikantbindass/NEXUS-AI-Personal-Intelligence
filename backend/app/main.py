@@ -7,10 +7,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app import auth, dashboard, guards, workspace
+from app import auth, dashboard, guards, identity, workspace
 from app.agents.research import DocumentError, SearchRequest, SearchResult
 from app.career.api import router as career_router
-from app.config import ORIGIN, TRUSTED
+from app.config import ORIGIN, SERVERLESS, TRUSTED
 from app.coordinator import chat_router, dispatch
 from app.developer import api as developer
 from app.gate.api import router as gate_router
@@ -32,6 +32,11 @@ app = FastAPI(
 guards.install(app)
 app.include_router(operations_router)
 app.include_router(auth.router)
+app.include_router(identity.router)
+if SERVERLESS:
+    from app import serverless
+
+    app.include_router(serverless.router)
 app.include_router(workflow_router)
 app.include_router(developer.router)
 app.include_router(developer.hooks)
@@ -48,7 +53,13 @@ app.add_middleware(
     allow_origins=[ORIGIN],
     allow_credentials=True,
     allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
-    allow_headers=["Content-Type", "X-Filename", "X-Query", "X-Nexus-Request"],
+    allow_headers=[
+        "Content-Type",
+        "X-Filename",
+        "X-Query",
+        "X-Nexus-Request",
+        "X-Nexus-Delete",
+    ],
 )
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=TRUSTED)
 slots = anyio.CapacityLimiter(2)

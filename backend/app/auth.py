@@ -8,7 +8,7 @@ from uuid import UUID
 
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
-from fastapi import APIRouter, Depends, HTTPException, Response, Security
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, Security
 from fastapi.security import APIKeyCookie
 from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
@@ -41,7 +41,9 @@ def verify(encoded: str, password: str) -> bool:
         return False
 
 
-def current(db: DB, token: Annotated[str | None, Security(cookie)]) -> LoginSession:
+def current(
+    request: Request, db: DB, token: Annotated[str | None, Security(cookie)]
+) -> LoginSession:
     if token:
         active = db.scalar(
             select(LoginSession).where(LoginSession.digest == digest(token))
@@ -49,6 +51,16 @@ def current(db: DB, token: Annotated[str | None, Security(cookie)]) -> LoginSess
         if active:
             set_owner(db, active.owner_id)
             if min(active.expires_at, active.absolute_expiry) > now():
+                if (
+                    request.method not in ("GET", "HEAD")
+                    and request.url.path
+                    not in {"/v1/auth/logout", "/v1/auth/refresh", "/v1/auth/password"}
+                    and db.scalar(select(User.role).where(User.id == active.owner_id))
+                    != "owner"
+                ):
+                    audit(db, active.owner_id, "role.denied")
+                    db.commit()
+                    raise HTTPException(403, "Read-only account.")
                 return active
             db.delete(active)
             audit(db, active.owner_id, "session.expired")

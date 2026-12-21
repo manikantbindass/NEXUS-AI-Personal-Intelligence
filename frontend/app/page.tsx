@@ -2,16 +2,18 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { API, hosted } from "./api";
 import Dashboard from "./dashboard";
+import { upstream } from "./server-api";
 
 export default async function Home() {
   const token = (await cookies()).get("nexus_session")?.value;
   if (!token || !/^[\w-]{43}$/.test(token)) redirect("/login");
-  const origin = process.env.INTERNAL_API_URL || API;
-  if (hosted && origin !== "http://api:8015/v1") throw Error("Invalid internal API configuration");
-  const signal = AbortSignal.timeout(8000);
+  const remote = hosted && process.env.NEXUS_API_HOST ? upstream() : null;
+  const origin = remote ? remote.base + "/v1" : process.env.INTERNAL_API_URL || API;
+  if (hosted && !remote && origin !== "http://api:8015/v1") throw Error("Invalid internal API configuration");
+  const signal = AbortSignal.timeout(remote ? 25000 : 8000);
   const readProfile = () =>
     fetch(origin + "/profile", {
-      headers: { Cookie: "nexus_session=" + token },
+      headers: { Cookie: "nexus_session=" + token, ...(remote ? {"X-Nexus-Gateway":remote.gateway} : {}) },
       cache: "no-store",
       signal,
       redirect: "error",

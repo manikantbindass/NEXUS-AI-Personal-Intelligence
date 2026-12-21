@@ -27,14 +27,14 @@ def test_migration_tables_and_rls() -> None:
         assert set(inspect(conn).get_table_names()) == set(Base.metadata.tables) | {
             "alembic_version"
         }
-        assert conn.scalar(text("select version_num from alembic_version")) == "0010"
+        assert conn.scalar(text("select version_num from alembic_version")) == "0011"
         assert (
             conn.scalar(
                 text(
                     "select count(*) from pg_class where relnamespace=current_schema()::regnamespace and relrowsecurity and relforcerowsecurity"
                 )
             )
-            == 39
+            == 40
         )
 
 

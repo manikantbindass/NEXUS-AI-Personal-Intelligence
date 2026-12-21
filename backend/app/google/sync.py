@@ -248,6 +248,11 @@ def tick() -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    from app.config import SERVERLESS
+
+    if SERVERLESS:
+        yield
+        return
     stop = asyncio.Event()
 
     import os

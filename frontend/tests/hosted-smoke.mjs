@@ -30,6 +30,8 @@ try {
   assert.notEqual(policies[0], policies[1]);
   browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL });
   const page = await browser.newPage();
+  // This loopback test runs Next alone with no API or external identity broker.
+  await page.route("**/v1/auth/identity", (route) => route.fulfill({ json: { enabled: [] } }));
   const errors = [];
   page.on("pageerror", () => errors.push("script"));
   page.on("console", (m) => {

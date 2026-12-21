@@ -56,8 +56,19 @@ class Owned(Record):
 
 class User(Record):
     __tablename__ = "users"
+    __table_args__ = (
+        CheckConstraint("role IN ('owner','viewer')", name="valid_account_role"),
+    )
+    role: Mapped[str] = mapped_column(String(12), server_default="owner")
     email: Mapped[str] = mapped_column(String(254), unique=True)
     password_hash: Mapped[str]
+
+
+class LoginIdentity(Owned):
+    __tablename__ = "login_identities"
+    __table_args__ = (UniqueConstraint("owner_id", "provider"),)
+    provider: Mapped[str] = mapped_column(String(24))
+    fingerprint: Mapped[str] = mapped_column(String(64), unique=True)
 
 
 class UserProfile(Owned):

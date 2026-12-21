@@ -11,6 +11,13 @@ client_secret*.json
 credentials.json
 token.json
 .venv/
+.vercel/
+*.jks
+*.p12
+*.keystore
+*.apk
+*.idsig
+android/build/
 __pycache__/
 *.py[cod]
 .*_cache/
