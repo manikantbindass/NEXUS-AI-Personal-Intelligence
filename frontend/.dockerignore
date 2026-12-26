@@ -1,5 +1,9 @@
 *
 !app/
+!public/
+public/*
+!public/nexus-tour.mp4
+!public/tour-cover.webp
 !package.json
 !package-lock.json
 !tsconfig.json
