@@ -4,7 +4,9 @@
 
 The [web workspace](https://nexus-ai-manikant.vercel.app/login) requires an invitation for the first account. The Android companion shares this workspace. Installing it grants no account or access to data.
 
-The operator generates a random 32-byte invitation as 64 lowercase hexadecimal characters and sets only the SHA-256 digest of that text in the API's `NEXUS_ENROLLMENT_HASH`. Open the private login URL with the fragment `#enroll=<invitation>` on a trusted device. Do not send it in chat or paste it into an issue. The login page clears the fragment and asks for a display name, email and password. The API serializes activation and refuses reuse once a user exists. Remove the hash from the API configuration after activation and redeploy the API. Use email and password for subsequent sign-ins. There is no email delivery or recovery service.
+The operator generates a random 32-byte invitation as 64 lowercase hexadecimal characters and sets only the SHA-256 digest of that text in the API's `NEXUS_ENROLLMENT_HASH`. Open the private login URL with the fragment `#enroll=<invitation>` on a trusted device. Do not send it in chat or paste it into an issue. The login page clears the fragment and asks for a display name, email and password. The API serializes activation and refuses reuse once an owner exists. A temporary viewer does not consume the invitation. Remove the hash from the API configuration after activation and redeploy the API. Use email and password for subsequent sign-ins. There is no email delivery or recovery service.
+
+Revision 0012 adds a nullable UTC deadline in `users.access_expires_at`. Existing accounts retain their access. Use a separate viewer with a deadline for a time-limited demo. A session cannot extend past that deadline. Expiry blocks access and leaves the records intact.
 
 ## Optional sign-in methods
 
@@ -16,9 +18,24 @@ Set up a confidential Auth0 web application with the callback `https://nexus-ai-
 | github | github |
 | facebook | facebook (Meta) |
 | linkedin | linkedin |
-| sms | sms (requires a delivery provider and may incur fees) |
+| sms | Leave disabled for free deployments. SMS delivery requires a separate provider. |
 
-Sign in by email, open Settings, confirm your password and link each identity you own. The authorization code flow uses [PKCE with a client secret](https://support.auth0.com/center/s/article/Combining-PKCE-and-a-Client-Secret-for-Auth0-Applications). Only the issuer and subject fingerprint is stored. No accounts are automatically created or linked by matching email. Removing a method invalidates other sessions. Workspace mail, calendar and GitHub grants are separate. The beta deployment has no external sign-in providers enabled.
+### Phone verification with Telegram
+
+Use a dedicated bot and follow [Telegram Login](https://core.telegram.org/bots/telegram-login). In the verified BotFather mini app, open **Login Widget**, enable OpenID Connect and choose RS256.
+
+| Telegram setting | Exact value for the hosted workspace |
+| --- | --- |
+| Redirect URI | `https://nexus-ai-manikant.vercel.app/v1/auth/identity/telegram/callback` |
+| Trusted origin | `https://nexus-ai-manikant.vercel.app` |
+
+Save and reopen the panel to confirm both entries. Set `TELEGRAM_LOGIN_CLIENT_ID` and `TELEGRAM_LOGIN_CLIENT_SECRET` in the production API secret store only. Never supply the messaging bot token. Both variables enable the method on the next API deployment. Telegram requests consent for the verified phone number. NEXUS keeps a keyed fingerprint of the issuer, client, Telegram account and number. It discards the phone number and provider tokens.
+
+### Verify each method
+
+1. Check `GET /v1/auth/identity` for enabled methods. This checks configuration only.
+2. Sign in as the owner by email, open Settings, confirm your password and link one identity. The authorization code flow uses [PKCE with a client secret](https://support.auth0.com/center/s/article/Combining-PKCE-and-a-Client-Secret-for-Auth0-Applications). Matching email addresses never create or link accounts automatically.
+3. In a private window, verify cancellation returns to login without a session. Complete a fresh sign-in and confirm the same owner workspace opens. Repeat for each provider. Removing a method invalidates other sessions. Workspace mail, calendar and GitHub grants are separate.
 
 ## Hosting and recovery
 

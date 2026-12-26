@@ -1,5 +1,7 @@
 export type Profile = {
   id: string;
+  role: "owner" | "viewer";
+  access_expires_at: string | null;
   email: string;
   display_name: string;
   timezone: string;

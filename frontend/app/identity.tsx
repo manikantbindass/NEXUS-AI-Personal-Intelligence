@@ -10,7 +10,8 @@ const labels: Record<string, string> = {
   github: "GitHub",
   facebook: "Meta (Facebook)",
   linkedin: "LinkedIn",
-  sms: "Phone number",
+  sms: "Phone number via SMS",
+  telegram: "Phone number via Telegram",
 };
 
 export default function Identities({ settings = false }: { settings?: boolean }) {
@@ -48,7 +49,11 @@ export default function Identities({ settings = false }: { settings?: boolean })
         setStatus("Sign-in method removed.");
       } else {
         const url = new URL(result.url);
-        if (url.protocol !== "https:" || !url.hostname.endsWith(".auth0.com"))
+        const expected =
+          provider === "telegram"
+            ? url.origin === "https://oauth.telegram.org" && url.pathname === "/auth"
+            : url.hostname.endsWith(".auth0.com") && url.pathname === "/authorize";
+        if (!expected || url.protocol !== "https:" || url.port || url.username || url.password)
           throw Error("Unexpected provider.");
         window.location.assign(url.href);
       }
@@ -95,12 +100,18 @@ export default function Identities({ settings = false }: { settings?: boolean })
               disabled={busy || (settings && !password)}
               onClick={() => act(k)}
             >
-              {k === "sms" ? <Smartphone size={16} /> : <Link2 size={16} />}
+              {k === "sms" || k === "telegram" ? <Smartphone size={16} /> : <Link2 size={16} />}
               {settings ? (links?.linked?.includes(k) ? "Unlink " : "Link ") : "Continue with "}
               {labels[k]} <ArrowUpRight size={15} />
             </button>
           ))}
         </div>
+      )}
+      {methods.includes("telegram") && (
+        <p className="muted text-sm mt-2">
+          Telegram will ask to share your verified phone number. NEXUS saves only a fingerprint tied
+          to that number and Telegram account.
+        </p>
       )}
       {settings && (
         <p className="muted text-sm mt-2">

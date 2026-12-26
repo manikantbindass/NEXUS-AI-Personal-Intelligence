@@ -11,6 +11,7 @@ from urllib.parse import urlencode
 from uuid import UUID
 
 import httpx
+import jwt
 from cryptography.fernet import InvalidToken
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
@@ -18,14 +19,14 @@ from pydantic import SecretStr
 from sqlalchemy import delete, select, text
 from sqlalchemy.exc import IntegrityError
 
-from app import auth
+from app import auth, telegram_login
 from app.config import CIPHER, ORIGIN, PUBLIC_API, SECURE_COOKIE
 from app.database import DB, audit, set_owner
 from app.models import LoginIdentity, LoginSession, User
 from app.schemas import Input, Profile, Register
 
 router = APIRouter(prefix="/v1/auth", tags=["Sign in"])
-Provider = Literal["google", "github", "facebook", "linkedin", "sms"]
+Provider = Literal["google", "github", "facebook", "linkedin", "sms", "telegram"]
 CONNECTIONS = {
     "google": "google-oauth2",
     "github": "github",
@@ -51,7 +52,7 @@ def activate(data: Activation, db: DB, response: Response) -> Profile:
         db.commit()
         raise HTTPException(403, "Invalid or used invitation.")
     db.execute(text("SELECT pg_advisory_xact_lock(11833922)"))
-    if db.scalar(select(User.id).limit(1)):
+    if db.scalar(select(User.id).where(User.role == "owner").limit(1)):
         raise HTTPException(403, "Invalid or used invitation.")
     return auth.create_account(data, db, response)
 
@@ -74,8 +75,11 @@ def issuer() -> str:
 
 
 def options() -> list[str]:
-    enabled = os.getenv("AUTH0_CONNECTIONS", "").split(",")
-    return [k for k in CONNECTIONS if k in enabled] if issuer() else []
+    enabled = {k.strip() for k in os.getenv("AUTH0_CONNECTIONS", "").split(",")}
+    result = [k for k in CONNECTIONS if k in enabled] if issuer() else []
+    if telegram_login.client_id():
+        result.append("telegram")
+    return result
 
 
 @router.get("/identity")
@@ -102,12 +106,21 @@ def begin(provider: str, response: Response, session: str = "") -> dict[str, str
         raise HTTPException(503, "This sign-in method is not configured.")
     verifier = token_urlsafe(48)
     state = token_urlsafe(32)
+    telegram = provider == "telegram"
+    callback_path = telegram_login.CALLBACK if telegram else CALLBACK
+    client_id = (
+        telegram_login.client_id() if telegram else os.environ["AUTH0_CLIENT_ID"]
+    )
+    base = telegram_login.ISSUER if telegram else issuer()
+    nonce = token_urlsafe(32)
     proof = dict(
         state=state,
         provider=provider,
         verifier=verifier,
         session=session,
-        issuer=issuer(),
+        issuer=base,
+        client_id=client_id,
+        nonce=nonce,
     )
     response.set_cookie(
         COOKIE,
@@ -116,16 +129,19 @@ def begin(provider: str, response: Response, session: str = "") -> dict[str, str
         httponly=True,
         secure=SECURE_COOKIE,
         samesite="lax",
-        path=CALLBACK,
+        path=callback_path,
     )
     query = urlencode(
         dict(
-            client_id=os.environ["AUTH0_CLIENT_ID"],
-            redirect_uri=PUBLIC_API + CALLBACK,
+            client_id=client_id,
+            redirect_uri=PUBLIC_API + callback_path,
             response_type="code",
-            scope="openid",
-            connection=CONNECTIONS[provider],
-            prompt="login",
+            scope="openid phone" if telegram else "openid",
+            **(
+                {"nonce": nonce}
+                if telegram
+                else {"connection": CONNECTIONS[provider], "prompt": "login"}
+            ),
             state=state,
             code_challenge=urlsafe_b64encode(sha256(verifier.encode()).digest())
             .decode()
@@ -133,7 +149,7 @@ def begin(provider: str, response: Response, session: str = "") -> dict[str, str
             code_challenge_method="S256",
         )
     )
-    return {"url": issuer() + "/authorize?" + query}
+    return {"url": base + ("/auth?" if telegram else "/authorize?") + query}
 
 
 @router.post("/identity/start")
@@ -192,6 +208,14 @@ def exchange(provider: str, code: str, verifier: str) -> str:
         )
         response.raise_for_status()
         token = response.json()["access_token"]
+        if (
+            not isinstance(token, str)
+            or not token
+            or len(token) > 16384
+            or not token.isascii()
+            or not token.isprintable()
+        ):
+            raise ValueError
         info = client.get(
             base + "/userinfo", headers={"Authorization": "Bearer " + token}
         )
@@ -200,6 +224,7 @@ def exchange(provider: str, code: str, verifier: str) -> str:
     if (
         not isinstance(subject, str)
         or not subject.startswith(CONNECTIONS[provider] + "|")
+        or not subject.partition("|")[2].strip()
         or len(subject) > 512
     ):
         raise ValueError
@@ -207,10 +232,18 @@ def exchange(provider: str, code: str, verifier: str) -> str:
 
 
 @router.get("/identity/callback", response_model=None)
+@router.get("/identity/telegram/callback", response_model=None)
 def callback(request: Request, db: DB, state: str = "", code: str = "") -> Response:
     response = RedirectResponse(ORIGIN + "/login?identity=failed", 303)
+    telegram = request.url.path == telegram_login.CALLBACK
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Referrer-Policy"] = "no-referrer"
     response.delete_cookie(
-        COOKIE, path=CALLBACK, secure=SECURE_COOKIE, httponly=True, samesite="lax"
+        COOKIE,
+        path=request.url.path,
+        secure=SECURE_COOKIE,
+        httponly=True,
+        samesite="lax",
     )
     try:
         proof = json.loads(
@@ -219,13 +252,30 @@ def callback(request: Request, db: DB, state: str = "", code: str = "") -> Respo
         provider = proof["provider"]
         if (
             provider not in options()
-            or proof["issuer"] != issuer()
+            or (provider == "telegram") != telegram
+            or proof["issuer"] != (telegram_login.ISSUER if telegram else issuer())
+            or proof["client_id"]
+            != (
+                telegram_login.client_id() if telegram else os.getenv("AUTH0_CLIENT_ID")
+            )
+            or "error" in request.query_params
+            or len(request.query_params.getlist("code")) != 1
+            or len(request.query_params.getlist("state")) != 1
             or not code
             or len(code) > 2048
             or not compare_digest(state.encode(), proof["state"].encode())
         ):
             raise ValueError
-        fingerprint = exchange(provider, code, proof["verifier"])
+        fingerprint = (
+            telegram_login.exchange(
+                code,
+                proof["verifier"],
+                proof["nonce"],
+                PUBLIC_API + telegram_login.CALLBACK,
+            )
+            if telegram
+            else exchange(provider, code, proof["verifier"])
+        )
         if proof["session"]:
             session = db.scalar(
                 select(LoginSession)
@@ -271,6 +321,7 @@ def callback(request: Request, db: DB, state: str = "", code: str = "") -> Respo
             response.headers["location"] = ORIGIN + "/login?identity=ok"
     except (
         InvalidToken,
+        jwt.PyJWTError,
         ValueError,
         KeyError,
         TypeError,

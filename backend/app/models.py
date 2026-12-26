@@ -60,6 +60,7 @@ class User(Record):
         CheckConstraint("role IN ('owner','viewer')", name="valid_account_role"),
     )
     role: Mapped[str] = mapped_column(String(12), server_default="owner")
+    access_expires_at: Mapped[datetime | None]
     email: Mapped[str] = mapped_column(String(254), unique=True)
     password_hash: Mapped[str]
 

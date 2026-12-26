@@ -74,7 +74,7 @@ def probe() -> bool:
             return bool(
                 db.scalar(
                     text(
-                        "SELECT version_num='0011' AND NOT (rolsuper OR rolbypassrls) FROM alembic_version,pg_roles WHERE rolname=current_user"
+                        "SELECT version_num='0012' AND NOT (rolsuper OR rolbypassrls) FROM alembic_version,pg_roles WHERE rolname=current_user"
                     )
                 )
             )

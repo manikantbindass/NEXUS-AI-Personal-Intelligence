@@ -45,18 +45,25 @@ def current(
     request: Request, db: DB, token: Annotated[str | None, Security(cookie)]
 ) -> LoginSession:
     if token:
-        active = db.scalar(
-            select(LoginSession).where(LoginSession.digest == digest(token))
-        )
-        if active:
+        row = db.execute(
+            select(LoginSession, User.role, User.access_expires_at)
+            .join(User, User.id == LoginSession.owner_id)
+            .where(
+                LoginSession.digest == digest(token),
+                User.access_expires_at.is_(None) | (User.access_expires_at > now()),
+            )
+        ).one_or_none()
+        if row:
+            active, role, deadline = row._tuple()
             set_owner(db, active.owner_id)
             if min(active.expires_at, active.absolute_expiry) > now():
                 if (
                     request.method not in ("GET", "HEAD")
-                    and request.url.path
-                    not in {"/v1/auth/logout", "/v1/auth/refresh", "/v1/auth/password"}
-                    and db.scalar(select(User.role).where(User.id == active.owner_id))
-                    != "owner"
+                    and request.url.path not in {"/v1/auth/logout", "/v1/auth/refresh"}
+                    and role != "owner"
+                    and not (
+                        request.url.path == "/v1/auth/password" and deadline is None
+                    )
                 ):
                     audit(db, active.owner_id, "role.denied")
                     db.commit()
@@ -95,6 +102,8 @@ def view(db: DB, active: LoginSession) -> Profile:
     ).one()
     return Profile(
         id=user.id,
+        role=user.role,
+        access_expires_at=user.access_expires_at,
         email=user.email,
         display_name=details.display_name,
         timezone=details.timezone,
@@ -105,7 +114,15 @@ def view(db: DB, active: LoginSession) -> Profile:
 
 def start_session(db: DB, response: Response, owner: UUID, event: str) -> Profile:
     set_owner(db, owner)
-    active = LoginSession(owner_id=owner, absolute_expiry=now() + LIFETIME)
+    deadline = db.scalar(select(User.access_expires_at).where(User.id == owner))
+    if deadline and deadline <= now():
+        audit(db, owner, "login.expired")
+        db.commit()
+        raise HTTPException(401, "Invalid email or password.")
+    ceiling = now() + LIFETIME
+    active = LoginSession(
+        owner_id=owner, absolute_expiry=min(ceiling, deadline) if deadline else ceiling
+    )
     rotate(response, active)
     db.add(active)
     audit(db, owner, event)

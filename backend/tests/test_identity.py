@@ -7,11 +7,12 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import text
+from sqlalchemy import insert, text
 from sqlalchemy.orm import Session
 
 from app import auth, database, guards, identity
 from app.main import app
+from app.models import User
 from tests.conftest import browser, register
 
 
@@ -55,6 +56,13 @@ def test_private_enrollment(monkeypatch: pytest.MonkeyPatch) -> None:
 
         app.dependency_overrides[database.session] = isolated_db
         try:
+            conn.execute(
+                insert(User).values(
+                    email="demo@example.com",
+                    role="viewer",
+                    password_hash=auth.dummy_hash,
+                )
+            )
             url = "/v1/auth/activate"
             assert (
                 client.post(url, json={**data, "invitation": token_hex(32)}).status_code
@@ -71,6 +79,49 @@ def test_private_enrollment(monkeypatch: pytest.MonkeyPatch) -> None:
         finally:
             app.dependency_overrides.pop(database.session)
             transaction.rollback()
+
+
+def test_temporary_viewer() -> None:
+    owner = browser()
+    register(owner)
+    assert owner.post("/v1/tasks", json={"title": "Private"}).status_code == 201
+    client = browser()
+    login = register(client)
+    with database.engine.begin() as conn:
+        conn.execute(
+            text(
+                "UPDATE users SET role='viewer', access_expires_at=now()+interval '1 hour' WHERE email=:email"
+            ),
+            {"email": login["email"]},
+        )
+    client.cookies.clear()
+    result = client.post("/v1/auth/login", json=login)
+    assert result.status_code == 200
+    assert result.json()["role"] == "viewer"
+    assert result.json()["access_expires_at"] == result.json()["absolute_expiry"]
+    assert client.get("/v1/tasks").json() == []
+    assert client.post("/v1/tasks", json={"title": "Denied"}).status_code == 403
+    assert (
+        client.post(
+            "/v1/auth/password",
+            json={"current_password": login["password"], "new_password": token_hex(18)},
+        ).status_code
+        == 403
+    )
+    assert (
+        client.post("/v1/auth/refresh").json()["absolute_expiry"]
+        == result.json()["access_expires_at"]
+    )
+    with database.engine.begin() as conn:
+        conn.execute(
+            text(
+                "UPDATE users SET access_expires_at=now()-interval '1 minute' WHERE email=:email"
+            ),
+            {"email": login["email"]},
+        )
+    assert client.get("/v1/profile").status_code == 401
+    assert client.post("/v1/auth/login", json=login).status_code == 401
+    assert owner.get("/v1/profile").status_code == 200
 
 
 def test_identity_login(monkeypatch: pytest.MonkeyPatch) -> None:

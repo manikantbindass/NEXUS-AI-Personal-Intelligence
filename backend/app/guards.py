@@ -34,6 +34,7 @@ def limited(request: Request) -> bool:
         "/v1/auth/identity/link",
         "/v1/auth/identity/unlink",
         "/v1/auth/identity/callback",
+        "/v1/auth/identity/telegram/callback",
     )
     current = monotonic()
     if len(windows) >= 4096 and (local_ip, auth) not in windows:
