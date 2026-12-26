@@ -15,8 +15,9 @@ from sqlalchemy import select
 from app.auth import Active, now
 from app.database import DB, audit, set_owner
 from app.knowledge.retrieval import Question, search
+from app.membership import eligible_owners
 from app.models import GitRepository as Repo
-from app.models import Handoff, User
+from app.models import Handoff
 from app.schemas import Input
 
 from .analysis import project_context
@@ -378,7 +379,7 @@ async def webhook(request: Request, db: DB) -> dict[str, bool]:
     except (ValueError, AttributeError, RecursionError):
         raise HTTPException(400, "Invalid webhook.") from None
     if installation.isdecimal() and remote.isdecimal():
-        for owner in list(db.scalars(select(User.id))):
+        for owner in eligible_owners(db):
             set_owner(db, owner)
             repo = db.scalar(
                 select(Repo)

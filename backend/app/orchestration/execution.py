@@ -137,6 +137,15 @@ def checkpoint(
         if not valid:
             stop(db, run, "cancelled", "The initiating session ended.")
             return False
+        previous = load_trace(run)
+        for step in trace.steps:
+            if step.status in {"pending", "running"}:
+                continue
+            if any(
+                s.tool == step.tool and s.status == step.status for s in previous.steps
+            ):
+                continue
+            database.audit(db, owner, "agent." + step.tool + "." + step.status, run.id)
         if phase == "start":
             database.audit(db, owner, "chat.started", run.id)
         if phase == "finish":

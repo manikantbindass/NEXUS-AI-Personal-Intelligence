@@ -13,6 +13,7 @@ import { Panel } from "./ui";
 
 export type System = {
   workers: Record<string, boolean>;
+  serverless?: boolean;
   active: number;
   next_name: string | null;
   next_time: string | null;
@@ -92,7 +93,7 @@ export function SystemOverview() {
           System health
         </h2>
         <small className={running === 7 ? "service-ready" : ""}>
-          API online · {running}/7 workers reporting
+          API online · {s.serverless ? "On demand + daily checks" : running+"/7 workers reporting"}
         </small>
         <button onClick={() => go("settings")}>
           {connections.length ? connections.join(" + ") + " connected" : "Manage integrations"}{" "}

@@ -453,8 +453,10 @@ def publish(w: Wave, outputs: list[tuple[agents.Output | None, str, int]]) -> No
                     reason = "Board publication failed"
                     out = None
             if out is None:
+                audit(db, w.owner, "agent." + step["tool"] + ".failed", run.id)
                 backoff(step, w.spec.steps[i].retries, reason)
                 continue
+            audit(db, w.owner, "agent." + step["tool"] + ".completed", run.id)
             step.update(
                 status="COMPLETED",
                 available=out.available,

@@ -1,17 +1,64 @@
 "use client";
 
-import { useState, useSyncExternalStore, type FormEvent } from "react";
-import { ArrowRight, LockKeyhole, UserRoundPlus } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
+import Brand from "../brand";
+import Aurora from "./aurora";
+import Sections from "./sections";
+import Identities from "../identity";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Eye,
+  EyeOff,
+  Mail,
+  LockKeyhole,
+  User,
+  Play,
+  Pause,
+  Sparkles,
+  ShieldCheck,
+  Menu,
+  X,
+  ChevronDown,
+} from "lucide-react";
 import { request, hosted } from "../api";
 
 const subscribe = () => () => {};
 
 export default function Login() {
   // Wait for React's submit and click handlers before enabling the form.
-  const ready = useSyncExternalStore(subscribe, () => true, () => false);
+  const ready = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+  const [trial, setTrial] = useState(false);
+  const [show, setShow] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [join, setJoin] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [invitation, setInvitation] = useState("");
+  useEffect(() => {
+    const mode = new URLSearchParams(location.search).get("identity");
+    if (mode === "ok" || mode === "linked") {
+      localStorage.setItem("nexus-session-event", String(Date.now()));
+      location.replace(mode === "linked" ? "/#settings" : "/");
+      return;
+    }
+    const invite = new URLSearchParams(location.hash.slice(1)).get("enroll");
+    const id = setTimeout(() => {
+      if (invite || mode) history.replaceState(null, "", "/login");
+      if (mode === "failed")
+        setError("Sign-in failed. Sign in by email and link your account in Settings first.");
+      if (invite && /^[0-9a-f]{64}$/.test(invite)) {
+        setInvitation(invite);
+        setJoin(true);
+      }
+    }, 0);
+    return () => clearTimeout(id);
+  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -20,7 +67,17 @@ export default function Login() {
     setError("");
     try {
       const fields = Object.fromEntries(new FormData(event.currentTarget));
-      await request(join ? "/auth/register" : "/auth/login", "POST", fields);
+      await request(
+        invitation
+          ? "/auth/activate"
+          : trial
+            ? "/auth/trial"
+            : join
+              ? "/auth/register"
+              : "/auth/login",
+        "POST",
+        invitation ? { ...fields, invitation } : fields,
+      );
       localStorage.setItem("nexus-session-event", String(Date.now()));
       window.location.replace("/");
     } catch (e) {
@@ -29,27 +86,195 @@ export default function Login() {
     }
   }
 
-  return <div className="login-grid">
-    <section className="relative">
-      <p className="eyebrow">Personal intelligence system</p>
-      <h1 className="mt-5">Your research.<br/><span className="accent">Your next steps.</span></h1>
-      <p className="muted max-w-96 leading-7">Find a passage, check the source and turn what you learn into a task in your private workspace.</p>
-      <svg className="login-orbit" viewBox="0 0 480 178" fill="none" aria-hidden="true">
-        {Array.from({length: 32}, (_, i) =>
-          <path key={i} stroke="currentColor" strokeWidth=".85"
-            d={`M-10 ${62+i*3} C110 ${255-i*9} 162 ${-85+i*8} 266 ${66+i*2} S420 ${150-i*5} 500 ${53+i*3}`}/>)}
-      </svg>
-    </section>
-    <form className="panel form-panel" method="post" onSubmit={submit}>
-      <h2>{join ? <UserRoundPlus/> : <LockKeyhole/>}{join ? "Create an account" : "Sign in"}</h2>
-      {join && <label>Display name<input name="display_name" required maxLength={80} autoComplete="name"/></label>}
-      <label>Email<input name="email" type="email" required maxLength={254} autoComplete="email"/></label>
-      <label>Password<input name="password" type="password" required minLength={join ? 12 : 1} maxLength={128} autoComplete={join ? "new-password" : "current-password"}/></label>
-      {join && <p className="muted text-xs mt-2">Use 12–128 characters.</p>}
-      {error && <p role="alert" className="error">{error}</p>}
-      <button className="submit" disabled={!ready || busy}>{busy ? "Please wait…" : join ? "Create account" : "Sign in"}<ArrowRight size={17}/></button>
-      {!hosted && <button type="button" disabled={!ready || busy} className="accent block mx-auto text-sm mt-6"
-        onClick={()=>{setJoin(!join);setError("");}}>{join ? "Already registered? Sign in" : "New here? Create an account"}</button>}
-    </form>
-  </div>;
+  function changeMode(create: boolean, free = false) {
+    if (busy || invitation) return;
+    setJoin(create);
+    setTrial(free);
+    setShow(false);
+    setError("");
+    setMenu(false);
+    document.getElementById("access")?.scrollIntoView({ block: "center" });
+  }
+  const start = () => changeMode(true, true);
+  return (
+    <>
+      <div className="nl-intro" id="overview">
+        <Aurora paused={paused} />
+        <header className="nl-inner">
+          <a href="#overview" aria-label="NEXUS AI home">
+            <Brand />
+          </a>
+          <nav aria-label="Page" className={menu ? "menu-on" : ""} onClick={() => setMenu(false)}>
+            <a href="#overview">Overview</a>
+            <a href="#features">Features</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#faq">FAQ</a>
+          </nav>
+          <div className="nl-actions">
+            {!invitation && (
+              <button onClick={start} disabled={busy || !ready}>
+                Start free trial <ArrowUpRight size={16} />
+              </button>
+            )}
+            <button
+              className="nl-menu"
+              aria-label="Toggle navigation"
+              aria-expanded={menu}
+              onClick={() => setMenu(!menu)}
+            >
+              {menu ? <X /> : <Menu />}
+            </button>
+          </div>
+        </header>
+        <div className="nl-inner nl-fold">
+          <div className="nl-copy">
+            <p className="nl-label">
+              <Sparkles size={16} strokeWidth={1.5} /> Personal intelligence
+            </p>
+            <h1>
+              Your world,
+              <br />
+              <em>in focus.</em>
+            </h1>
+            <p>
+              Bring research, study plans, career opportunities and daily tasks together in one
+              private AI workspace.
+            </p>
+            <a
+              href="#tour"
+              className="watch"
+              onClick={() => {
+                const v = document.querySelector("video");
+                if (v) void v.play().catch(() => {});
+              }}
+            >
+              <span>
+                <Play size={15} fill="currentColor" />
+              </span>{" "}
+              Watch the tour <small>0:18</small>
+            </a>
+          </div>
+          <div className="nl-login" id="access">
+            <h2>
+              {invitation
+                ? "Activate NEXUS"
+                : trial
+                  ? "Start your free trial"
+                  : join
+                    ? "Create an account"
+                    : "Welcome back"}
+            </h2>
+            <p>
+              {trial
+                ? "Seven days of access. No card required."
+                : join
+                  ? "Set up your private workspace."
+                  : "Sign in to your NEXUS AI workspace."}
+            </p>
+            <form method="post" onSubmit={submit} key={join ? "join" : "login"}>
+              {join && (
+                <>
+                  <label htmlFor="display">Display name</label>
+                  <div className="nl-input">
+                    <User />
+                    <input
+                      name="display_name"
+                      id="display"
+                      autoComplete="name"
+                      required
+                      maxLength={80}
+                      placeholder="Your name"
+                    />
+                  </div>
+                </>
+              )}
+              <label htmlFor="address">Email address</label>
+              <div className="nl-input">
+                <Mail />
+                <input
+                  id="address"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  maxLength={254}
+                  placeholder="you@example.com"
+                />
+              </div>
+              <label htmlFor="pass">Password</label>
+              <div className="nl-input">
+                <LockKeyhole />
+                <input
+                  id="pass"
+                  name="password"
+                  type={show ? "text" : "password"}
+                  required
+                  minLength={join ? 12 : 1}
+                  maxLength={128}
+                  autoComplete={join ? "new-password" : "current-password"}
+                  placeholder={join ? "12–128 characters" : "Enter your password"}
+                />
+                <button
+                  type="button"
+                  aria-label={show ? "Hide characters" : "Show characters"}
+                  onClick={() => setShow(!show)}
+                >
+                  {show ? <EyeOff /> : <Eye />}
+                </button>
+              </div>
+              {error && (
+                <p className="error" role="alert">
+                  {error}
+                </p>
+              )}
+              <button className="submit nl-solid" disabled={!ready || busy}>
+                {busy
+                  ? "Please wait…"
+                  : trial
+                    ? "Start 7-day free trial"
+                    : join
+                      ? "Create account"
+                      : "Sign in"}{" "}
+                <ArrowRight size={18} />
+              </button>
+            </form>
+            {!join && <Identities />}
+            {!invitation && (
+              <div className="nl-switch">
+                {join ? "Already registered? " : "New to NEXUS? "}
+                <button disabled={busy || !ready} onClick={join ? () => changeMode(false) : start}>
+                  {join ? "Sign in" : "Try free for 7 days"}
+                </button>
+                {!hosted && !join && (
+                  <button
+                    className="local-create"
+                    disabled={busy || !ready}
+                    onClick={() => changeMode(true)}
+                  >
+                    New here? Create an account
+                  </button>
+                )}
+              </div>
+            )}
+            <div className="nl-secure">
+              <ShieldCheck size={15} />
+              {trial ? "No automatic charges" : "Secure sign-in"}
+            </div>
+          </div>
+        </div>
+        <div className="nl-inner nl-bottom">
+          <a href="#tour">
+            <ChevronDown size={17} /> Scroll to explore
+          </a>
+          <button
+            aria-label={paused ? "Play background animation" : "Pause background animation"}
+            onClick={() => setPaused(!paused)}
+          >
+            {paused ? <Play /> : <Pause />}
+          </button>
+        </div>
+      </div>
+      <Sections start={start} />
+    </>
+  );
 }

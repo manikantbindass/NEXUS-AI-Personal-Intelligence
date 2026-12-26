@@ -301,3 +301,8 @@ Use unique execution keys and transactional state transitions to prevent duplica
 The command center now includes thirteen views, shared controls and a Recharts study chart. Future provider panels must distinguish locally entered records, verified imports and generated analysis. Preserve the existing disconnected states when authorization expires or a provider is unavailable.
 
 Before any public rollout, replace loopback URLs with authenticated HTTPS routing. Plan managed PostgreSQL with pgvector, private object storage, a secret manager and monitoring. Run migrations once, verify backups, smoke-test health and permissions, and retain a tested rollback release. Use a single scheduling mechanism for each workflow. No cloud resources are provisioned through Phase 11.
+
+
+## Trial membership and payment boundary
+
+The login page offers a free, isolated seven-day workspace. The [membership contract](../membership.md) covers activation, expiry, trial limits and the separate Razorpay configuration. The API checks the encrypted membership row under the authenticated account before granting workspace access. Scheduled user scans enforce the same deadline. The demo runs without payment credentials and cannot collect a fee.

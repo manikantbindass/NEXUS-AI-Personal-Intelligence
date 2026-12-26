@@ -11,7 +11,8 @@ from sqlalchemy.orm import Session
 
 from app import database
 from app.auth import now
-from app.models import CareerState, Opportunity, User
+from app.membership import eligible_owners
+from app.models import CareerState, Opportunity
 
 from . import sources
 from .contracts import Board, Json, Settings
@@ -191,7 +192,7 @@ def run(db: Session, state: CareerState, scheduled: bool = False) -> Json:
 
 def tick() -> None:
     with Session(database.engine) as db:
-        owners = list(db.scalars(select(User.id)))
+        owners = eligible_owners(db)
     for owner in owners:
         try:
             with Session(database.engine) as db:

@@ -18,7 +18,8 @@ from app import database
 from app.agents.research import DocumentError
 from app.auth import now
 from app.config import CIPHER
-from app.models import IndexJob, User
+from app.membership import eligible_owners
+from app.models import IndexJob
 from app.models import KnowledgeChunk as Chunk
 from app.models import KnowledgeDocument as Doc
 
@@ -35,9 +36,9 @@ class Claim:
     version: int
 
 
-def claim() -> Claim | None:
+def claim(only_owner: UUID | None = None) -> Claim | None:
     with Session(database.engine) as db:
-        owners = list(db.scalars(select(User.id)))
+        owners = [only_owner] if only_owner else eligible_owners(db)
     for owner in owners:
         with Session(database.engine) as db, db.begin():
             database.set_owner(db, owner)
@@ -220,8 +221,8 @@ async def process(c: Claim) -> None:
     await asyncio.to_thread(finish, c, problem)
 
 
-async def tick() -> bool:
-    c = await asyncio.to_thread(claim)
+async def tick(only_owner: UUID | None = None) -> bool:
+    c = await asyncio.to_thread(claim, only_owner)
     if not c:
         return False
     await process(c)
