@@ -26,6 +26,7 @@ export default async function Home() {
     await new Promise((resolve) => setTimeout(resolve, 200));
     if (!signal.aborted) response = await readProfile();
   }
+  if (response?.status === 402) redirect("/membership");
   if (response?.status === 401) redirect("/login");
   if (!response?.ok)
     return (

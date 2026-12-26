@@ -56,6 +56,21 @@ def test_private_enrollment(monkeypatch: pytest.MonkeyPatch) -> None:
 
         app.dependency_overrides[database.session] = isolated_db
         try:
+            monkeypatch.setenv("NEXUS_TRIALS", "1")
+            visitor = browser()
+            visitor.headers["X-Nexus-Gateway"] = gateway
+            assert (
+                visitor.post(
+                    "/v1/auth/trial",
+                    json={
+                        "email": "visitor@example.com",
+                        "password": token_hex(16),
+                        "display_name": "Visitor",
+                    },
+                ).status_code
+                == 201
+            )
+            assert visitor.get("/v1/billing").json()["active"]
             conn.execute(
                 insert(User).values(
                     email="demo@example.com",

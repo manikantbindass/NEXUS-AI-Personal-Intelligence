@@ -272,6 +272,7 @@ export function Settings({ update }: { update: (user: Profile) => Promise<void> 
   return (
     <div className="stack">
       <Title name="Settings" description="Manage your profile, account and workspace." />
+        <a href="/membership" className="outline w-fit">Membership and trial details →</a>
         <SystemSettings/>
       <GoogleSettings />
       <CareerSettings />

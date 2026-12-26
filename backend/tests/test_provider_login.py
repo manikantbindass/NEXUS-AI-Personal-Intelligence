@@ -34,6 +34,7 @@ def test_link_and_sign_in(method: str, monkeypatch: pytest.MonkeyPatch) -> None:
     assert visitor.get(root).json()["enabled"] == []
     assert visitor.post(root + "/start", json={"provider": method}).status_code == 503
     if is_phone:
+        monkeypatch.setenv("NEXUS_TELEGRAM_ENABLED", "1")
         monkeypatch.setenv("TELEGRAM_LOGIN_CLIENT_SECRET", token_hex(32))
     else:
         monkeypatch.setenv("AUTH0_DOMAIN", domain)

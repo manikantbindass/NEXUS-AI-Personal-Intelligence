@@ -5,12 +5,11 @@ import logging
 import os
 from uuid import UUID
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import database
 from app.auth import now
-from app.models import User
+from app.membership import allowed, eligible_owners
 
 from . import engine
 
@@ -19,12 +18,14 @@ log = logging.getLogger(__name__)
 
 def owners() -> list[UUID]:
     with Session(database.engine) as db:
-        return list(db.scalars(select(User.id)))
+        return eligible_owners(db)
 
 
 def prepare(owner: UUID) -> engine.Wave | None:
     with Session(database.engine) as db, db.begin():
         database.set_owner(db, owner)
+        if not allowed(db, owner):
+            return None
         engine.schedule(db, owner, now())
     with Session(database.engine) as db, db.begin():
         database.set_owner(db, owner)

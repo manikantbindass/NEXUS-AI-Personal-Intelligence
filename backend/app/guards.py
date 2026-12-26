@@ -28,6 +28,8 @@ def limited(request: Request) -> bool:
     auth = request.url.path in (
         "/v1/auth/login",
         "/v1/auth/register",
+        "/v1/auth/trial",
+        "/v1/billing/checkout",
         "/v1/auth/password",
         "/v1/auth/activate",
         "/v1/auth/identity/start",
@@ -77,6 +79,7 @@ def install(app: FastAPI) -> None:
                 "/ready",
                 "/internal/daily",
                 "/hooks/github",
+                "/hooks/razorpay",
             } and (
                 not path.startswith("/v1/")
                 or not compare_digest(

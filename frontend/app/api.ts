@@ -38,6 +38,7 @@ export async function request<T = void>(path: string, method = "GET", body?: obj
     body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(path.startsWith("/github/") || path.startsWith("/google/") || path.startsWith("/rbi/check/") || path === "/career/discover" || path === "/maintenance/tick" ? 150000 : hosted ? 30000 : 15000),
   }).catch(() => { throw new Error(hosted ? "Service unavailable. Check your connection and try again." : "Cannot reach the local API. Check port 8015 and try again."); });
+  if (response.status === 402 && !path.startsWith("/billing")) window.location.replace("/membership");
   if (response.status === 401 && path !== "/auth/login") window.location.replace("/login");
   if (!response.ok) {
     const data = await response.json().catch(() => null);

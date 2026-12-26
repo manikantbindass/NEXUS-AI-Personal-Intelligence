@@ -2,7 +2,7 @@
 
 ## First sign-in
 
-The [web workspace](https://nexus-ai-manikant.vercel.app/login) requires an invitation for the first account. The Android companion shares this workspace. Installing it grants no account or access to data.
+The [web workspace](https://nexus-ai-manikant.vercel.app/login) offers a [seven-day demo](membership.md) when trials are enabled. The private operator account still requires an invitation. The Android companion shares this workspace. Installing it grants no account or access to data.
 
 The operator generates a random 32-byte invitation as 64 lowercase hexadecimal characters and sets only the SHA-256 digest of that text in the API's `NEXUS_ENROLLMENT_HASH`. Open the private login URL with the fragment `#enroll=<invitation>` on a trusted device. Do not send it in chat or paste it into an issue. The login page clears the fragment and asks for a display name, email and password. The API serializes activation and refuses reuse once an owner exists. A temporary viewer does not consume the invitation. Remove the hash from the API configuration after activation and redeploy the API. Use email and password for subsequent sign-ins. There is no email delivery or recovery service.
 
@@ -29,7 +29,7 @@ Use a dedicated bot and follow [Telegram Login](https://core.telegram.org/bots/t
 | Redirect URI | `https://nexus-ai-manikant.vercel.app/v1/auth/identity/telegram/callback` |
 | Trusted origin | `https://nexus-ai-manikant.vercel.app` |
 
-Save and reopen the panel to confirm both entries. Set `TELEGRAM_LOGIN_CLIENT_ID` and `TELEGRAM_LOGIN_CLIENT_SECRET` in the production API secret store only. Never supply the messaging bot token. Both variables enable the method on the next API deployment. Telegram requests consent for the verified phone number. NEXUS keeps a keyed fingerprint of the issuer, client, Telegram account and number. It discards the phone number and provider tokens.
+Save and reopen the panel to confirm both entries. Set `TELEGRAM_LOGIN_CLIENT_ID` and `TELEGRAM_LOGIN_CLIENT_SECRET` in the production API secret store only. Never supply the messaging bot token. Explicitly set `NEXUS_TELEGRAM_ENABLED=1` after verifying the redirect settings. Telegram requests consent for the verified phone number. NEXUS keeps a keyed fingerprint of the issuer, client, Telegram account and number. It discards the phone number and provider tokens.
 
 ### Verify each method
 

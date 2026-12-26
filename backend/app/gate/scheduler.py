@@ -9,7 +9,8 @@ from sqlalchemy.orm import Session
 
 from app import database
 from app.auth import now
-from app.models import Agent, GateProfile, GateSession, ResearchReport, User
+from app.membership import eligible_owners
+from app.models import Agent, GateProfile, GateSession, ResearchReport
 
 from . import exam, learning
 from .contracts import Json, Profile
@@ -44,7 +45,7 @@ def save_report(db: Session, row: GateProfile, data: Json, weekly: bool) -> None
 
 def tick() -> None:
     with Session(database.engine) as db:
-        owners = list(db.scalars(select(User.id)))
+        owners = eligible_owners(db)
     for owner in owners:
         try:
             with Session(database.engine) as db, db.begin():

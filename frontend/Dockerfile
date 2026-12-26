@@ -12,6 +12,7 @@ FROM node:24-bookworm-slim
 WORKDIR /srv
 ENV NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production
 COPY --from=build --chown=node:node /srv/.next ./.next
+COPY --from=build --chown=node:node /srv/public ./public
 COPY --from=build /srv/node_modules ./node_modules
 COPY package.json .
 USER node

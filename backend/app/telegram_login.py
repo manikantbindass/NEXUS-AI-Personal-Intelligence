@@ -15,7 +15,8 @@ CALLBACK = "/v1/auth/identity/telegram/callback"
 def client_id() -> str:
     value = os.getenv("TELEGRAM_LOGIN_CLIENT_ID", "")
     if (
-        re.fullmatch(r"[1-9][0-9]{3,19}", value)
+        os.getenv("NEXUS_TELEGRAM_ENABLED", "0") == "1"
+        and re.fullmatch(r"[1-9][0-9]{3,19}", value)
         and os.getenv("TELEGRAM_LOGIN_CLIENT_SECRET", "").strip()
     ):
         return value

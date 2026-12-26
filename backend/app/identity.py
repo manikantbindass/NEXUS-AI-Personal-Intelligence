@@ -19,7 +19,7 @@ from pydantic import SecretStr
 from sqlalchemy import delete, select, text
 from sqlalchemy.exc import IntegrityError
 
-from app import auth, telegram_login
+from app import auth, membership, telegram_login
 from app.config import CIPHER, ORIGIN, PUBLIC_API, SECURE_COOKIE
 from app.database import DB, audit, set_owner
 from app.models import LoginIdentity, LoginSession, User
@@ -52,7 +52,7 @@ def activate(data: Activation, db: DB, response: Response) -> Profile:
         db.commit()
         raise HTTPException(403, "Invalid or used invitation.")
     db.execute(text("SELECT pg_advisory_xact_lock(11833922)"))
-    if db.scalar(select(User.id).where(User.role == "owner").limit(1)):
+    if membership.has_private_owner(db):
         raise HTTPException(403, "Invalid or used invitation.")
     return auth.create_account(data, db, response)
 

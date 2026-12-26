@@ -6,7 +6,6 @@ import secrets
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Request
-from sqlalchemy import select
 
 from app import auth
 from app.career import discovery
@@ -15,7 +14,7 @@ from app.developer import service as developer
 from app.gate import scheduler
 from app.google import sync
 from app.knowledge import worker as indexer
-from app.models import User
+from app.membership import eligible_owners
 from app.operations import signal
 from app.rbi import service as finance
 from app.workflows import worker
@@ -45,7 +44,7 @@ async def daily(request: Request, db: DB) -> dict[str, bool]:
         request.headers.get("authorization", "").encode(), ("Bearer " + secret).encode()
     ):
         raise HTTPException(404, "Not found.")
-    owners = list(db.scalars(select(User.id).where(User.role == "owner")))
+    owners = eligible_owners(db)
     db.rollback()
     if not owners:
         return {"checked": False}

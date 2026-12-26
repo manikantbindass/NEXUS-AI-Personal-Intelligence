@@ -42,6 +42,35 @@ try {
   await page.waitForURL(root + "/login", { timeout: 8000 });
   await page.waitForSelector("button.submit:enabled", { timeout: 8000 });
   assert.equal(await page.getByText("New here?", { exact: false }).count(), 0);
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of [
+    [1440, 900],
+    [900, 850],
+    [390, 844],
+    [320, 760],
+  ]) {
+    await page.setViewportSize({ width, height });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    assert.equal(await page.locator("#pricing article").count(), 3);
+    assert.equal(await page.locator(".nl-login input").count(), 2);
+    if (process.env.NEXUS_CAPTURE) {
+      await page.screenshot({ path: "../.venv/release/login-" + width + ".png" });
+    }
+  }
+  await page.getByRole("button", { name: "Try free for 7 days" }).click();
+  assert.ok(await page.getByLabel("Display name").isVisible());
+  assert.equal(await page.locator('input[type="password"]').getAttribute("minlength"), "12");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.locator("#faq button").nth(1).click();
+  assert.ok(await page.locator("#question-1").isVisible());
+  await page.setViewportSize({ width: 1280, height: 800 });
+  if (process.env.NEXUS_CAPTURE) {
+    await page.getByText("Watch the tour", { exact: false }).click();
+    await page.waitForFunction(() => document.querySelector("video")?.currentTime > 0.2, null, {
+      timeout: 5000,
+    });
+    assert.equal(await page.locator("video").evaluate((v) => Math.round(v.duration)), 18);
+  }
   assert.deepEqual(errors, []);
   console.log(
     "Login navigation duration (ms)",

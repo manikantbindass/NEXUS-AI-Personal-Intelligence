@@ -18,7 +18,8 @@ from app import database
 from app.agents.research import DocumentError
 from app.auth import now
 from app.config import CIPHER
-from app.models import IndexJob, User
+from app.membership import eligible_owners
+from app.models import IndexJob
 from app.models import KnowledgeChunk as Chunk
 from app.models import KnowledgeDocument as Doc
 
@@ -37,7 +38,7 @@ class Claim:
 
 def claim(only_owner: UUID | None = None) -> Claim | None:
     with Session(database.engine) as db:
-        owners = [only_owner] if only_owner else list(db.scalars(select(User.id)))
+        owners = [only_owner] if only_owner else eligible_owners(db)
     for owner in owners:
         with Session(database.engine) as db, db.begin():
             database.set_owner(db, owner)

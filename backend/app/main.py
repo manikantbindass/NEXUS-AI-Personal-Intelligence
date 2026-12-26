@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app import auth, dashboard, guards, identity, workspace
+from app import auth, billing, dashboard, guards, identity, workspace
 from app.agents.research import DocumentError, SearchRequest, SearchResult
 from app.career.api import router as career_router
 from app.config import ORIGIN, SERVERLESS, TRUSTED
@@ -32,6 +32,7 @@ app = FastAPI(
 guards.install(app)
 app.include_router(operations_router)
 app.include_router(auth.router)
+app.include_router(billing.router)
 app.include_router(identity.router)
 if SERVERLESS:
     from app import serverless
