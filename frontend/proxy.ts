@@ -23,4 +23,4 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/", "/login", "/google-return", "/github-return"] };
+export const config = { matcher: ["/", "/login", "/membership", "/google-return", "/github-return"] };

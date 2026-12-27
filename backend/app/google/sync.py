@@ -15,7 +15,8 @@ from app import database
 from app.auth import now
 from app.career import discovery
 from app.gate import scheduler
-from app.models import ChatRun, GoogleMail, GoogleReview, GoogleState, Integration, User
+from app.membership import eligible_owners
+from app.models import ChatRun, GoogleMail, GoogleReview, GoogleState, Integration
 from app.rbi import service as finance
 
 from . import client as google
@@ -223,7 +224,7 @@ def synchronize(
 
 def tick() -> None:
     with Session(database.engine) as db:
-        owners = list(db.scalars(select(User.id)))
+        owners = eligible_owners(db)
     for owner in owners:
         try:
             with Session(database.engine) as db:
@@ -248,6 +249,11 @@ def tick() -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    from app.config import SERVERLESS
+
+    if SERVERLESS:
+        yield
+        return
     stop = asyncio.Event()
 
     import os

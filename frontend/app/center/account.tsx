@@ -2,6 +2,7 @@
 import { useState, type FormEvent } from "react";
 import { KeyRound, UserRound } from "lucide-react";
 import { request, type Profile } from "../api";
+import Identities from "../identity";
 export default function Account({ user, update }: { user: Profile; update: (user: Profile) => Promise<void> }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -76,6 +77,7 @@ export default function Account({ user, update }: { user: Profile; update: (user
           </button>
         </form>
       </div>
+      <Identities settings />
       {error && (
         <p className="error" role="alert">
           {error}

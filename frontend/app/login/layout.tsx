@@ -1,18 +1,8 @@
-import Brand from "../brand";
-import { ShieldCheck } from "lucide-react";
+import "@fontsource/instrument-serif/latin-400.css";
+import "@fontsource/instrument-serif/latin-400-italic.css";
+import "@fontsource-variable/manrope";
+import "./landing.css";
 
 export default function LoginLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      <header className="border-b border-white/10">
-        <div className="wrap flex h-19 items-center justify-between">
-          <Brand />
-          <span className="flex items-center gap-2 text-sm muted">
-            <ShieldCheck size={17} /> Local workspace
-          </span>
-        </div>
-      </header>
-      <main className="wrap">{children}</main>
-    </>
-  );
+  return <main className="nl">{children}</main>;
 }

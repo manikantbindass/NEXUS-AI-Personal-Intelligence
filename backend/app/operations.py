@@ -13,7 +13,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app import database
-from app.config import HOSTED
+from app.config import HOSTED, SERVERLESS
 
 router = APIRouter()
 log = logging.getLogger("uvicorn.error")
@@ -74,7 +74,7 @@ def probe() -> bool:
             return bool(
                 db.scalar(
                     text(
-                        "SELECT version_num='0010' AND NOT (rolsuper OR rolbypassrls) FROM alembic_version,pg_roles WHERE rolname=current_user"
+                        "SELECT version_num='0012' AND NOT (rolsuper OR rolbypassrls) FROM alembic_version,pg_roles WHERE rolname=current_user"
                     )
                 )
             )
@@ -83,7 +83,11 @@ def probe() -> bool:
 
 
 def ready(db_ok: bool, states: dict[str, bool]) -> bool:
-    return db_ok and all(states.values()) and (not HOSTED or len(states) == 7)
+    return (
+        db_ok
+        and all(states.values())
+        and (SERVERLESS or not HOSTED or len(states) == 7)
+    )
 
 
 @router.get("/ready")

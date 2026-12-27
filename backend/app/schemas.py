@@ -69,6 +69,8 @@ class ProfileUpdate(Input):
 
 class Profile(Output):
     id: UUID
+    role: Literal["owner", "viewer"]
+    access_expires_at: datetime | None
     email: str
     display_name: str
     timezone: str

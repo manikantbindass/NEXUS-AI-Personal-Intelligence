@@ -69,6 +69,22 @@ export default function Dashboard({ initial }: { initial: Profile }) {
   }, [drawer]);
   const version = useRef(0);
   const writing = useRef(false);
+  useEffect(() => {
+    if (!data?.system.serverless || user.role === "viewer") return;
+    let checking=false;
+    const tick=async()=>{
+      if (checking||document.hidden)return;
+      checking=true;
+      try{await request("/maintenance/tick","POST");}
+      catch{setError("Background check delayed. Open Workflows to check the last run.");}
+      finally{checking=false;}
+    };
+    const start=setTimeout(tick,1500);
+    const timer=setInterval(tick,60000);
+    window.addEventListener("nexus:tick",tick);
+    window.addEventListener("nexus:workflows",tick);
+    return ()=>{clearTimeout(start);clearInterval(timer);window.removeEventListener("nexus:tick",tick);window.removeEventListener("nexus:workflows",tick);};
+  },[data?.system.serverless, user.role]);
 
   async function load() {
     const id = ++version.current;
@@ -460,6 +476,12 @@ export default function Dashboard({ initial }: { initial: Profile }) {
             </div>
           </header>
           <main id="content" tabIndex={-1}>
+            {user.role === "viewer" && (
+              <p className="panel mb-4 px-4 py-3 text-sm" role="status">
+                Read-only workspace · Changes are disabled.
+                {user.access_expires_at && " Access ends " + new Date(user.access_expires_at).toLocaleString() + "."}
+              </p>
+            )}
             {error && (
               <div className="warning" role="alert">
                 {error}

@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import certifi
 from cryptography.fernet import Fernet
 from dotenv import load_dotenv
 from sqlalchemy import URL
@@ -65,11 +66,19 @@ if os.getenv("NEXUS_ENV", "local") == "local":
     load_dotenv(Path(__file__).resolve().parents[2] / ".env", interpolate=False)
 ORIGIN = check_environment(dict(os.environ))
 HOSTED = os.getenv("NEXUS_ENV", "local") != "local"
+SERVERLESS = os.getenv("NEXUS_SERVERLESS") == "1"
+GATEWAY_KEY = os.getenv("NEXUS_GATEWAY_KEY", "")
+if SERVERLESS and (
+    not HOSTED or len(GATEWAY_KEY) < 32 or not os.getenv("NEXUS_API_HOST")
+):
+    raise RuntimeError("Vercel requires a hosted API and private gateway key")
 PUBLIC_API = ORIGIN if HOSTED else "http://127.0.0.1:8015"
 TRUSTED = ["api", "127.0.0.1"] + (
     [os.environ["NEXUS_DOMAIN"]] if HOSTED else ["localhost"]
 )
 COOKIE = "nexus_session"
+if SERVERLESS:
+    TRUSTED.append(os.environ["NEXUS_API_HOST"])
 SECURE_COOKIE = os.getenv("COOKIE_SECURE", "true").lower() != "false"
 CIPHER = Fernet(os.environ["INTEGRATION_KEY"])
 
@@ -92,7 +101,10 @@ DATABASE = URL.create(
     host=os.environ.get("POSTGRES_HOST", "127.0.0.1"),
     port=int(os.environ.get("POSTGRES_PORT", "5432")),
     database=os.environ.get("POSTGRES_DB", "nexus"),
-    query={"sslmode": "verify-full", "sslrootcert": os.environ["PGSSLROOTCERT"]}
+    query={
+        "sslmode": "verify-full",
+        "sslrootcert": certifi.where() if SERVERLESS else os.environ["PGSSLROOTCERT"],
+    }
     if HOSTED
     else {},
 )

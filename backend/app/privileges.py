@@ -25,7 +25,7 @@ def grant_runtime() -> None:
                 "agents": "SELECT",
                 "alembic_version": "SELECT",
                 "audit_logs": "SELECT, INSERT",
-                "users": "SELECT, INSERT, UPDATE",
+                "users": "SELECT, INSERT (id,email,password_hash), UPDATE (password_hash,updated_at)",
             }.get(name, "SELECT, INSERT, UPDATE, DELETE")
             table = "public." + conn.dialect.identifier_preparer.quote(name)
             conn.exec_driver_sql(f"REVOKE ALL ON TABLE {table} FROM nexus_runtime")

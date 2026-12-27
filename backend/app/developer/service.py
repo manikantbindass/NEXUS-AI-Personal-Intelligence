@@ -15,9 +15,9 @@ from sqlalchemy.orm import Session
 from app import database
 from app.auth import now
 from app.database import audit, set_owner
+from app.membership import eligible_owners
 from app.models import GitRecord as Record
 from app.models import GitRepository as Repo
-from app.models import User
 
 from . import client as github
 from .client import JSON, access, failure
@@ -192,7 +192,7 @@ def refresh(db: Session, owner: UUID, key: UUID) -> None:
 
 def tick() -> None:
     with Session(database.engine) as db:
-        owners = list(db.scalars(select(User.id)))
+        owners = eligible_owners(db)
     for owner in owners:
         try:
             with Session(database.engine) as db:

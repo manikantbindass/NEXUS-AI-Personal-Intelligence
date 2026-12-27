@@ -1,5 +1,6 @@
 """Opaque login sessions, account management and request authentication."""
 
+import os
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from secrets import token_urlsafe
@@ -8,11 +9,12 @@ from uuid import UUID
 
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
-from fastapi import APIRouter, Depends, HTTPException, Response, Security
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, Security
 from fastapi.security import APIKeyCookie
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select, text
 from sqlalchemy.dialects.postgresql import insert
 
+from app import membership
 from app.config import COOKIE, HOSTED, SECURE_COOKIE
 from app.database import DB, audit, set_owner
 from app.models import LoginSession, User, UserProfile
@@ -41,14 +43,44 @@ def verify(encoded: str, password: str) -> bool:
         return False
 
 
-def current(db: DB, token: Annotated[str | None, Security(cookie)]) -> LoginSession:
+def current(
+    request: Request, db: DB, token: Annotated[str | None, Security(cookie)]
+) -> LoginSession:
     if token:
-        active = db.scalar(
-            select(LoginSession).where(LoginSession.digest == digest(token))
-        )
-        if active:
+        row = db.execute(
+            select(LoginSession, User.role, User.access_expires_at)
+            .join(User, User.id == LoginSession.owner_id)
+            .where(
+                LoginSession.digest == digest(token),
+                User.access_expires_at.is_(None) | (User.access_expires_at > now()),
+            )
+        ).one_or_none()
+        if row:
+            active, role, deadline = row._tuple()
             set_owner(db, active.owner_id)
             if min(active.expires_at, active.absolute_expiry) > now():
+                if (
+                    request.method not in ("GET", "HEAD")
+                    and request.url.path not in {"/v1/auth/logout", "/v1/auth/refresh"}
+                    and role != "owner"
+                    and not (
+                        request.url.path == "/v1/auth/password" and deadline is None
+                    )
+                ):
+                    audit(db, active.owner_id, "role.denied")
+                    db.commit()
+                    raise HTTPException(403, "Read-only account.")
+                if request.url.path not in {
+                    "/v1/auth/logout",
+                    "/v1/auth/refresh",
+                    "/v1/auth/password",
+                    "/v1/billing",
+                    "/v1/billing/checkout",
+                    "/v1/billing/cancel",
+                } and not membership.allowed(db, active.owner_id):
+                    raise HTTPException(
+                        402, "Your access period has ended. Review your membership."
+                    )
                 return active
             db.delete(active)
             audit(db, active.owner_id, "session.expired")
@@ -83,6 +115,8 @@ def view(db: DB, active: LoginSession) -> Profile:
     ).one()
     return Profile(
         id=user.id,
+        role=user.role,
+        access_expires_at=user.access_expires_at,
         email=user.email,
         display_name=details.display_name,
         timezone=details.timezone,
@@ -93,7 +127,15 @@ def view(db: DB, active: LoginSession) -> Profile:
 
 def start_session(db: DB, response: Response, owner: UUID, event: str) -> Profile:
     set_owner(db, owner)
-    active = LoginSession(owner_id=owner, absolute_expiry=now() + LIFETIME)
+    deadline = db.scalar(select(User.access_expires_at).where(User.id == owner))
+    if deadline and deadline <= now():
+        audit(db, owner, "login.expired")
+        db.commit()
+        raise HTTPException(401, "Invalid email or password.")
+    ceiling = now() + LIFETIME
+    active = LoginSession(
+        owner_id=owner, absolute_expiry=min(ceiling, deadline) if deadline else ceiling
+    )
     rotate(response, active)
     db.add(active)
     audit(db, owner, event)
@@ -109,7 +151,31 @@ def register(data: Register, db: DB, response: Response) -> Profile:
     return create_account(data, db, response)
 
 
-def create_account(data: Register, db: DB, response: Response) -> Profile:
+@router.post("/auth/trial", status_code=201)
+def trial(data: Register, db: DB, response: Response) -> Profile:
+    if HOSTED and os.getenv("NEXUS_TRIALS") != "1":
+        raise HTTPException(403, "Trial registration is closed.")
+    db.execute(text("SELECT pg_advisory_xact_lock(11833922)"))
+    # Bound concurrent registrations across serverless instances as well as by client IP.
+    if (
+        HOSTED
+        and (
+            db.scalar(
+                select(func.count())
+                .select_from(User)
+                .where(User.created_at > now() - timedelta(hours=1))
+            )
+            or 0
+        )
+        >= 30
+    ):
+        raise HTTPException(429, "Trial registration is busy. Please try again later.")
+    return create_account(data, db, response, is_trial=True)
+
+
+def create_account(
+    data: Register, db: DB, response: Response, *, is_trial: bool = False
+) -> Profile:
     owner = db.scalar(
         insert(User)
         .values(
@@ -125,6 +191,9 @@ def create_account(data: Register, db: DB, response: Response) -> Profile:
         raise HTTPException(409, "Unable to register this email.")
     set_owner(db, owner)
     db.add(UserProfile(owner_id=owner, display_name=data.display_name))
+    if is_trial:
+        membership.enroll(db, owner, now())
+        audit(db, owner, "trial.started")
     return start_session(db, response, owner, "account.registered")
 
 

@@ -2,6 +2,7 @@
 
 from collections import deque
 from ipaddress import ip_address
+from secrets import compare_digest
 from time import monotonic
 
 from fastapi import FastAPI, Request, Response
@@ -10,7 +11,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.middleware.base import RequestResponseEndpoint
 
-from app.config import HOSTED, ORIGIN, RATE_LIMIT
+from app.config import GATEWAY_KEY, HOSTED, ORIGIN, RATE_LIMIT, SERVERLESS
 from app.operations import request_sample
 
 windows: dict[tuple[str, bool], deque[float]] = {}
@@ -27,7 +28,15 @@ def limited(request: Request) -> bool:
     auth = request.url.path in (
         "/v1/auth/login",
         "/v1/auth/register",
+        "/v1/auth/trial",
+        "/v1/billing/checkout",
         "/v1/auth/password",
+        "/v1/auth/activate",
+        "/v1/auth/identity/start",
+        "/v1/auth/identity/link",
+        "/v1/auth/identity/unlink",
+        "/v1/auth/identity/callback",
+        "/v1/auth/identity/telegram/callback",
     )
     current = monotonic()
     if len(windows) >= 4096 and (local_ip, auth) not in windows:
@@ -63,8 +72,40 @@ def install(app: FastAPI) -> None:
 
     @app.middleware("http")
     async def guard(request: Request, call_next: RequestResponseEndpoint) -> Response:
+        path = request.url.path
+        if SERVERLESS:
+            if path not in {
+                "/health",
+                "/ready",
+                "/internal/daily",
+                "/hooks/github",
+                "/hooks/razorpay",
+            } and (
+                not path.startswith("/v1/")
+                or not compare_digest(
+                    request.headers.get("x-nexus-gateway", "").encode(),
+                    GATEWAY_KEY.encode(),
+                )
+            ):
+                return error(404, "Not found.")
+            if path == "/v1/auth/register":
+                return error(403, "Registration is closed.")
         if (
             HOSTED
+            and request.method == "DELETE"
+            and path.startswith(
+                (
+                    "/v1/career/resumes/",
+                    "/v1/knowledge/documents/",
+                    "/v1/gate/materials/",
+                )
+            )
+            and request.headers.get("x-nexus-delete") != path.rsplit("/", 1)[-1]
+        ):
+            return error(403, "Explicit file deletion confirmation required.")
+        if (
+            HOSTED
+            and not SERVERLESS
             and request.url.path.startswith("/internal/")
             and request.headers.get("x-real-ip")
         ):

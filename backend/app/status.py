@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.access import model_requests
 from app.auth import now
-from app.config import LIBRARY_MB, MODEL_REQUESTS
+from app.config import LIBRARY_MB, MODEL_REQUESTS, SERVERLESS
 from app.models import (
     ChatRun,
     GitRepository,
@@ -106,6 +106,7 @@ def summary(db: Session, owner: UUID) -> dict[str, Any]:
     states = worker_state()
     return dict(
         workers=states,
+        serverless=SERVERLESS,
         active=counts["active"],
         next_name=json.loads(upcoming[1])["name"] if upcoming else None,
         next_time=upcoming[0] if upcoming else None,
