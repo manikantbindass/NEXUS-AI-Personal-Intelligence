@@ -2,16 +2,18 @@
 
 import { useEffect, useState } from "react";
 import { request } from "./api";
-import { Link2, Smartphone, ArrowUpRight, KeyRound } from "lucide-react";
+import { Smartphone, ArrowUpRight, KeyRound } from "lucide-react";
+import { FaFacebook, FaGithub, FaLinkedin, FaTelegram } from "react-icons/fa6";
+import { FcGoogle } from "react-icons/fc";
 
 type Connections = { enabled: string[]; linked?: string[] };
-const labels: Record<string, string> = {
-  google: "Google",
-  github: "GitHub",
-  facebook: "Meta (Facebook)",
-  linkedin: "LinkedIn",
-  sms: "Phone number via SMS",
-  telegram: "Phone number via Telegram",
+const providers = {
+  google: { label: "Google", icon: FcGoogle },
+  github: { label: "GitHub", icon: FaGithub },
+  facebook: { label: "Meta (Facebook)", icon: FaFacebook },
+  linkedin: { label: "LinkedIn", icon: FaLinkedin },
+  sms: { label: "Phone number via SMS", icon: Smartphone },
+  telegram: { label: "Phone number via Telegram", icon: FaTelegram },
 };
 
 export default function Identities({ settings = false }: { settings?: boolean }) {
@@ -64,7 +66,7 @@ export default function Identities({ settings = false }: { settings?: boolean })
       setBusy(false);
     }
   };
-  const methods = Object.keys(labels).filter(
+  const methods = (Object.keys(providers) as (keyof typeof providers)[]).filter(
     (k) => links?.enabled.includes(k) || links?.linked?.includes(k),
   );
   return (
@@ -90,27 +92,40 @@ export default function Identities({ settings = false }: { settings?: boolean })
           />
         </label>
       )}
+      {!settings && methods.length > 0 && (
+        <p className="nl-provider-divider" aria-hidden="true">or continue with</p>
+      )}
       {methods.length > 0 && (
-        <div className="grid gap-2">
-          {methods.map((k) => (
-            <button
-              type="button"
-              className="outline flex justify-between items-center gap-2"
-              key={k}
-              disabled={busy || (settings && !password)}
-              onClick={() => act(k)}
-            >
-              {k === "sms" || k === "telegram" ? <Smartphone size={16} /> : <Link2 size={16} />}
-              {settings ? (links?.linked?.includes(k) ? "Unlink " : "Link ") : "Continue with "}
-              {labels[k]} <ArrowUpRight size={15} />
-            </button>
-          ))}
+        <div className={settings ? "grid gap-2" : "nl-providers"}>
+          {methods.map((k) => {
+            const { label, icon: Icon } = providers[k];
+            const action = links?.linked?.includes(k) ? "Unlink" : "Link";
+            return (
+              <button
+                type="button"
+                className={settings ? "outline flex justify-between items-center gap-2" : "nl-provider"}
+                key={k}
+                data-provider={k}
+                aria-label={settings ? undefined : `Continue with ${label}`}
+                disabled={busy || (settings && !password)}
+                onClick={() => act(k)}
+              >
+                <Icon aria-hidden="true" size={settings ? 18 : 23} />
+                {settings ? (
+                  <>
+                    {action} {label} <ArrowUpRight size={15} aria-hidden="true" />
+                  </>
+                ) : (
+                  <span aria-hidden="true">{label}</span>
+                )}
+              </button>
+            );
+          })}
         </div>
       )}
       {methods.includes("telegram") && (
-        <p className="muted text-sm mt-2">
-          Telegram will ask to share your verified phone number. NEXUS saves only a fingerprint tied
-          to that number and Telegram account.
+        <p className={settings ? "muted text-sm mt-2" : "nl-phone-note"}>
+          Telegram shares your verified phone number. NEXUS stores only a fingerprint.
         </p>
       )}
       {settings && (

@@ -31,7 +31,20 @@ try {
   browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL });
   const page = await browser.newPage();
   // This loopback test runs Next alone with no API or external identity broker.
-  await page.route("**/v1/auth/identity", (route) => route.fulfill({ json: { enabled: [] } }));
+  const providers = {
+    google: "Google",
+    github: "GitHub",
+    facebook: "Meta (Facebook)",
+    linkedin: "LinkedIn",
+    telegram: "Phone number via Telegram",
+  };
+  let enabled = [...Object.keys(providers), "unknown"];
+  await page.route("**/v1/auth/identity", (route) => route.fulfill({ json: { enabled } }));
+  const starts = [];
+  await page.route("**/v1/auth/identity/start", (route) => {
+    starts.push(route.request().postDataJSON());
+    return route.fulfill({ json: { url: "https://unexpected.invalid/authorize" } });
+  });
   const errors = [];
   page.on("pageerror", () => errors.push("script"));
   page.on("console", (m) => {
@@ -42,6 +55,10 @@ try {
   await page.waitForURL(root + "/login", { timeout: 8000 });
   await page.waitForSelector("button.submit:enabled", { timeout: 8000 });
   assert.equal(await page.getByText("New here?", { exact: false }).count(), 0);
+  const methods = page.getByRole("region", { name: "Connected sign-in methods" });
+  const buttons = methods.getByRole("button");
+  await buttons.last().waitFor();
+  assert.equal(await buttons.count(), Object.keys(providers).length);
   await page.evaluate(() => document.fonts.ready);
   for (const [width, height] of [
     [1440, 900],
@@ -53,14 +70,47 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     assert.equal(await page.locator("#pricing article").count(), 3);
     assert.equal(await page.locator(".nl-login input").count(), 2);
+    const boxes = await buttons.evaluateAll((nodes) =>
+      nodes.map((node) => node.getBoundingClientRect().toJSON()),
+    );
+    assert.ok(boxes.every((b) => b.width >= 44 && b.height >= 44 && b.top === boxes[0].top));
     if (process.env.NEXUS_CAPTURE) {
       await page.screenshot({ path: "../.venv/release/login-" + width + ".png" });
     }
   }
+  for (const label of Object.values(providers)) {
+    const button = methods.getByRole("button", { name: "Continue with " + label, exact: true });
+    assert.ok(await button.locator("svg").isVisible());
+    await Promise.all([
+      page.waitForResponse((response) => response.url() === root + "/v1/auth/identity/start"),
+      button.click(),
+    ]);
+    await methods.getByText("Unexpected provider.").waitFor();
+    assert.equal(page.url(), root + "/login");
+  }
+  assert.deepEqual(starts, Object.keys(providers).map((provider) => ({ provider })));
+  enabled = ["google", "github", "telegram"];
+  await page.reload();
+  await buttons.first().waitFor();
+  assert.equal(await buttons.count(), 3);
+  await page.mouse.move(0, 0);
+  if (process.env.NEXUS_CAPTURE) {
+    await page.setViewportSize({ width: 1440, height: 960 });
+    await page.locator(".nl-login").screenshot({ path: "../.venv/release/provider-login.png" });
+  }
+  await buttons.first().focus();
+  await page.keyboard.press("Tab");
+  assert.ok(await buttons.nth(1).getByText("GitHub", { exact: true }).isVisible());
   await page.getByRole("button", { name: "Try free for 7 days" }).click();
+  assert.equal(await buttons.count(), 0);
   assert.ok(await page.getByLabel("Display name").isVisible());
   assert.equal(await page.locator('input[type="password"]').getAttribute("minlength"), "12");
+  enabled = [];
+  const emptyMethods = page.waitForResponse((response) => response.url() === root + "/v1/auth/identity");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await emptyMethods;
+  assert.equal(await buttons.count(), 0);
+  assert.equal(await page.locator(".nl-provider-divider").count(), 0);
   await page.locator("#faq button").nth(1).click();
   assert.ok(await page.locator("#question-1").isVisible());
   await page.setViewportSize({ width: 1280, height: 800 });

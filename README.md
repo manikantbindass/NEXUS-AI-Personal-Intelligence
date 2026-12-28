@@ -44,6 +44,14 @@ In **Settings**, save the specialists that Assistant and workflows may use. Disa
 
 **Web and Android beta** · [Open NEXUS](https://nexus-ai-manikant.vercel.app/login) or [download the signed Android companion](https://github.com/manikantbindass/NEXUS-AI-Personal-Intelligence/releases/tag/v0.13.0-beta.1). Start a [seven-day personal trial](docs/membership.md) without a card. Pricing is a preview and checkout is disabled. The APK opens the online workspace in your browser. See [setup, sign-in options and limits](docs/mobile-release.md), the [Phase 12 audit](docs/phase-12-audit.md) and the [operations guide](docs/operations.md).
 
+### Sign in with a linked account
+
+Sign in with email first. In **Settings → Sign-in methods**, confirm your password and link a provider you control. Next time, select its icon below the sign-in form. Hover over an icon or focus it with the keyboard to see the provider name. Only methods enabled by the API appear.
+
+Google and GitHub sign-in are separate from Gmail, Calendar and repository access. Telegram verifies your phone number. NEXUS stores a fingerprint of the number and Telegram identity.
+
+The login icons are bundled locally through [React Icons](https://react-icons.github.io/react-icons/) using [Font Awesome 6](https://fontawesome.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and [Icons8 Flat Color Icons](https://github.com/icons8/flat-color-icons) (MIT).
+
 ## Workflows
 
 **What should I focus on today?** Open **Workflows → Morning intelligence briefing**, check the 07:00 Asia/Kolkata schedule, then **Save draft → Activate → Run now**. Review the saved report under **Runs**. The briefing draws on connected mail and calendar summaries, financial evidence, saved research and unreported roles. It flags missing sources.
