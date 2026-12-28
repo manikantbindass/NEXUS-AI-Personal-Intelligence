@@ -291,6 +291,89 @@
 .nl .nl-solid:hover {
   filter: brightness(1.1);
 }
+.nl-provider-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  color: var(--quiet);
+  font-size: 12px;
+}
+.nl-provider-divider::before,
+.nl-provider-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--edge);
+}
+.nl-providers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(6px, 2vw, 12px);
+  position: relative;
+}
+.nl-provider {
+  display: grid;
+  place-items: center;
+  flex: 1 0 44px;
+  min-width: 44px;
+  min-height: 48px;
+  border: 1px solid #ffffff29;
+  border-radius: 12px;
+  background: linear-gradient(#ffffff0f, #ffffff06);
+  color: white;
+  transition: border-color 160ms, background-color 160ms;
+}
+.nl-provider[data-provider="telegram"] svg,
+.nl-provider[data-provider="facebook"] svg,
+.nl-provider[data-provider="linkedin"] svg {
+  background: white;
+  border-radius: 50%;
+  color: #229ed9;
+}
+.nl-provider[data-provider="facebook"] svg {
+  color: #1877f2;
+}
+.nl-provider[data-provider="linkedin"] svg {
+  color: #0a66c2;
+  border-radius: 4px;
+}
+.nl-provider:enabled:is(:hover, :focus-visible) {
+  border-color: #ffb69ca6;
+  background-color: #ffb69c12;
+}
+.nl-provider span {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  visibility: hidden;
+  pointer-events: none;
+  padding: 3px 12px;
+  border-radius: 8px;
+  color: #fff9f4;
+  background: #100d18;
+  font-size: 12px;
+}
+.nl-provider:focus-visible span {
+  visibility: visible;
+}
+@media (hover: hover) {
+  .nl-provider:hover span {
+    visibility: visible;
+  }
+  .nl-providers:has(:hover) .nl-provider:not(:hover) span {
+    visibility: hidden;
+  }
+}
+.nl-phone-note {
+  margin-top: 10px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--quiet);
+}
 .nl-switch {
   margin-top: 22px;
   text-align: center;
