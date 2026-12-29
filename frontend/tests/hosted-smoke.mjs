@@ -77,6 +77,7 @@ try {
     [1440, 900],
     [900, 850],
     [390, 844],
+    [305, 760], // 320px viewport with a 15px scrollbar
     [320, 760],
   ]) {
     await page.setViewportSize({ width, height });
@@ -106,6 +107,7 @@ try {
   await checkLoginBounds();
   await page.mouse.move(0, 0);
   if (process.env.NEXUS_CAPTURE) {
+    await page.locator(".nl-login").screenshot({ path: "../.venv/release/provider-login-320.png" });
     await page.setViewportSize({ width: 1440, height: 960 });
     await page.locator(".nl-login").screenshot({ path: "../.venv/release/provider-login.png" });
   }
