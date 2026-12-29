@@ -632,6 +632,7 @@
   }
   .nl-copy,
   .nl-login {
+    min-width: 0;
     width: min(100%, 510px);
   }
   .nl-copy {
@@ -791,6 +792,9 @@
   }
   .nl-login {
     padding: 23px 16px;
+  }
+  .nl-providers {
+    gap: 5px;
   }
   .nl-switch {
     font-size: 12px;
