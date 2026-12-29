@@ -30,8 +30,8 @@ const tools = [
   ],
   [
     GraduationCap,
-    "GATE preparation",
-    "Choose a subject, practice questions and revisit mistakes. Follow a revision schedule that keeps weaker topics in view.",
+    "Exam Hub & GATE preparation",
+    "Plan revision from Class 6 to PhD, including JEE, NEET, CUET, UPSC and state services. Build your study calendar, log scores or open GATE for timed practice.",
   ],
   [
     Landmark,

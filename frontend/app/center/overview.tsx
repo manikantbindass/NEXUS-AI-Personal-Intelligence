@@ -206,12 +206,20 @@ export default function Overview() {
             Add a priority
           </button>
         </Panel>
-        <Panel title="Study activity" icon={GraduationCap} action={<More tab="gate" text="GATE" />}>
+        <Panel title="Study activity" icon={GraduationCap} action={<More tab="exams" text="Exam Hub" />}>
           <StudyTrend />
         </Panel>
         <Panel title="Upcoming deadlines" icon={CalendarClock} action={<More tab="calendar" />}>
           {due.slice(0, 4).map((i) => (
-            <button key={i.id} className="record" onClick={() => go(i.tab)}>
+            <button
+              key={i.id}
+              className="record"
+              onClick={() => {
+                const session = i.tab === "exams" && study.find((s) => s.id === i.id);
+                if (session) edit({ section: "study", item: session });
+                else go(i.tab);
+              }}
+            >
               <span className={"date-badge" + (i.day < today ? " late" : "")}>{pretty(i.day)}</span>
               <span className="grow">
                 {i.title}

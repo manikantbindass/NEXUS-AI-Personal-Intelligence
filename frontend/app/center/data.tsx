@@ -4,6 +4,7 @@ import { createContext, useContext } from "react";
 import type { Profile } from "../api";
 import {
   LayoutGrid,
+  BookOpenCheck,
   BriefcaseBusiness,
   GraduationCap,
   Landmark,
@@ -26,6 +27,7 @@ export const modules = {
   tasks: ["Tasks", ListTodo],
   workflows: ["Workflows", Workflow],
   career: ["Career Intelligence", BriefcaseBusiness],
+  exams: ["Exam Hub", BookOpenCheck],
   gate: ["GATE Preparation", GraduationCap],
   rbi: ["RBI Intelligence", Landmark],
   developer: ["Developer Intelligence", CodeXml],
@@ -178,7 +180,13 @@ export function dueItems(data: Data) {
     ),
     ...data.study
       .filter((s) => !s.completed)
-      .map((s) => ({ id: s.id, day: s.day, title: s.title, group: s.subject, tab: "gate" as const })),
+      .map((s) => ({
+        id: s.id,
+        day: s.day,
+        title: s.title,
+        group: s.subject,
+        tab: s.subject.startsWith("Exam · ") ? ("exams" as const) : ("gate" as const),
+      })),
   ].sort((a, b) => a.day.localeCompare(b.day));
 }
 export function minutes(data: Data, day: string) {
