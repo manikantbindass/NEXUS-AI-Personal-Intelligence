@@ -26,19 +26,21 @@ def main() -> int:
         node = shutil.which("node")
         if not node:
             raise RuntimeError("Node.js is required")
-        # Each viewport starts its own API process. Do not let a preceding
-        # project's traffic exhaust the loopback request budget for the next.
-        for project, suite in product(
-            ("desktop", "phone"), ("--grep", "--grep-invert")
-        ):
+        # Give each batch a fresh API process so quick runs on loopback stay
+        # within the real per-IP budget. New specs run in the catch-all batch.
+        groups = ("rbi|knowledge|workflows|workspace", "center|exams|research")
+        batches = [("--grep", rf"({group})\.spec\.ts") for group in groups] + [
+            ("--grep-invert", rf"({'|'.join(groups)})\.spec\.ts")
+        ]
+        for project, (flag, pattern) in product(("desktop", "phone"), batches):
             status = subprocess.call(
                 [
                     node,
                     "node_modules/@playwright/test/cli.js",
                     "test",
                     f"--project={project}",
-                    suite,
-                    r"(rbi|knowledge|workflows|workspace)\.spec\.ts",
+                    flag,
+                    pattern,
                 ],
                 cwd=Path(__file__).resolve().parents[2] / "frontend",
                 env={**os.environ, "PGOPTIONS": f"-csearch_path={schema}"},
