@@ -57,6 +57,19 @@ try {
   assert.equal(await page.getByText("New here?", { exact: false }).count(), 0);
   const methods = page.getByRole("region", { name: "Connected sign-in methods" });
   const buttons = methods.getByRole("button");
+  async function checkLoginBounds() {
+    // The hero clips overflow, so document width alone cannot catch a cut-off card.
+    const card = await page.locator(".nl-login").boundingBox();
+    const width = await page.evaluate(() => document.documentElement.clientWidth);
+    assert.ok(card && card.x >= 0 && card.x + card.width <= width, `Login card exceeds ${width}px`);
+    const boxes = await buttons.evaluateAll((nodes) =>
+      nodes.map((node) => node.getBoundingClientRect().toJSON()),
+    );
+    for (const box of boxes) {
+      assert.ok(box.left >= card.x && box.right <= card.x + card.width);
+      assert.ok(box.width >= 44 && box.height >= 44 && box.top === boxes[0].top);
+    }
+  }
   await buttons.last().waitFor();
   assert.equal(await buttons.count(), Object.keys(providers).length);
   await page.evaluate(() => document.fonts.ready);
@@ -70,10 +83,7 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     assert.equal(await page.locator("#pricing article").count(), 3);
     assert.equal(await page.locator(".nl-login input").count(), 2);
-    const boxes = await buttons.evaluateAll((nodes) =>
-      nodes.map((node) => node.getBoundingClientRect().toJSON()),
-    );
-    assert.ok(boxes.every((b) => b.width >= 44 && b.height >= 44 && b.top === boxes[0].top));
+    await checkLoginBounds();
     if (process.env.NEXUS_CAPTURE) {
       await page.screenshot({ path: "../.venv/release/login-" + width + ".png" });
     }
@@ -93,6 +103,7 @@ try {
   await page.reload();
   await buttons.first().waitFor();
   assert.equal(await buttons.count(), 3);
+  await checkLoginBounds();
   await page.mouse.move(0, 0);
   if (process.env.NEXUS_CAPTURE) {
     await page.setViewportSize({ width: 1440, height: 960 });
