@@ -7,6 +7,7 @@ import "./center/chat.css";
 import "./center/google.css";
 import "./center/career/career.css";
 import "./center/gate/gate.css";
+import "./center/exams/exams.css";
 import "./center/rbi/finance.css";
 import "./center/knowledge/knowledge.css";
 import "./center/developer/developer.css";

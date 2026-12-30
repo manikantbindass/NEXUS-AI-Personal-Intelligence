@@ -34,11 +34,16 @@ import {
 import Editor from "./center/editor";
 import Chat from "./center/chat";
 import Overview from "./center/overview";
+import dynamic from "next/dynamic";
 import { Career, Gate, Developer, References } from "./center/records";
 import { Calendar, InboxView, Settings, Audit } from "./center/workspace";
 import Tasks from "./tasks";
 import Research from "./research";
 import Knowledge from "./center/knowledge";
+
+const ExamHub = dynamic(() => import("./center/exams"), {
+  loading: () => <p role="status">Loading exam catalogue…</p>,
+});
 
 type Popup = "profile" | "alerts" | "agents" | "search" | null;
 function selected(): Tab {
@@ -492,6 +497,7 @@ export default function Dashboard({ initial }: { initial: Profile }) {
             {tab === "chat" && <Chat refresh={load} />}
             {tab === "career" && <Career />}
             {tab === "workflows" && <Workflows />}
+            {tab === "exams" && <ExamHub />}
             {tab === "gate" && <Gate />}
             {tab === "rbi" && <References rbiOnly />}
             {tab === "developer" && <Developer />}

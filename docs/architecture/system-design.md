@@ -2,6 +2,16 @@
 
 [Overview](../../README.md) · [Security model](../security/security-model.md) · [Delivery plan](../roadmap/implementation-roadmap.md)
 
+## Exam Hub
+
+The [Exam Hub](../../frontend/app/center/exams) is an authenticated dashboard module at `/#exams`. A typed catalogue and a deterministic client planner prepare a visible draft. No model, publisher fetch, scheduled job or external calendar runs when choosing a track. The user explicitly saves the preview.
+
+`POST /v1/dashboard/exam-plans` receives an exam name, minutes and 1–14 ordered session drafts. The existing session guard enforces owner access. The API locks the owner's profile for the transaction, checks the start date in that profile's time zone and rejects overlaps with the same exam subject. The API commits the study entries and their audit events together. A rejected batch saves no sessions. Existing study editing, dashboard refresh, accuracy summaries and the private calendar share the same rows. There is no schema migration.
+
+Regional, international and shared exam data load with the dashboard module. The country picker filters study content without changing authentication or inferring location. The existing locked preferences update saves an optional two-letter destination. Personal syllabi reuse owner-scoped bookmarks with the General category, Personal notes kind, institution source and a country tag. They follow existing bookmark retention, access and audit rules. Submitted text cannot introduce trusted authority links or replace a curated summary. No migration, provider request or model call is required.
+
+See [coverage, editing and verification](../exam-hub.md) for the grouping convention, official directories and scope.
+
 ## Phase 12 hosted profile
 
 Local development stays on loopback. The separate [hosted stack](../../compose.hosted.yaml) has one public origin per environment. It has not been deployed.

@@ -60,6 +60,7 @@ class Preferences(Input):
     ] = Field(default_factory=list, max_length=7)
     allow_model: bool = Field(default=True, strict=True)
     theme: Literal["dark", "light"] = "dark"
+    exam_country: str = Field(default="IN", pattern=r"^[A-Z]{2}$")
     deadlines: bool = True
     approvals: bool = True
     target: int = Field(default=60, ge=1, le=1440)
@@ -96,6 +97,26 @@ class StudyData(Input):
             self.completed and self.kind == "Mock" and not self.questions
         ):
             raise ValueError("Check the score")
+        return self
+
+
+class ExamSession(Input):
+    day: date
+    title: Title
+    kind: Literal["Topic", "Study", "Revision", "Mock"]
+
+
+class ExamPlan(Input):
+    exam: Annotated[str, Field(min_length=1, max_length=72)]
+    minutes: int = Field(strict=True, ge=5, le=240)
+    sessions: list[ExamSession] = Field(min_length=1, max_length=14)
+
+    @model_validator(mode="after")
+    def check_plan(self) -> Self:
+        self.exam = " ".join(self.exam.split())
+        days = [session.day for session in self.sessions]
+        if not self.exam or days != sorted(set(days)):
+            raise ValueError("Choose an exam and one session per day in date order.")
         return self
 
 
@@ -372,6 +393,49 @@ def create_job(data: JobData, db: DB, active: Active) -> Opportunity:
 @router.put("/jobs/{item_id}", response_model=JobView)
 def update_job(data: JobData, db: DB, active: Active, item_id: UUID) -> Opportunity:
     return save(db, active, Opportunity, data, item_id)
+
+
+@router.post("/exam-plans", response_model=list[StudyView], status_code=201)
+def create_exam_plan(plan: ExamPlan, db: DB, active: Active) -> list[StudyEntry]:
+    # Serialize concurrent plan imports for this owner, including retries.
+    owner = active.owner_id
+    zone = db.scalars(
+        select(UserProfile.timezone)
+        .where(UserProfile.owner_id == owner)
+        .with_for_update()
+    ).one()
+    if plan.sessions[0].day < now().astimezone(ZoneInfo(zone)).date():
+        raise HTTPException(422, "Choose today or a future start date.")
+    subject = "Exam · " + plan.exam
+    conflict = db.scalar(
+        select(StudyEntry.id)
+        .where(
+            StudyEntry.owner_id == owner,
+            StudyEntry.subject == subject,
+            StudyEntry.day.in_([slot.day for slot in plan.sessions]),
+        )
+        .limit(1)
+    )
+    if conflict:
+        raise HTTPException(409, "This exam already has a session on a planned day.")
+    entries = [
+        StudyEntry(
+            owner_id=owner,
+            subject=subject,
+            minutes=plan.minutes,
+            completed=False,
+            questions=0,
+            correct=0,
+            **slot.model_dump(),
+        )
+        for slot in plan.sessions
+    ]
+    db.add_all(entries)
+    db.flush()
+    for entry in entries:
+        audit(db, owner, "study_entries.created", entry.id)
+    db.commit()
+    return entries
 
 
 @router.post("/study", response_model=StudyView)

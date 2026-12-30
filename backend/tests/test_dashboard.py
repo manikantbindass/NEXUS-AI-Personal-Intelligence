@@ -122,6 +122,76 @@ def test_private_dashboard_records(section: str, fields: dict[str, Any]) -> None
     )
 
 
+def test_exam_plan_is_atomic_private_and_editable() -> None:
+    route = ROOT + "/exam-plans"
+    a, b = browser(), browser()
+    slot = {"day": "2099-02-11", "title": "Polity", "kind": "Topic"}
+    later = {**slot, "day": "2099-02-12", "kind": "Revision"}
+    plan = {"exam": "  UPSC  CSE ", "minutes": 40, "sessions": [slot, later]}
+    assert a.post(route, json=plan).status_code == 401
+    register(a)
+    register(b)
+    invalid: dict[str, Any]
+    for invalid in (
+        {"exam": "   "},
+        {"minutes": 0},
+        {"owner_id": str(uuid4())},
+        {"sessions": []},
+        {"sessions": [slot] * 15},
+        {"sessions": [slot, slot]},
+        {"sessions": [later, slot]},
+        {"sessions": [{**slot, "day": "2000-01-01"}]},
+        {"sessions": [slot, {**later, "completed": True}]},
+    ):
+        assert a.post(route, json={**plan, **invalid}).status_code == 422
+    assert a.get(ROOT).json()["study"] == []
+    response = a.post(route, json=plan)
+    assert response.status_code == 201
+    rows = response.json()
+    assert len(rows) == 2
+    assert rows[0]["subject"] == "Exam · UPSC CSE"
+    assert not rows[0]["completed"]
+    assert b.get(ROOT).json()["study"] == []
+    assert a.post(route, json=plan).status_code == 409
+    overlap = [later, {**later, "day": "2099-02-13"}]
+    assert a.post(route, json={**plan, "sessions": overlap}).status_code == 409
+    assert len(a.get(ROOT).json()["study"]) == 2
+    assert b.post(route, json=plan).status_code == 201
+    item = ROOT + "/study/" + rows[0]["id"]
+    update = {**slot, "subject": rows[0]["subject"], "minutes": 20}
+    assert b.put(item, json=update).status_code == 404
+    assert a.put(item, json=update).status_code == 200
+    audited = {e["target_id"] for e in a.get(ROOT + "/audit").json()}
+    assert {r["id"] for r in rows} <= audited
+
+
+def test_exam_destination_and_private_syllabus() -> None:
+    a, b = browser(), browser()
+    register(a)
+    register(b)
+    prefs = ROOT + "/preferences"
+    assert a.put(prefs, json={"exam_country": "CN"}).status_code == 200
+    assert a.put(prefs, json={"exam_country": "bad-code"}).status_code == 422
+    assert a.put(prefs, json={"theme": "light"}).json()["exam_country"] == "CN"
+    assert b.get(ROOT).json()["preferences"]["exam_country"] == "IN"
+    syllabus = {
+        "category": "General",
+        "kind": "Personal notes",
+        "title": "Entrance assessment",
+        "source": "My school",
+        "tags": "Exam Hub · CN",
+        "notes": "数学\nEnglish",
+    }
+    response = a.post(ROOT + "/sources", json=syllabus)
+    assert response.status_code == 200
+    assert a.get(ROOT).json()["sources"][0]["notes"] == syllabus["notes"]
+    assert b.get(ROOT).json()["sources"] == []
+    assert (
+        b.put(ROOT + "/sources/" + response.json()["id"], json=syllabus).status_code
+        == 404
+    )
+
+
 def test_preferences_task_deadline_and_input_checks() -> None:
     a, b = browser(), browser()
     register(a)

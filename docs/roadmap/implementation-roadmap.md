@@ -19,6 +19,10 @@ The starting repository contained a license and a title. This roadmap defines th
 | **12 · Implemented locally, release blocked** | Restricted hosted configuration, readiness, permissions, quotas, operations, restore drill and gated release scripts | [Evidence and remaining gates](../phase-12-completion.md). Staging and production require separate authorization and validation. |
 | **Pending · Hosted release** | Hosted notifications, rate limits, operations and cloud deployment | Complete accessibility, loaded-system, end-to-end, security and recovery tests. Review secrets, cost limits, monitoring, rollback and production approval. |
 
+## Exam Hub · local extension
+
+The [Exam Hub](../exam-hub.md) adds Indian and international school, university, professional and recruitment preparation. Features include destination preferences, institution filters, selected source summaries, personal syllabi, editable schedules, study scores and private calendar integration. Existing GATE and RBI tools remain separate. Current-year notices, complete syllabus verification and exam-specific question banks for every track remain open. No release is implied by this entry.
+
 ## Phase 12 boundary
 
 The existing agents, local registration, PDF search, workflow engine and schema remain available. Automated local checks include a PostgreSQL restore and a timed workflow. Remaining work includes managed database and recovery verification, live integration consent, parser isolation, long-run load and accessibility reviews, alert delivery, release rehearsal and rollback. No public URL is available.

@@ -30,8 +30,8 @@ const tools = [
   ],
   [
     GraduationCap,
-    "GATE preparation",
-    "Choose a subject, practice questions and revisit mistakes. Follow a revision schedule that keeps weaker topics in view.",
+    "Exam Hub & GATE preparation",
+    "Find exams by country and institution, from Gaokao and SAT to UPSC, judiciary, banking and GATE. Choose syllabus topics, save a study plan and track scores.",
   ],
   [
     Landmark,
