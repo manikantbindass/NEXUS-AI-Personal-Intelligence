@@ -2,34 +2,109 @@
 <h1 align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/nexus-header-still.png">
-    <img src="docs/nexus-header.svg" width="100%" alt="NEXUS AI — Personal Intelligence System. Find the page. Plan the day.">
+    <img src="docs/nexus-header.svg" width="100%" alt="NEXUS AI — Personal intelligence for exams, research, careers and code.">
   </picture>
 </h1>
 
 <p align="center">
-  <strong>NEXUS AI · Web and Android beta</strong> &nbsp; / &nbsp; Next.js + FastAPI + PostgreSQL &nbsp; / &nbsp; No model key required
+  <strong>One workspace for study, research, job applications and code.</strong><br>
+  Next.js · FastAPI · PostgreSQL · No model key required for local search
 </p>
 <p align="center">
-  <a href="#quick-start">Quick start</a> &nbsp; · &nbsp;
-  <a href="#workflows">Workflows</a> &nbsp; · &nbsp;
-  <a href="#developer-intelligence">Developer</a> &nbsp; · &nbsp;
-  <a href="#knowledge-intelligence">Knowledge</a> &nbsp; · &nbsp;
-  <a href="#rbi-intelligence">RBI</a> &nbsp; · &nbsp;
-  <a href="#exam-hub">Exam Hub</a> &nbsp; · &nbsp;
-  <a href="#gate-preparation">GATE</a> &nbsp; · &nbsp;
-  <a href="#career-intelligence">Career</a> &nbsp; · &nbsp;
-  <a href="#ask-nexus">Ask NEXUS</a> &nbsp; · &nbsp;
-  <a href="#inside-the-command-center">Command center</a> &nbsp; · &nbsp;
-  <a href="#agent-roadmap">Seven agents</a> &nbsp; · &nbsp;
-  <a href="#deployment-checklist">Setup checklist</a> &nbsp; · &nbsp;
-  <a href="#student-budget">Budget</a> &nbsp; · &nbsp;
-  <a href="docs/architecture/system-design.md">Architecture</a> &nbsp; · &nbsp;
-  <a href="docs/security/security-model.md">Security</a>
+  <a href="https://nexus-ai-manikant.vercel.app/login"><strong>Open NEXUS</strong></a> &nbsp; ✦ &nbsp;
+  <a href="https://github.com/manikantbindass/NEXUS-AI-Personal-Intelligence/releases/tag/v0.13.0-beta.1">Android beta</a> &nbsp; ✦ &nbsp;
+  <a href="#quick-start">Run locally</a> &nbsp; ✦ &nbsp;
+  <a href="https://github.com/manikantbindass/NEXUS-AI-Personal-Intelligence/actions/workflows/checks.yml">Build checks</a>
 </p>
 
 ## What is NEXUS AI?
 
-NEXUS AI is a personal workspace for students and early-career developers balancing exam preparation, job applications and software projects. The first tool, **Research Library**, helps you find the exact page behind a fact in your notes, a technical manual or an RBI report.
+NEXUS brings a study calendar, a searchable library and a job tracker into one private dashboard. Choose an exam, turn its topics into a revision plan and look up the page in your notes that explains a missed question. On the same dashboard, check an interview deadline or review a GitHub build.
+
+**New to NEXUS?** [Start a seven-day trial](https://nexus-ai-manikant.vercel.app/login) with an email address and password. No card is required. The [Android companion](docs/mobile-release.md) opens the web workspace in your browser.
+
+| What's new | Try it |
+| --- | --- |
+| [Exam Hub · #16](https://github.com/manikantbindass/NEXUS-AI-Personal-Intelligence/pull/16) | Choose from **579 study tracks** or add a private syllabus for your school, university or professional exam. |
+| [Remembered sign-in · #17](https://github.com/manikantbindass/NEXUS-AI-Personal-Intelligence/pull/17) | Reopen NEXUS in the same browser profile for up to **30 days**. Sign out at any time to end that session. |
+
+**Explore** &nbsp; [Exam Hub](#exam-hub) · [Sign in](#sign-in-with-a-linked-account) · [Command center](#inside-the-command-center) · [Workflows](#workflows) · [Assistant](#ask-nexus)
+
+**Specialists** &nbsp; [GATE](#gate-preparation) · [RBI](#rbi-intelligence) · [Career](#career-intelligence) · [Knowledge](#knowledge-intelligence) · [Developer](#developer-intelligence) · [Google tools](#gmail-and-google-calendar)
+
+**Build** &nbsp; [Setup](#quick-start) · [API](#local-api) · [Verification](#verification) · [Architecture](docs/architecture/system-design.md) · [Security](docs/security/security-model.md) · [Roadmap](#agent-roadmap)
+
+## Exam Hub
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/nexus-exam-still.png">
+  <img src="docs/nexus-exam.svg" width="100%" alt="Study across borders">
+</picture>
+
+![Exam Hub showing national entrance and civil service tracks](docs/exam-hub-desktop.png)
+
+[Phone layout](docs/exam-hub-phone.png) · [Planning guide](docs/exam-hub.md)
+
+After signing in, open [Exam Hub](https://nexus-ai-manikant.vercel.app/#exams) from the dashboard. Choose **India**, **International** or **Europe**, then filter by country, institution, stage or field. There are 426 India-specific tracks, 153 international and shared tracks, and 468 regional planning templates across India's 28 states and 8 union territories.
+
+### Build a week of revision
+
+Try **International → United States → SAT**. Select a few topics, such as linear equations and reading comprehension. Save a copy in **My syllabi**, then choose a seven-day plan. Five days cover study and recall. Day six is for timed practice and day seven is for correcting mistakes.
+
+Record four correct answers out of ten and **My plans** shows 40% accuracy and flags that topic for review. A second plan for the same exam on overlapping dates is blocked. These sessions stay in the NEXUS calendar. They never create external events.
+
+### International exams
+
+![Explore international study tracks by destination and institution](docs/exam-world-desktop.png)
+
+[Mobile syllabus preview](docs/exam-syllabus-phone.png) · [Syllabus sources](docs/exam-hub.md#international-study-and-personal-syllabi)
+
+Choose among 250 country and territory options and use **Remember country** to keep a default for your account. Explore Gaokao, SAT, UCAT, TOLC-I, Abitur, EPSO reasoning, ENEM and other routes. The 67 Europe-specific tracks are included in the international total. Open a track to read its syllabus summary or suggested outline, select topics and preview a study plan. If the institution is missing, add its exam and keep your topic list under **My syllabi**. Shared tests appear across destinations. Confirm local availability independently.
+
+### India
+
+| Preparing for | Try searching |
+| --- | --- |
+| School, admissions or scholarships | Class 6 through 12, CBSE, ICSE, ISC, NIOS, state boards, JNVST, AISSEE, NMMS, Olympiads |
+| Undergraduate and postgraduate admissions | CUET UG or PG, JEE Main or Advanced, NEET UG or PG, AIIMS, INI CET, CLAT, CAT, JAM, GATE |
+| University and research | Semester exams, UGC NET, CSIR NET, PhD entrance, coursework, viva |
+| Government, banking and teaching | UPSC Civil Services, state PCS, SSC, railways, NDA, IBPS, SBI, RBI, JAIIB, CAIIB, CTET |
+| Law and judiciary | CLAT, AILET, AIBE, Delhi Judicial Service, UP PCS J and state civil judge preparation |
+| Public sector | 30 GATE paper tracks, historical employer routes and standalone PSU role preparation |
+| Other qualifications | CA, CS, CMA, NISM, actuarial exams, vocational trades, languages or a custom exam |
+
+1. Search for a track or filter by stage, field and region. Use **Custom exam** for any missing school, paper or institution. You can enter names and topics in your own language.
+2. Adjust suggested topics to your current syllabus. Pick 3, 7, 10 or 14 days, inspect the schedule and save it to the private NEXUS calendar. Repeat with a later date for another study block.
+3. Open **My plans** to log minutes and practice scores. Sessions below 60% appear for review. The dedicated GATE and RBI workspaces retain their own practice tools.
+
+The [catalogue and coverage notes](docs/exam-hub.md) distinguish suggested study tracks from official exams. There is no automatic registration, official date feed or universal question bank.
+
+## Sign in with a linked account
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/nexus-signin-still.png">
+  <img src="docs/nexus-signin.svg" width="100%" alt="Return to your workspace">
+</picture>
+
+1. Sign in by email. Open **Settings → Sign-in methods** and confirm your current password.
+2. Choose a provider you control and finish linking it on the provider’s page. An **Unlink** option confirms that the link was saved.
+3. On your next visit, use the corresponding icon on the [sign-in page](https://nexus-ai-manikant.vercel.app/login). If sign-in fails, return by email and check the link in Settings.
+
+| Method | What it does |
+| --- | --- |
+| Google | Signs in with a linked Google identity. Gmail and Calendar require separate permission. |
+| GitHub | Signs in with a linked GitHub identity. Repository access uses the separate [GitHub App](docs/github-setup.md). |
+| Phone via Telegram | Verifies a phone number through Telegram. NEXUS saves fingerprints of the phone number and identity. |
+
+**On a personal device**, leave **Stay signed in for 30 days** checked. Closing the browser preserves the session. Opening the login page again resumes the workspace in the same browser profile. Sessions created before this update keep their original expiry. Sign in again to use the new option.
+
+**On a shared device**, uncheck the box for a 30-minute session, renewable up to eight hours. Always sign out when finished. Anyone using a remembered browser profile can open the workspace. Clearing site cookies, changing browser profiles or ending private browsing can require another sign-in.
+
+The [seven-day trial](docs/membership.md) still ends after 168 hours. The billing page displays preview prices. **Razorpay checkout, Meta and LinkedIn are disabled** on the hosted demo.
+
+The login icons are bundled locally through [React Icons](https://react-icons.github.io/react-icons/) using [Font Awesome 6](https://fontawesome.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and [Icons8 Flat Color Icons](https://github.com/icons8/flat-color-icons) (MIT).
+
+## Your first day in NEXUS
 
 **Start on Overview.** See what needs attention today, add a task with a deadline, or check how much study time you logged this week. Use **Ctrl K** or **⌘ K** to find a page or reopen a record. The briefing summarizes your own records using the date in your profile time zone.
 
@@ -42,16 +117,6 @@ NEXUS AI is a personal workspace for students and early-career developers balanc
 Open **Overview → System health** to see which workers have checked in, what runs next, and whether a connection or resource limit needs attention. Follow the cards to review an approval, read the latest workflow report, inspect indexed files or update project progress. [Phone preview](docs/system-phone.png)
 
 In **Settings**, save the specialists that Assistant and workflows may use. Disabling one leaves its own workspace and sync schedule available. Disconnect an integration separately to remove its access. Optional model routing requires both permission and a per-request choice. **Usage and limits** shows recorded activity, with warnings on Overview at 80% of the document or model allowance. For schedules and in-app notifications, open **Workflows**.
-
-**Web and Android beta** · [Open NEXUS](https://nexus-ai-manikant.vercel.app/login) or [download the signed Android companion](https://github.com/manikantbindass/NEXUS-AI-Personal-Intelligence/releases/tag/v0.13.0-beta.1). Start a [seven-day personal trial](docs/membership.md) without a card. Pricing is a preview and checkout is disabled. The APK opens the online workspace in your browser. See [setup, sign-in options and limits](docs/mobile-release.md), the [Phase 12 audit](docs/phase-12-audit.md) and the [operations guide](docs/operations.md).
-
-### Sign in with a linked account
-
-Sign in with email first. In **Settings → Sign-in methods**, confirm your password and link a provider you control. Next time, select its icon below the sign-in form. Hover over an icon or focus it with the keyboard to see the provider name. Only methods enabled by the API appear.
-
-Google and GitHub sign-in are separate from Gmail, Calendar and repository access. Telegram verifies your phone number. NEXUS stores a fingerprint of the number and Telegram identity.
-
-The login icons are bundled locally through [React Icons](https://react-icons.github.io/react-icons/) using [Font Awesome 6](https://fontawesome.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and [Icons8 Flat Color Icons](https://github.com/icons8/flat-color-icons) (MIT).
 
 ## Workflows
 
@@ -104,40 +169,6 @@ The default encoder uses a small built-in vocabulary and hashed features. Option
 5. **Save a briefing.** Choose a question, topic and date in **Briefings**. Try a daily report through 4 December 2026 after loading the reviewed material. Scheduled reports use the profile timezone and stay in the workspace.
 
 [Phone layout](docs/rbi-phone.png) · [Upgrade from Phase 7](docs/setup/local-development.md#phase-8-upgrade) · [Sources and limitations](docs/financial-sources.md) · [Phase 8 verification](docs/phase-8-completion.md)
-
-## Exam Hub
-
-![Exam Hub showing national entrance and civil service tracks](docs/exam-hub-desktop.png)
-
-[Phone layout](docs/exam-hub-phone.png) · [Planning guide](docs/exam-hub.md)
-
-Open **Exam Hub** in the dashboard or visit **/#exams** after signing in. Choose **India**, **International** or **Europe**, then filter by country, institution, stage or field. There are 426 India-specific tracks, 153 international and shared tracks, and 468 regional planning templates across India's 28 states and 8 union territories.
-
-### International exams
-
-![Explore international study tracks by destination and institution](docs/exam-world-desktop.png)
-
-[Mobile syllabus preview](docs/exam-syllabus-phone.png) · [Syllabus sources](docs/exam-hub.md#international-study-and-personal-syllabi)
-
-Choose among 250 country and territory options and use **Remember country** to keep a default for your account. Explore Gaokao, SAT, UCAT, TOLC-I, Abitur, EPSO reasoning, ENEM and other routes. Open a track to read its syllabus summary or suggested outline, select topics and preview a study plan. If the institution is missing, add its exam and keep your topic list under **My syllabi**. Shared tests appear across destinations. Confirm local availability independently.
-
-### India
-
-| Preparing for | Try searching |
-| --- | --- |
-| School, admissions or scholarships | Class 6 through 12, CBSE, ICSE, ISC, NIOS, state boards, JNVST, AISSEE, NMMS, Olympiads |
-| Undergraduate and postgraduate admissions | CUET UG or PG, JEE Main or Advanced, NEET UG or PG, AIIMS, INI CET, CLAT, CAT, JAM, GATE |
-| University and research | Semester exams, UGC NET, CSIR NET, PhD entrance, coursework, viva |
-| Government, banking and teaching | UPSC Civil Services, state PCS, SSC, railways, NDA, IBPS, SBI, RBI, JAIIB, CAIIB, CTET |
-| Law and judiciary | CLAT, AILET, AIBE, Delhi Judicial Service, UP PCS J and state civil judge preparation |
-| Public sector | 30 GATE paper tracks, historical employer routes and standalone PSU role preparation |
-| Other qualifications | CA, CS, CMA, NISM, actuarial exams, vocational trades, languages or a custom exam |
-
-1. Search for a track or filter by stage, field and region. Use **Custom exam** for any missing school, paper or institution. You can enter names and topics in your own language.
-2. Adjust suggested topics to your current syllabus. Pick 3, 7, 10 or 14 days, inspect the schedule and save it to the private NEXUS calendar. Repeat with a later date for another study block.
-3. Open **My plans** to log minutes and practice scores. Sessions below 60% appear for review. The dedicated GATE and RBI workspaces retain their own practice tools.
-
-The [catalogue and coverage notes](docs/exam-hub.md) distinguish suggested study tracks from official exams. There is no automatic registration, official date feed or universal question bank.
 
 ## GATE Preparation
 
@@ -285,6 +316,11 @@ NEXUS returns up to five excerpts with matched terms and PDF page numbers. A pas
 
 ## Quick start
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/nexus-start-still.png">
+  <img src="docs/nexus-start.svg" width="100%" alt="Run NEXUS locally">
+</picture>
+
 Use Python 3.13 and Docker Compose. For native development also install Node.js 24 with npm. Start at the repository root. Clone the repository to get the default branch.
 
 ```sh
@@ -373,24 +409,19 @@ Six agents have local capabilities. Connecting Google enables Email for that acc
 
 ## Deployment checklist
 
-**2 of 10 steps verified · 20%** &nbsp; `██░░░░░░░░`
+The [web beta](https://nexus-ai-manikant.vercel.app/login) runs on Vercel. The [local setup](#quick-start) works independently. See the [operations guide](docs/operations.md) and [Phase 12 audit](docs/phase-12-audit.md) for hosting limits.
 
-This tracks the project's setup on this branch. Unchecked items are optional or pending verification. You can run the [local version](#quick-start) without any cloud setup. Completing a personal account connection does not grant the NEXUS app access to that account.
-
-- [x] **01 · Create the GitHub repository.** [NEXUS AI](https://github.com/manikantbindass/NEXUS-AI-Personal-Intelligence) is accessible from Codex.
-- [ ] **02 · Create a Dot, if available.** Open [Dots](https://chatgpt.com/dots) and configure a personal workspace named NEXUS Intelligence.
-- [ ] **03 · Connect Gmail.** Start with read-only access. Review drafting permissions separately and require approval before sending.
-- [ ] **04 · Connect Google Calendar.** Review the calendars in scope and start with availability checks.
-- [ ] **05 · Check Drive access.** Use an available connector or plan a separate, narrowly scoped Drive API integration.
-- [ ] **06 · Configure [Codex Cloud](https://chatgpt.com/codex).** Select the repository, install dependencies, configure setup scripts and review network access.
-- [x] **07 · Run Phase 1.** Document the architecture, build the local Research Library and verify search in desktop and mobile layouts.
-- [ ] **08 · Prepare cloud services.** Verify separate hosts, PostgreSQL, backups and monitoring. The scheduler uses PostgreSQL leases.
-- [ ] **09 · Implement integrations.** Add one provider at a time using [Google OAuth](https://developers.google.com/identity/protocols/oauth2) where applicable. Test denied and revoked access.
-- [ ] **10 · Deploy and test.** Verify login, data isolation, approvals, scheduled jobs and recovery in staging before a production release.
+| Area | Current status |
+| --- | --- |
+| Web and API | Released through [Exam Hub](https://github.com/manikantbindass/NEXUS-AI-Personal-Intelligence/actions/runs/52653849874) and [browser sign-in](https://github.com/manikantbindass/NEXUS-AI-Personal-Intelligence/actions/runs/52681613899). Both merged commits passed GitHub Actions. |
+| Live trial | An isolated email account saved a syllabus and seven sessions, recorded a score, resumed after a Chrome restart and lost access on sign-out. Live checks covered desktop and phone-sized layouts. |
+| Provider sign-in | The demo offers Google, GitHub and Telegram. Each requires a linked account. Check the [provider setup guide](docs/mobile-release.md) when hosting your own instance. |
+| Optional connections | Configure [Google access](docs/google-setup.md) and [GitHub access](docs/github-setup.md) separately. Review scopes and test disconnection. Drive, Dots and Codex Cloud are optional. |
+| Operator checks | Verify database backups, recovery, worker schedules and access controls for each environment. Keep paid features off until the deployment and merchant setup support them. |
 
 ## Student budget
 
-Phase 12 runs on local PostgreSQL without a paid model API or hosting plan. Check current limits before provisioning a service.
+NEXUS runs on local PostgreSQL without a paid model API or hosting plan. Check current limits before provisioning a service.
 
 | Component | Start here | Revisit when |
 | --- | --- | --- |
@@ -410,6 +441,9 @@ The [workflow API](docs/workflows.md#api) starts at `/v1/workflows` and uses the
 | [`GET /health`](http://127.0.0.1:8015/health) | Returns `{"status":"ok"}` when the API is listening. |
 | [`GET /ready`](http://127.0.0.1:8015/ready) | Checks database access, schema revision and worker progress. The hosted profile requires seven fresh heartbeats. |
 | `POST /v1/auth/{register,login,refresh,logout,password}` | Register or sign in, rotate or revoke a session, or change a password. |
+| `POST /v1/auth/trial` | Start an eligible trial. Pass the boolean `remember` with sign-in or registration to request the longer session. API clients that omit it get the shorter window. |
+| `GET /v1/auth/identity` | List enabled sign-in methods and check whether the current browser can resume its session. |
+| `GET /v1/billing` | Check trial status, access deadlines and checkout availability. |
 | `GET / PUT /v1/profile` | Read the signed-in account or update its display name and IANA time zone. |
 | `/v1/tasks` and `/v1/tasks/{id}` | List, create, read, patch and delete owned tasks. |
 | `/v1/knowledge` | [Collections, indexing, retrieval, previews and deletion](docs/knowledge.md#api) |
@@ -419,7 +453,8 @@ The [workflow API](docs/workflows.md#api) starts at `/v1/workflows` and uses the
 | `/v1/google` | [Connection, sync, mail, calendar, briefing and approval routes](docs/architecture/system-design.md#phase-5-google-integration) |
 | `GET /v1/dashboard` | Read the private workspace, preferences, local date, recent audit events, reports and registry. |
 | `POST /v1/dashboard/{section}` | Create a record in `jobs`, `study`, `sources` or `projects`. Use PUT or DELETE at `/{section}/{id}` under the same prefix. |
-| `PUT /v1/dashboard/preferences` | Replace workspace preferences. |
+| `POST /v1/dashboard/exam-plans` | Save one to fourteen sessions together. Dates must be unique, ordered and start today or later in the profile time zone. |
+| `PUT /v1/dashboard/preferences` | Update preferences, including the two-letter `exam_country` destination. |
 | `GET /v1/dashboard/audit?offset=0` | Read up to 50 more events for the signed-in user. |
 | `POST /v1/chat/messages` | Queue a validated instruction with an idempotency UUID. |
 | `GET /v1/chat/conversations` and `GET /v1/chat/agents` | List private threads and inspect tool availability. |
@@ -461,6 +496,8 @@ Playwright starts both services, exercises the dashboard at desktop, tablet and 
 
 ## Troubleshooting
 
+- **Asked to sign in again** — Check that you reopened the same browser profile and kept site cookies. A remembered session cannot outlast its account deadline.
+- **Missing exam** — Choose **Custom exam** and add your institution and topics. Check the current syllabus with the exam authority.
 - **Search unavailable** — Check [API health](http://127.0.0.1:8015/health). Confirm the web app runs on port 3001 and the API on 8015. Free occupied ports before restarting.
 - **No selectable text** — Try selecting words in a PDF reader. Run OCR separately for image-only pages.
 - **No matching passages** — Try the document's exact spelling. A singular and its plural are different tokens.
@@ -477,5 +514,5 @@ Read [AGENTS.md](AGENTS.md) before editing. Use a feature branch, include tests 
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/nexus-footer-still.png">
-  <img src="docs/nexus-footer.svg" width="100%" alt="">
+  <img src="docs/nexus-footer.svg" width="100%" alt="NEXUS AI — Pick up where you left off.">
 </picture>

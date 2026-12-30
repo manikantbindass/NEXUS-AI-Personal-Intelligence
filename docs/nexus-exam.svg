@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="128" viewBox="0 0 1200 128" role="img" aria-labelledby="chapter">
+  <title id="chapter">Exam Hub — Study across borders</title>
+  <style>
+    @keyframes flow{to{stroke-dashoffset:-710}}
+    @keyframes shade{50%{fill:#fff1cf}}
+    @media (prefers-reduced-motion: no-preference){.spark{animation:flow 9s linear infinite}.heading{animation:shade 7s ease-in-out infinite}}
+  </style>
+  <defs><linearGradient id="wash"><stop stop-color="#124348"/><stop offset=".54" stop-color="#12152e"/><stop offset="1" stop-color="#124348"/></linearGradient><clipPath id="round"><rect width="1200" height="128" rx="18"/></clipPath></defs>
+  <g clip-path="url(#round)">
+    <rect width="1200" height="128" fill="url(#wash)"/>
+    <g fill="none" stroke="#7ff5d5" stroke-width="1.15" opacity=".3">
+      <path d="M670 147Q815 10 948 91T1260 52"/>
+      <path d="M670 150Q815 5 948 88T1260 59"/>
+      <path d="M670 153Q815 0 948 85T1260 66"/>
+      <path d="M670 156Q815 -5 948 82T1260 73"/>
+      <path d="M670 159Q815 -10 948 79T1260 80"/>
+      <path d="M670 162Q815 -15 948 76T1260 87"/>
+      <path d="M670 165Q815 -20 948 73T1260 94"/>
+      <path d="M670 168Q815 -25 948 70T1260 101"/>
+      <path d="M670 171Q815 -30 948 67T1260 108"/>
+      <path d="M670 174Q815 -35 948 64T1260 115"/>
+      <path d="M670 177Q815 -40 948 61T1260 122"/>
+      <path d="M670 180Q815 -45 948 58T1260 129"/>
+      <path d="M670 183Q815 -50 948 55T1260 136"/>
+    </g>
+    <path class="spark" stroke="#ffda91" stroke-width="2" fill="none" stroke-dasharray="120 590" d="M670 165Q815 -20 948 73T1260 94"/>
+    <g transform="translate(80 64)" stroke="#7ff5d5" fill="none"><circle r="46" opacity=".4"/><path stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M-27 -8Q-15 -15 0 -5Q15 -15 27 -8V18Q15 12 0 22Q-15 12 -27 18ZM0 -5V22M-16 -16A16 16 0 0 1 16 -16M0 -33V-16M-13 -23H13"/></g>
+    <text x="159" y="45" fill="#fbd89d" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="600" letter-spacing="4">01   /   EXAM HUB</text>
+    <text class="heading" x="156" y="94" font-size="42" font-family="Georgia,DejaVu Serif,serif" fill="#7ff5d5">Study across borders</text>
+  </g>
+</svg>
