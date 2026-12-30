@@ -165,6 +165,33 @@ def test_exam_plan_is_atomic_private_and_editable() -> None:
     assert {r["id"] for r in rows} <= audited
 
 
+def test_exam_destination_and_private_syllabus() -> None:
+    a, b = browser(), browser()
+    register(a)
+    register(b)
+    prefs = ROOT + "/preferences"
+    assert a.put(prefs, json={"exam_country": "CN"}).status_code == 200
+    assert a.put(prefs, json={"exam_country": "bad-code"}).status_code == 422
+    assert a.put(prefs, json={"theme": "light"}).json()["exam_country"] == "CN"
+    assert b.get(ROOT).json()["preferences"]["exam_country"] == "IN"
+    syllabus = {
+        "category": "General",
+        "kind": "Personal notes",
+        "title": "Entrance assessment",
+        "source": "My school",
+        "tags": "Exam Hub · CN",
+        "notes": "数学\nEnglish",
+    }
+    response = a.post(ROOT + "/sources", json=syllabus)
+    assert response.status_code == 200
+    assert a.get(ROOT).json()["sources"][0]["notes"] == syllabus["notes"]
+    assert b.get(ROOT).json()["sources"] == []
+    assert (
+        b.put(ROOT + "/sources/" + response.json()["id"], json=syllabus).status_code
+        == 404
+    )
+
+
 def test_preferences_task_deadline_and_input_checks() -> None:
     a, b = browser(), browser()
     register(a)

@@ -54,6 +54,7 @@ export const topics = [
 export const sourceCategories = ["General", "Technology", "GATE", ...topics];
 
 export type Prefs = {
+  exam_country?: string;
   disabled_agents:string[];
   allow_model:boolean;
   theme: "light" | "dark";

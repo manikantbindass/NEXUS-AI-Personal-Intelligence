@@ -60,6 +60,7 @@ class Preferences(Input):
     ] = Field(default_factory=list, max_length=7)
     allow_model: bool = Field(default=True, strict=True)
     theme: Literal["dark", "light"] = "dark"
+    exam_country: str = Field(default="IN", pattern=r"^[A-Z]{2}$")
     deadlines: bool = True
     approvals: bool = True
     target: int = Field(default=60, ge=1, le=1440)
