@@ -1,3 +1,6 @@
+import { countryName, inArea } from "./countries";
+import { domestic } from "./india";
+import { worldTracks, localTemplates, sharedAuthorities } from "./world";
 // Study starting points, never eligibility rules or an official syllabus.
 export const sources = {
   UPSC: "https://www.upsc.gov.in/home/",
@@ -18,6 +21,9 @@ export const sources = {
 };
 
 export type Exam = {
+  personal?: boolean;
+  country?: string;
+  institution?: string;
   name: string;
   field: string;
   stage: string;
@@ -461,8 +467,14 @@ add(
   "english proficiency",
 );
 add("Languages", profession, "DELF|Goethe Zertifikat|JLPT", "Vocabulary, Grammar, Reading, Listening");
-add(college, pg, "GRE General Test|GMAT", "Quantitative reasoning, Verbal reasoning, Data analysis");
-add(college, ug, "SAT", "Reading, Writing, Mathematics");
+add(college, pg, "GRE General Test", "Verbal reasoning, Quantitative reasoning, Analytical writing");
+add(college, pg, "GMAT", "Quantitative reasoning, Verbal reasoning, Data insights");
+add(
+  college,
+  ug,
+  "SAT",
+  "Information and ideas, Craft and structure, Expression of ideas, Standard English conventions, Algebra, Advanced math, Problem solving and data analysis, Geometry and trigonometry",
+);
 add(
   services,
   jobs,
@@ -720,36 +732,75 @@ for (const region of regions) {
     });
 }
 
+for (const entry of exams) {
+  const authority = sharedAuthorities[entry.name];
+  if (authority) {
+    entry.country = "INT";
+    entry.institution = authority;
+  }
+}
+exams.push(...domestic, ...worldTracks);
 export const catalogue: readonly Exam[] = exams;
+export const authorityOf = (exam: Exam) => exam.institution ?? exam.source ?? "";
 export const stages = [school, ug, pg, phd, "Specialist", profession, jobs];
-export const fields = Array.from(new Set(exams.map((e) => e.field))).sort();
+export const fields = Array.from(new Set([...exams.map((e) => e.field), "Academy"])).sort();
 
 function normalize(text: string) {
-  return text.toLowerCase().replace(/[.\s&()·/-]+/g, "");
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[.\s&()·/-]+/g, "");
 }
-const index = exams.map((e) => {
+function searchable(e: Exam) {
   const text = [
     e.name,
     e.field,
     e.stage,
     e.region,
     e.aliases,
+    authorityOf(e),
+    countryName(e.country ?? "IN"),
     e.stage === ug ? "UG" : e.stage === pg ? "PG" : "",
   ].join(" ");
   return { e, words: text.split(/\s+/).map(normalize), name: normalize(e.name) };
-});
-export function findExams(query: string, field: string, stage: string, region: string) {
+}
+const index = exams.map(searchable);
+export function findExams(
+  query: string,
+  field: string,
+  stage: string,
+  region: string,
+  scope = "IN",
+  institution = "",
+) {
   const terms = query
     .toLowerCase()
     .replace(/ph\.?d\.?/g, "phd")
     .split(/\s+/)
     .map(normalize)
     .filter(Boolean);
-  return index
+  const matches = [...index, ...localTemplates(scope).map(searchable)]
     .filter(({ e, words, name }) => {
+      if (e.country !== "INT" && !inArea(e.country ?? "IN", scope)) return false;
+      if (institution && institution !== authorityOf(e)) return false;
       if ((field && e.field !== field) || (stage && e.stage !== stage) || (region && e.region !== region))
         return false;
       return terms.every((t) => words.some((w) => w.startsWith(t)) || name.startsWith(t));
     })
     .map((x) => x.e);
+  // Put a mix of destinations on the first page of broader collections.
+  const featured =
+    scope === "WORLD"
+      ? ["Gaokao", "SAT", "UCAT", "Abitur", "ENEM", "TOLC-I"]
+      : scope === "EUROPE"
+        ? ["EPSO reasoning tests", "Abitur", "Baccalauréat général", "TOLC-I", "UCAT", "PAU"]
+        : scope === "US"
+          ? ["SAT", "ACT"]
+          : [];
+  const rank = (e: Exam) => {
+    const position = featured.indexOf(e.name);
+    return position >= 0 ? position - featured.length : e.template ? 2 : e.country === "INT" ? 1 : 0;
+  };
+  return matches.sort((a, b) => rank(a) - rank(b));
 }

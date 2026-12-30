@@ -1,6 +1,103 @@
 import { test, expect, type Page } from "@playwright/test";
 import { navigate, signUp } from "./account";
 import { catalogue, findExams, regions, stages } from "../app/center/exams/catalog";
+import { countries } from "../app/center/exams/countries";
+import { guideFor } from "../app/center/exams/guides";
+
+test("country, institution and curriculum filters distinguish templates from named routes", () => {
+  expect(new Set(countries).size).toBe(250);
+  for (const country of countries) {
+    const entries = findExams("", "", "", "", country);
+    expect(entries.some((e) => e.template)).toBeTruthy();
+    expect(entries.every((e) => (e.country ?? "IN") === country || e.country === "INT")).toBeTruthy();
+  }
+  for (const [scope, query, expected] of [
+    ["CN", "高考", "Gaokao"],
+    ["US", "SAT", "SAT"],
+    ["EUROPE", "Abitur", "Abitur"],
+    ["WORLD", "TOLC", "TOLC-I"],
+    ["IN", "UP PCS J", "UP PCS J"],
+    ["IN", "GATE CS", "GATE CS"],
+    ["IN", "IBPS SO", "IBPS SO Law Officer"],
+    ["IN", "PSU", "NTPC · GATE route"],
+    ["IN", "JAIIB", "JAIIB"],
+    ["IN", "CLAT", "CLAT UG"],
+  ]) {
+    expect(findExams(query, "", "", "", scope).map((e) => e.name)).toContain(expected);
+  }
+  expect(findExams("Gaokao", "", "", "", "US")).toHaveLength(0);
+  expect(findExams("", "", "", "", "GB", "University of Cambridge").map((e) => e.name)).toEqual([
+    "STEP Mathematics",
+  ]);
+  expect(catalogue.filter((e) => e.institution === "GATE")).toHaveLength(30);
+  for (const exam of catalogue) {
+    const guide = guideFor(exam);
+    if (guide) expect(guide.url).toMatch(/^https:\/\//);
+  }
+  console.log(
+    "Named India",
+    catalogue.filter((e) => !e.country && !e.template).length,
+    "International",
+    catalogue.filter((e) => e.country).length,
+    "Europe",
+    findExams("", "", "", "", "EUROPE").filter((e) => e.country !== "INT").length,
+  );
+});
+
+test("browse international syllabi, remember country and reopen a private institution outline", async ({
+  page,
+}, info) => {
+  test.setTimeout(80000);
+  await signUp(page);
+  await navigate(page, "Exam Hub");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const destination = page.getByRole("combobox", { name: "Country or territory", exact: true });
+  await button("International").click();
+  if (process.env.CAPTURE_EXAMS)
+    await page.screenshot({
+      animations: "disabled",
+      path: process.env.CAPTURE_EXAMS + "/world-" + info.project.name + ".png",
+    });
+  await button("Plan Gaokao").click();
+  await expect(page.getByText(/3\+1\+2 model/)).toBeVisible();
+  await button("✓ Provincial electives").click();
+  await expect(page.getByLabel("Topics in priority order")).not.toHaveValue(/Provincial electives/);
+  await fits(page);
+  await button("All exams").click();
+  await button("Europe").click();
+  await page.getByLabel("Institution or exam body").selectOption("UCAT Consortium");
+  await button("Plan UCAT").click();
+  await expect(page.getByText(/professional responses/)).toBeVisible();
+  await button("All exams").click();
+  await destination.selectOption("US");
+  await button("Remember country").click();
+  await expect(button("Remember country")).toHaveCount(0);
+  await page.reload();
+  await expect(destination).toHaveValue("US");
+  await page.getByLabel("Search exams").fill("SAT");
+  await button("Plan SAT").click();
+  await expect(page.getByText(/Linear models/)).toBeVisible();
+  await fits(page);
+  if (process.env.CAPTURE_EXAMS)
+    await page.screenshot({ path: process.env.CAPTURE_EXAMS + "/syllabus-" + info.project.name + ".png" });
+  await button("All exams").click();
+  await destination.selectOption("BT");
+  await expect(page.getByText(/No named local track/)).toBeVisible();
+  await button("Add institution exam").click();
+  await page.getByLabel("Exam name").fill("Entrance assessment");
+  await page.getByLabel("Topics in priority order").fill("Algebra, Reading");
+  await page.getByLabel("School, academy, university or authority").fill("Example Academy");
+  await button("Save syllabus").click();
+  await expect(button("Saved in My syllabi")).toBeVisible();
+  await page.reload();
+  await button("My syllabi").click();
+  await expect(page.getByText("Bhutan · Example Academy")).toBeVisible();
+  await button("View syllabus").click();
+  await expect(page.getByLabel("Topics in priority order")).toHaveValue("Algebra, Reading");
+  await button("Save to study calendar").click();
+  await expect(page.getByText(/Entrance assessment saved/)).toBeVisible();
+  await fits(page);
+});
 
 test("exam coverage, regional templates and source labels", () => {
   expect(regions).toHaveLength(36);

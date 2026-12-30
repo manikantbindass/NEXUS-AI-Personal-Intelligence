@@ -3,6 +3,7 @@ import { ArrowLeft, CalendarPlus, CheckCircle2, Circle, Clock3, Pencil, Plus } f
 import { dayOffset, pretty, useCenter, type Entry } from "../data";
 import { LinkOut, More } from "../ui";
 import { sources, type Exam } from "./catalog";
+import { SaveSyllabus, Syllabus } from "./syllabus";
 
 export const prefix = "Exam · ";
 function schedule(start: string, length: number, topics: string[]) {
@@ -18,8 +19,14 @@ function schedule(start: string, length: number, topics: string[]) {
   });
 }
 
-type PlanProps = { exam: Exam | null; initialName: string; back: () => void; saved: (name: string) => void };
-export function Planner({ exam, initialName, back, saved }: PlanProps) {
+type PlanProps = {
+  exam: Exam | null;
+  scope: string;
+  initialName: string;
+  back: () => void;
+  saved: (name: string) => void;
+};
+export function Planner({ exam, scope, initialName, back, saved }: PlanProps) {
   const { data, user, busy, run, go } = useCenter();
   const [name, setName] = useState(initialName);
   const [topics, setTopics] = useState(exam?.topics.join(", ") ?? "");
@@ -60,12 +67,18 @@ export function Planner({ exam, initialName, back, saved }: PlanProps) {
       saved(subject);
     else setFailed(true);
   }
-  const specialist = exam?.name === "GATE" ? "gate" : exam?.name === "RBI Grade B" ? "rbi" : null;
+  const specialist = exam?.personal
+    ? null
+    : exam?.name === "GATE" || exam?.institution === "GATE"
+      ? "gate"
+      : exam?.name === "RBI Grade B"
+        ? "rbi"
+        : null;
   return (
     <div className="stack">
       <div className="eh-line">
         <button className="more" onClick={back}>
-          <ArrowLeft size={16} /> All exams
+          <ArrowLeft size={16} /> {exam?.personal ? "My syllabi" : "All exams"}
         </button>
         {specialist && (
           <button className="outline" onClick={() => go(specialist)}>
@@ -73,6 +86,7 @@ export function Planner({ exam, initialName, back, saved }: PlanProps) {
           </button>
         )}
       </div>
+      {exam && <Syllabus exam={exam} topics={list} setTopics={setTopics} />}
       <form className="eh-builder" onSubmit={submit}>
         <section className="box">
           <div className="eyebrow">
@@ -84,7 +98,7 @@ export function Planner({ exam, initialName, back, saved }: PlanProps) {
             saving.
           </p>
           {exam?.source && <LinkOut url={sources[exam.source]}>{exam.source}</LinkOut>}
-          {exam?.name === "NEET UG" && (
+          {!exam?.personal && exam?.name === "NEET UG" && (
             <p>
               Preparing for AIIMS MBBS? Use NEET UG.{" "}
               <LinkOut url="https://mcc.nic.in/about-department/">MCC counselling</LinkOut>
@@ -106,13 +120,14 @@ export function Planner({ exam, initialName, back, saved }: PlanProps) {
               <textarea
                 rows={4}
                 required
-                maxLength={1000}
+                maxLength={3000}
                 value={topics}
                 onChange={(e) => setTopics(e.target.value)}
                 placeholder="Algebra, triangles, probability"
               />
             </label>
             <small>Separate topics with commas or line breaks. Start with the hardest one.</small>
+            <SaveSyllabus exam={exam} scope={scope} name={examName} topics={list} />
             <label>
               First study day
               <input

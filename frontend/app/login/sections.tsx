@@ -31,7 +31,7 @@ const tools = [
   [
     GraduationCap,
     "Exam Hub & GATE preparation",
-    "Plan revision from Class 6 to PhD, including JEE, NEET, CUET, UPSC and state services. Build your study calendar, log scores or open GATE for timed practice.",
+    "Find exams by country and institution, from Gaokao and SAT to UPSC, judiciary, banking and GATE. Choose syllabus topics, save a study plan and track scores.",
   ],
   [
     Landmark,

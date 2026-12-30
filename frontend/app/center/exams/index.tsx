@@ -7,6 +7,8 @@ import {
   BookOpen,
   Building2,
   Compass,
+  Globe2,
+  BookMarked,
   GraduationCap,
   Landmark,
   LibraryBig,
@@ -18,7 +20,9 @@ import {
 } from "lucide-react";
 import { useCenter } from "../data";
 import { Filter } from "../ui";
-import { findExams, fields, stages, regions, type Exam } from "./catalog";
+import { findExams, authorityOf, stages, regions, type Exam } from "./catalog";
+import { countries, countryName } from "./countries";
+import { LibraryView } from "./syllabus";
 import { MyPlans, Planner, prefix } from "./plan";
 
 const icons: Record<string, LucideIcon> = {
@@ -67,9 +71,12 @@ function Sunrise() {
   );
 }
 
-type View = "explore" | "plans" | "build";
+type View = "explore" | "plans" | "build" | "library";
 export default function ExamHub() {
-  const { data, search, setSearch } = useCenter();
+  const { data, search, setSearch, run, busy, user } = useCenter();
+  const preferred = data.preferences.exam_country ?? "IN";
+  const [scope, setScope] = useState(countries.includes(preferred) ? preferred : "IN");
+  const [institution, setInstitution] = useState("");
   const subjects = [
     ...new Set(data.study.filter((s) => s.subject.startsWith(prefix)).map((s) => s.subject)),
   ].sort();
@@ -81,7 +88,13 @@ export default function ExamHub() {
   const [region, setRegion] = useState("");
   const [limit, setLimit] = useState(12);
   const [notice, setNotice] = useState("");
-  const results = useMemo(() => findExams(search, field, stage, region), [search, field, stage, region]);
+  const options = useMemo(() => findExams("", "", "", "", scope), [scope]);
+  const institutions = [...new Set(options.map(authorityOf).filter(Boolean))].sort();
+  const fields = [...new Set(options.map((e) => e.field))].sort();
+  const results = useMemo(
+    () => findExams(search, field, stage, region, scope, institution),
+    [search, field, stage, region, scope, institution],
+  );
   const named = results.filter((e) => !e.template).length;
   function open(next: View, exam: Exam | null = null) {
     select(exam);
@@ -96,20 +109,29 @@ export default function ExamHub() {
     };
   }
   function reset() {
+    setInstitution("");
     setSearch("");
     setField("");
     setStage("");
     setRegion("");
     setLimit(12);
   }
+  function destination(code: string) {
+    reset();
+    setScope(code);
+    open("explore");
+  }
   return (
     <div className="stack eh">
       <header className="eh-hero">
         <Sunrise />
         <div>
-          <div className="eyebrow">India &nbsp; / &nbsp; Study planner</div>
+          <div className="eyebrow">{countryName(scope)} &nbsp; / &nbsp; Study planner</div>
           <h1>Exam Hub</h1>
-          <p>From Class 6 to PhD and public service. Pick an exam, plan your week and track each revision.</p>
+          <p>
+            Choose your destination, explore syllabi and build a study plan for school, university or your
+            profession.
+          </p>
         </div>
       </header>
       <div className="eh-nav">
@@ -120,6 +142,10 @@ export default function ExamHub() {
         <button aria-pressed={view === "plans"} onClick={() => open("plans")}>
           <LibraryBig />
           My plans ({subjects.length})
+        </button>
+        <button aria-pressed={view === "library"} onClick={() => open("library")}>
+          <BookMarked />
+          My syllabi
         </button>
         <button aria-pressed={view === "build" && !selected} onClick={() => open("build")}>
           <PencilLine />
@@ -133,34 +159,102 @@ export default function ExamHub() {
       )}
       {view === "explore" && (
         <>
+          <section className="eh-dest" aria-label="Exam destinations">
+            <div className="eh-line">
+              <h2>
+                <Globe2 />
+                Study destination
+              </h2>
+              <div className="eh-picks">
+                {[
+                  ["IN", "India"],
+                  ["WORLD", "International"],
+                  ["EUROPE", "Europe"],
+                ].map(([key, label]) => (
+                  <button key={key} aria-pressed={scope === key} onClick={() => destination(key)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="eh-dest-fields">
+              <label>
+                Country or territory
+                <select value={scope} onChange={(e) => destination(e.target.value)}>
+                  <option value="WORLD">All international tracks</option>
+                  <option value="EUROPE">Europe</option>
+                  {countries.map((c) => (
+                    <option key={c} value={c}>
+                      {countryName(c)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Institution or exam body
+                <select value={institution} onChange={(e) => filter(setInstitution)(e.target.value)}>
+                  <option value="">All institutions</option>
+                  {institutions.map((s) => (
+                    <option key={s}>{s}</option>
+                  ))}
+                </select>
+              </label>
+              {countries.includes(scope) && scope !== preferred && user.role === "owner" && (
+                <button
+                  className="outline"
+                  disabled={busy}
+                  onClick={() => run("/dashboard/preferences", "PUT", { exam_country: scope })}
+                >
+                  Remember country
+                </button>
+              )}
+            </div>
+          </section>
           <div className="eh-find">
             <label>
               <Search size={18} />
               <input
                 aria-label="Search exams"
                 type="search"
-                placeholder="Search UPSC, Class 10, AIIMS…"
+                placeholder={
+                  scope === "IN" ? "Search UPSC, law, PSU, banking…" : "Search exams or institutions…"
+                }
                 value={search}
                 onChange={(e) => filter(setSearch)(e.target.value)}
               />
             </label>
-            <Filter name="All stages" value={stage} options={stages} change={filter(setStage)} />
+            <Filter
+              name="All stages"
+              value={stage}
+              options={stages.filter((s) => options.some((e) => e.stage === s))}
+              change={filter(setStage)}
+            />
             <Filter name="All fields" value={field} options={fields} change={filter(setField)} />
-            <Filter name="State or UT" value={region} options={regions} change={filter(setRegion)} />
+            {scope === "IN" ? (
+              <Filter name="State or UT" value={region} options={regions} change={filter(setRegion)} />
+            ) : (
+              <button className="outline" onClick={() => open("build")}>
+                Add institution exam
+              </button>
+            )}
           </div>
           <div className="eh-line">
             <span role="status">
-              {named} exam tracks · {results.length - named} regional templates
+              {named} study tracks
+              {results.length > named ? " · " + (results.length - named) + " templates" : ""}
             </span>
-            {(field || stage || region || search) && (
+            {(field || stage || region || search || institution) && (
               <button className="more" onClick={reset}>
                 Clear filters
               </button>
             )}
           </div>
           <small>
-            Regional templates are personal study outlines. Confirm local availability with your board or
-            recruiting body.
+            {scope !== "IN" &&
+            !options.some((e) => !e.template && e.country === scope) &&
+            countries.includes(scope)
+              ? "No named local track yet. Choose a template or add your own institution and syllabus."
+              : "Open a track for syllabus details. Confirm availability and dates with the exam body. Multi-country tests may not be available locally."}
           </small>
           <div className="eh-grid">
             {results.slice(0, limit).map((exam) => {
@@ -181,6 +275,7 @@ export default function ExamHub() {
                   <strong>{exam.name}</strong>
                   <span className="muted">{exam.topics.slice(0, 3).join(" · ")}</span>
                   <span className="eh-foot">
+                    {exam.country ? countryName(exam.country) + " · " : ""}
                     {exam.stage} {exam.template ? " · Template" : exam.region ? " · " + exam.region : ""}
                     {planned ? " · Planned" : ""}
                   </span>
@@ -206,12 +301,18 @@ export default function ExamHub() {
           </div>
         </>
       )}
+      {view === "library" && <LibraryView onPlan={(exam) => open("build", exam)} />}
       {view === "build" && (
         <Planner
           key={selected?.name ?? "custom"}
           exam={selected}
-          initialName={selected?.name ?? search.trim().slice(0, 72)}
-          back={() => open("explore")}
+          scope={scope}
+          initialName={
+            selected?.template && selected.country
+              ? countryName(selected.country) + " · " + selected.name
+              : (selected?.name ?? search.trim().slice(0, 72))
+          }
+          back={() => open(selected?.personal ? "library" : "explore")}
           saved={(name) => {
             choose(name);
             open("plans");
