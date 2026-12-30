@@ -1,10 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="heading">
-  <title id="heading">NEXUS AI — Personal Intelligence System. Find the page. Plan the day.</title>
+  <title id="heading">NEXUS AI — Personal Intelligence System. Study for an exam, find evidence, prepare for interviews and review code.</title>
   <style>
     @keyframes drift { from { transform: translateY(-5px) } to { transform: translateY(7px) } }
     @keyframes trace { to { stroke-dashoffset: -1620 } }
     @keyframes shimmer { 0%,100% { opacity: .42 } 50% { opacity: 1 } }
+    .line { opacity: 0 } .one { opacity: 1 }
+    @keyframes headline {
+      0%, 20% {opacity:1;transform:translateY(0)}
+      24% {opacity:0;transform:translateY(-9px)}
+      25%, 95% {opacity:0;transform:translateY(10px)}
+      100% {opacity:1;transform:translateY(0)}
+    }
     @media (prefers-reduced-motion: no-preference) {
+      .line {animation:headline 18s ease-in-out infinite}
+      .two {animation-delay:-13.5s} .three {animation-delay:-9s} .four {animation-delay:-4.5s}
       .veil { animation: drift 7s ease-in-out infinite alternate }
       .light { animation: trace 11s linear infinite }
       .glint { animation: shimmer 4s ease-in-out infinite }
@@ -14,11 +23,11 @@
   <defs>
     <clipPath id="edge"><rect width="1200" height="360" rx="21"/></clipPath>
     <radialGradient id="sky" cx=".78" cy=".52" r=".75">
-      <stop stop-color="#253395"/><stop offset=".27" stop-color="#142560"/>
-      <stop offset=".58" stop-color="#0a1332"/><stop offset="1" stop-color="#050a1a"/>
+      <stop stop-color="#2f307c"/><stop offset=".27" stop-color="#202453"/>
+      <stop offset=".58" stop-color="#131632"/><stop offset="1" stop-color="#090b1d"/>
     </radialGradient>
     <radialGradient id="bloom">
-      <stop stop-color="#7260ff"/><stop offset="1" stop-color="#722df2" stop-opacity="0"/>
+      <stop stop-color="#b951cc"/><stop offset="1" stop-color="#a930c8" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="aura">
       <stop stop-color="#fff7dc"/><stop offset=".18" stop-color="#ffc378" stop-opacity=".5"/>
@@ -26,10 +35,10 @@
     </radialGradient>
     <linearGradient id="foil" x1="0" y1="0" x2=".85" y2="1"><stop offset="0.00" stop-color="#ffe7b1"/><stop offset="0.25" stop-color="#fffcde"/><stop offset="0.50" stop-color="#efbd79"/><stop offset="0.75" stop-color="#fff4be"/><stop offset="1.00" stop-color="#bf773c"/></linearGradient>
     <linearGradient id="shadow" x1="0" y1="0" x2=".85" y2="1"><stop offset="0.00" stop-color="#744123"/><stop offset="0.25" stop-color="#bc7636"/><stop offset="0.50" stop-color="#ffcf86"/><stop offset="0.75" stop-color="#fff1ae"/><stop offset="1.00" stop-color="#bc7237"/></linearGradient>
-    <linearGradient id="pearl" x1="0" y1="0" x2=".85" y2="1"><stop offset="0.00" stop-color="#ffffff"/><stop offset="0.50" stop-color="#f3f1ff"/><stop offset="1.00" stop-color="#b9caff"/></linearGradient>
+    <linearGradient id="pearl" x1="0" y1="0" x2=".85" y2="1"><stop offset="0.00" stop-color="#ffffff"/><stop offset="0.50" stop-color="#dcf9ff"/><stop offset="1.00" stop-color="#b9caff"/></linearGradient>
     <linearGradient id="silk">
-      <stop stop-color="#153e98"/><stop offset=".4" stop-color="#4e7eff"/>
-      <stop offset=".6" stop-color="#9ecaff"/><stop offset=".85" stop-color="#9972ff"/><stop offset="1" stop-color="#ffacb0"/>
+      <stop stop-color="#136a87"/><stop offset=".4" stop-color="#2dddc5"/>
+      <stop offset=".6" stop-color="#96f7f4"/><stop offset=".85" stop-color="#a28aff"/><stop offset="1" stop-color="#ffa8cc"/>
     </linearGradient>
     <linearGradient id="goldline">
       <stop stop-color="#ce86ff" stop-opacity="0"/><stop offset=".45" stop-color="#ffb873"/>
@@ -203,7 +212,12 @@
           M439 14C423 -3 391 1 391 17C391 38 444 31 444 63C444 96 397 101 376 77L380 72C399 93 432 90 432 70C432 46 379 53 379 23C379 -4 420 -10 443 9Z"/>
         <path fill="url(#foil)" fill-rule="evenodd" d="M481 90L520 0H527L566 90H551L540 64H498L487 90Z M500 59H538L519 15Z M586 0H600V90H586Z"/>
       </g>
-      <text x="0" y="272" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="30" letter-spacing="1.1" fill="#d6def6">Find the page. <tspan fill="#ffe1ac">Plan the day.</tspan></text>
+      <g font-family="Georgia, DejaVu Serif, serif" font-size="30" font-style="italic" fill="#fff3dc">
+        <text class="line one" y="272">Plan your <tspan fill="#79f2d9">next exam.</tspan></text>
+        <text class="line two" y="272">Find the page <tspan fill="#ffbaea">behind the answer.</tspan></text>
+        <text class="line three" y="272">Practise for <tspan fill="#ffd587">your interview.</tspan></text>
+        <text class="line four" y="272">See which <tspan fill="#b8caff">code needs review.</tspan></text>
+      </g>
     </g>
   </g>
 </svg>
