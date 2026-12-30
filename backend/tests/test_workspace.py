@@ -112,7 +112,10 @@ def test_remembered_browser_and_revocation() -> None:
     )
     assert c.get(AUTH + "identity").json()["signed_in"] is True
     renewed = c.post(AUTH + "refresh", json={})
-    assert renewed.json()["expires_at"] == renewed.json()["absolute_expiry"] == end
+    for field in ("expires_at", "absolute_expiry"):
+        assert datetime.fromisoformat(renewed.json()[field]) == datetime.fromisoformat(
+            end
+        )
     old = c.cookies[COOKIE]
     assert c.post(AUTH + "logout", json={}).status_code == 204
     c.cookies.set(COOKIE, old)
