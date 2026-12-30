@@ -33,6 +33,7 @@ export default function Login() {
     () => false,
   );
   const [trial, setTrial] = useState(false);
+  const [remember, setRemember] = useState(true);
   const [show, setShow] = useState(false);
   const [paused, setPaused] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -66,7 +67,7 @@ export default function Login() {
     setBusy(true);
     setError("");
     try {
-      const fields = Object.fromEntries(new FormData(event.currentTarget));
+      const fields = { ...Object.fromEntries(new FormData(event.currentTarget)), remember };
       await request(
         invitation
           ? "/auth/activate"
@@ -222,6 +223,15 @@ export default function Login() {
                   {show ? <EyeOff /> : <Eye />}
                 </button>
               </div>
+              <label className="nl-remember">
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  disabled={busy}
+                  onChange={(event) => setRemember(event.target.checked)}
+                />
+                Stay signed in for 30 days
+              </label>
               {error && (
                 <p className="error" role="alert">
                   {error}
@@ -238,7 +248,7 @@ export default function Login() {
                 <ArrowRight size={18} />
               </button>
             </form>
-            {!join && <Identities />}
+            {!join && <Identities remember={remember} />}
             {!invitation && (
               <div className="nl-switch">
                 {join ? "Already registered? " : "New to NEXUS? "}

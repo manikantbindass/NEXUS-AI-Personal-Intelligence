@@ -238,6 +238,21 @@
   color: #f5edf5;
   font-weight: 650;
 }
+.nl-login label.nl-remember {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 14px 0 0;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 13px;
+}
+.nl-remember input {
+  width: 16px;
+  height: 16px;
+  accent-color: #d7ef9b;
+  flex-shrink: 0;
+}
 .nl-input {
   height: 52px;
   padding: 0 15px;

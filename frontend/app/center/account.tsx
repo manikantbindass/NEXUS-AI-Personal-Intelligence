@@ -88,15 +88,15 @@ export default function Account({ user, update }: { user: Profile; update: (user
       </p>
       <form
         className="my-6 flex flex-wrap items-center gap-4 text-sm"
-        onSubmit={(e) => save(e, "/auth/refresh", "Session renewed within the eight-hour limit.")}
+        onSubmit={(e) => save(e, "/auth/refresh", "Session renewed within its original limit.")}
       >
         <span className="muted">
           Session ends at{" "}
-          {new Date(user.expires_at).toLocaleTimeString("en-GB", { timeZone: user.timezone })} ·{" "}
+          {new Date(user.expires_at).toLocaleString("en-GB", { timeZone: user.timezone })} ·{" "}
           {user.timezone}
         </span>
         <button disabled={busy} className="accent underline">
-          Extend session
+          {user.expires_at === user.absolute_expiry ? "Renew session" : "Extend session"}
         </button>
       </form>
     </>

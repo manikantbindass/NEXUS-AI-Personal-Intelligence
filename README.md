@@ -340,7 +340,7 @@ npm run dev
 
 **3. Open [NEXUS AI](http://127.0.0.1:3001)**, sign in, open **Research Library** and choose an unlocked PDF with selectable text. The limits are 5 MiB, 100 pages and one million normalized characters. Enter up to 200 characters of search terms. Use **Remove** to clear the chosen source and results.
 
-Under **Tasks**, mark a task complete and choose **Review completed tasks**. Review the proposed deletion and approve or reject it within ten minutes. Edits invalidate the pending request. Under **Settings**, use **Extend session** to renew the 30-minute session within its eight-hour maximum.
+Under **Tasks**, mark a task complete and choose **Review completed tasks**. Review the proposed deletion and approve or reject it within ten minutes. Edits invalidate the pending request. The sign-in form selects **Stay signed in for 30 days** by default. Reopen NEXUS in the same browser profile to resume your session. On a shared device, uncheck the option for a 30-minute session (renewable for up to eight hours) and sign out when finished. Settings shows when the session ends. Signing out revokes it. A remembered login does not extend a trial.
 
 ## How search works
 

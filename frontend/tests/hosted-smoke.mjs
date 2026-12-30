@@ -83,7 +83,8 @@ try {
     await page.setViewportSize({ width, height });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     assert.equal(await page.locator("#pricing article").count(), 3);
-    assert.equal(await page.locator(".nl-login input").count(), 2);
+    assert.equal(await page.locator(".nl-login input").count(), 3);
+    assert.ok(await page.getByLabel("Stay signed in for 30 days").isChecked());
     await checkLoginBounds();
     if (process.env.NEXUS_CAPTURE) {
       await page.screenshot({ path: "../.venv/release/login-" + width + ".png" });
@@ -99,7 +100,7 @@ try {
     await methods.getByText("Unexpected provider.").waitFor();
     assert.equal(page.url(), root + "/login");
   }
-  assert.deepEqual(starts, Object.keys(providers).map((provider) => ({ provider })));
+  assert.deepEqual(starts, Object.keys(providers).map((provider) => ({ provider, remember: true })));
   enabled = ["google", "github", "telegram"];
   await page.reload();
   await buttons.first().waitFor();

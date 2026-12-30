@@ -67,6 +67,26 @@ def test_trials_do_not_charge_or_change_existing_accounts(
     assert c.get("/v1/tasks").status_code == 402
 
 
+def test_remembered_trial_cannot_extend_access() -> None:
+    c = browser()
+    response = c.post(
+        "/v1/auth/trial",
+        json={
+            "display_name": "Trial",
+            "email": uuid4().hex + "@example.com",
+            "password": token_hex(22),
+            "remember": True,
+        },
+    )
+    assert response.status_code == 201
+    expire(UUID(response.json()["id"]))
+    assert c.get("/v1/auth/identity").json()["membership_required"] is True
+    assert c.get("/v1/dashboard").status_code == 402
+    assert c.post("/v1/auth/refresh", json={}).status_code == 200
+    assert c.get("/v1/dashboard").status_code == 402
+    assert c.post("/v1/auth/logout", json={}).status_code == 204
+
+
 def test_registration_switch(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(auth, "HOSTED", True)
     monkeypatch.delenv("NEXUS_TRIALS", raising=False)

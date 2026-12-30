@@ -15,12 +15,13 @@ import jwt
 from cryptography.fernet import InvalidToken
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from sqlalchemy import delete, select, text
 from sqlalchemy.exc import IntegrityError
 
 from app import auth, membership, telegram_login
 from app.config import CIPHER, ORIGIN, PUBLIC_API, SECURE_COOKIE
+from app.config import COOKIE as SESSION_COOKIE
 from app.database import DB, audit, set_owner
 from app.models import LoginIdentity, LoginSession, User
 from app.schemas import Input, Profile, Register
@@ -61,6 +62,10 @@ class Choice(Input):
     provider: Provider
 
 
+class SignIn(Choice):
+    remember: bool = Field(default=False, strict=True)
+
+
 class Link(Choice):
     password: SecretStr
 
@@ -83,7 +88,20 @@ def options() -> list[str]:
 
 
 @router.get("/identity")
-def methods() -> dict[str, list[str]]:
+def methods(request: Request, db: DB) -> dict[str, list[str] | bool]:
+    # Check the HttpOnly cookie on this same-origin request, including after
+    # opening a bookmarked login page or following a link from another site.
+    token = request.cookies.get(SESSION_COOKIE)
+    if token and re.fullmatch(r"[\w-]{43}", token, re.ASCII):
+        try:
+            auth.current(request, db, token)
+        except HTTPException as exc:
+            if exc.status_code == 402:
+                return {"enabled": options(), "membership_required": True}
+            if exc.status_code != 401:
+                raise
+        else:
+            return {"enabled": options(), "signed_in": True}
     return {"enabled": options()}
 
 
@@ -101,7 +119,9 @@ def links(active: auth.Active, db: DB) -> dict[str, list[str]]:
     }
 
 
-def begin(provider: str, response: Response, session: str = "") -> dict[str, str]:
+def begin(
+    provider: str, response: Response, session: str = "", *, remember: bool = False
+) -> dict[str, str]:
     if provider not in options():
         raise HTTPException(503, "This sign-in method is not configured.")
     verifier = token_urlsafe(48)
@@ -118,6 +138,7 @@ def begin(provider: str, response: Response, session: str = "") -> dict[str, str
         provider=provider,
         verifier=verifier,
         session=session,
+        remember=remember,
         issuer=base,
         client_id=client_id,
         nonce=nonce,
@@ -153,8 +174,8 @@ def begin(provider: str, response: Response, session: str = "") -> dict[str, str
 
 
 @router.post("/identity/start")
-def start(choice: Choice, response: Response) -> dict[str, str]:
-    return begin(choice.provider, response)
+def start(choice: SignIn, response: Response) -> dict[str, str]:
+    return begin(choice.provider, response, remember=choice.remember)
 
 
 def confirm(data: Link, active: auth.Active, db: DB) -> None:
@@ -317,7 +338,13 @@ def callback(request: Request, db: DB, state: str = "", code: str = "") -> Respo
             )
             if not owner:
                 raise ValueError
-            auth.start_session(db, response, owner, "identity.login")
+            auth.start_session(
+                db,
+                response,
+                owner,
+                "identity.login",
+                remember=proof.get("remember") is True,
+            )
             response.headers["location"] = ORIGIN + "/login?identity=ok"
     except (
         InvalidToken,
