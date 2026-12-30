@@ -347,7 +347,8 @@ export function Settings({ update }: { update: (user: Profile) => Promise<void> 
           </Panel>
           <Panel title="Privacy & security" icon={ShieldCheck}>
             <p className="muted">
-              Local sessions last 30 minutes and can be extended up to eight hours. Temporary PDF searches
+              A remembered browser stays signed in for up to 30 days. On shared devices, turn off
+              “Stay signed in” for a 30-minute session and sign out when finished. Temporary PDF searches
               are transient. Knowledge uploads and selected repository snapshots persist until removed.
             </p>
             <p className="muted mt-3">

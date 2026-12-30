@@ -1,5 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
-from datetime import timedelta
+from datetime import datetime, timedelta
 from secrets import token_urlsafe
 from uuid import UUID
 
@@ -93,6 +93,36 @@ def test_login_logout_hash_and_profile() -> None:
             "session.logout",
             "profile.updated",
         } <= set(events)
+
+
+def test_remembered_browser_and_revocation() -> None:
+    c = browser()
+    login = register(c)
+    assert c.post(AUTH + "logout", json={}).status_code == 204
+    assert c.post(AUTH + "login", json={**login, "remember": "yes"}).status_code == 422
+    result = c.post(AUTH + "login", json={**login, "remember": True})
+    end = result.json()["absolute_expiry"]
+    assert result.json()["expires_at"] == end
+    assert (
+        timedelta(days=29) < datetime.fromisoformat(end) - now() <= timedelta(days=30)
+    )
+    cookie = next(iter(c.cookies.jar))
+    assert (
+        cookie.expires and 29 * 86400 < cookie.expires - now().timestamp() <= 30 * 86400
+    )
+    assert c.get(AUTH + "identity").json()["signed_in"] is True
+    renewed = c.post(AUTH + "refresh", json={})
+    assert renewed.json()["expires_at"] == renewed.json()["absolute_expiry"] == end
+    old = c.cookies[COOKIE]
+    assert c.post(AUTH + "logout", json={}).status_code == 204
+    c.cookies.set(COOKIE, old)
+    assert "signed_in" not in c.get(AUTH + "identity").json()
+    assert c.get(PROFILE).status_code == 401
+    short = c.post(AUTH + "login", json={**login, "remember": False}).json()
+    assert datetime.fromisoformat(short["expires_at"]) - now() <= timedelta(minutes=30)
+    assert datetime.fromisoformat(short["absolute_expiry"]) - now() <= timedelta(
+        hours=8
+    )
 
 
 def test_password_change_and_rotation() -> None:

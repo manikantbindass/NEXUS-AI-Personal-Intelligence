@@ -6,7 +6,12 @@ import { Smartphone, ArrowUpRight, KeyRound } from "lucide-react";
 import { FaFacebook, FaGithub, FaLinkedin, FaTelegram } from "react-icons/fa6";
 import { FcGoogle } from "react-icons/fc";
 
-type Connections = { enabled: string[]; linked?: string[] };
+type Connections = {
+  enabled: string[];
+  linked?: string[];
+  signed_in?: boolean;
+  membership_required?: boolean;
+};
 const providers = {
   google: { label: "Google", icon: FcGoogle },
   github: { label: "GitHub", icon: FaGithub },
@@ -16,16 +21,25 @@ const providers = {
   telegram: { label: "Phone number via Telegram", icon: FaTelegram },
 };
 
-export default function Identities({ settings = false }: { settings?: boolean }) {
+export default function Identities({
+  settings = false, remember = false,
+}: { settings?: boolean; remember?: boolean }) {
   const [links, setLinks] = useState<Connections>();
   const [status, setStatus] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let ignore = false;
+    const resume = !settings && !location.hash.includes("enroll=") &&
+      !new URLSearchParams(location.search).has("identity");
     request<Connections>(settings ? "/auth/identity/links" : "/auth/identity")
       .then((data) => {
-        if (!ignore) setLinks(data);
+        if (ignore) return;
+        if (resume && (data.signed_in || data.membership_required)) {
+          location.replace(data.membership_required ? "/membership" : "/");
+          return;
+        }
+        setLinks(data);
       })
       .catch(() => {
         if (!ignore) setStatus("Could not check connected sign-in methods.");
@@ -44,7 +58,7 @@ export default function Identities({ settings = false }: { settings?: boolean })
       const result = await request<{ url: string }>(
         "/auth/identity/" + (settings ? (unlink ? "unlink" : "link") : "start"),
         "POST",
-        { provider, ...(settings ? { password } : {}) },
+        { provider, ...(settings ? { password } : { remember }) },
       );
       if (unlink) {
         setLinks(await request<Connections>("/auth/identity/links"));

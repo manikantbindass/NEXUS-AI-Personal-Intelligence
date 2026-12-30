@@ -163,10 +163,14 @@ export default function Dashboard({ initial }: { initial: Profile }) {
     };
   }, []);
   useEffect(() => {
-    const timer = setTimeout(
-      () => window.location.reload(),
-      Math.max(0, Date.parse(user.expires_at) - Date.now() + 1000),
-    );
+    // A 30-day delay overflows the browser's signed 32-bit timer.
+    let timer: ReturnType<typeof setTimeout>;
+    function checkExpiry() {
+      const remaining = Date.parse(user.expires_at) - Date.now() + 1000;
+      if (remaining <= 0) window.location.reload();
+      else timer = setTimeout(checkExpiry, Math.min(remaining, 86_400_000));
+    }
+    checkExpiry();
     return () => clearTimeout(timer);
   }, [user.expires_at]);
   function go(next: Tab) {

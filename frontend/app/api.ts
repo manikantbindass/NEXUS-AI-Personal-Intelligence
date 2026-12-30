@@ -29,6 +29,9 @@ export async function uploadKnowledge(file: File, params: URLSearchParams) {
 }
 
 export async function request<T = void>(path: string, method = "GET", body?: object): Promise<T> {
+  // A zero-byte POST can lose Content-Length at the hosting proxy. Send
+  // empty JSON so sign-out and maintenance pass the API's size guard.
+  if (method === "POST" && body === undefined) body = {};
   const response = await fetch(API + path, {
     credentials: "include",
     cache: "no-store",

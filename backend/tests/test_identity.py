@@ -164,7 +164,8 @@ def test_identity_login(monkeypatch: pytest.MonkeyPatch) -> None:
 
     def complete(c: TestClient, linking: bool = False, valid: bool = True) -> str:
         begin = c.post(
-            root + ("/link" if linking else "/start"), json=link if linking else choice
+            root + ("/link" if linking else "/start"),
+            json=link if linking else {**choice, "remember": True},
         )
         query = parse_qs(urlsplit(begin.json()["url"]).query)
         assert query["code_challenge_method"] == ["S256"]
@@ -184,6 +185,8 @@ def test_identity_login(monkeypatch: pytest.MonkeyPatch) -> None:
     assert complete(client, True).endswith("identity=linked")
     assert client.get(root + "/links").json()["linked"] == ["github"]
     assert complete(other).endswith("identity=ok")
+    profile = other.get("/v1/profile").json()
+    assert profile["expires_at"] == profile["absolute_expiry"]
     assert other.get("/v1/profile").json()["email"] == details["email"]
     assert client.post(root + "/unlink", json=link).status_code == 204
     assert other.get("/v1/profile").status_code == 401

@@ -197,7 +197,7 @@ The snapshot includes the date in the account time zone, preferences, owned task
 
 ## Phase 2 foundation
 
-Phase 2 extends the local Research Library. The app still uses a single FastAPI process with a separate PDF worker. The web server checks the session with the API before rendering the dashboard. Every private API operation independently verifies the cookie. The public sign-in screen handles account creation and login.
+Phase 2 extends the local Research Library. The app still uses a single FastAPI process with a separate PDF worker. The web server checks the session with the API before rendering the dashboard. Every private API operation independently verifies the cookie. The public sign-in screen handles account creation and login. It checks for an active session through the existing same-origin identity request before resuming the workspace. Only the HTTP-only cookie carries the session token. Remembered sessions share a fixed 30-day expiry across rotations, while the shorter option keeps the existing 30-minute window and eight-hour cap. Expired memberships go to the membership screen. The API checks account deadlines separately. No schema migration is needed.
 
 ```mermaid
 flowchart LR

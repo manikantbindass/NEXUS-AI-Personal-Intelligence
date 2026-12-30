@@ -26,6 +26,7 @@ dummy_hash = hasher.hash(token_urlsafe(32))
 cookie = APIKeyCookie(name=COOKIE, auto_error=False)
 LIFETIME = timedelta(hours=8)
 WINDOW = timedelta(minutes=30)
+REMEMBERED = timedelta(days=30)
 
 
 def now() -> datetime:
@@ -91,11 +92,15 @@ def current(
 Active = Annotated[LoginSession, Depends(current)]
 
 
-def rotate(response: Response, active: LoginSession) -> None:
+def rotate(response: Response, active: LoginSession, *, remember: bool) -> None:
     token = token_urlsafe(32)
     active.digest = digest(token)
     start = now()
-    active.expires_at = min(start + WINDOW, active.absolute_expiry)
+    active.expires_at = (
+        active.absolute_expiry
+        if remember
+        else min(start + WINDOW, active.absolute_expiry)
+    )
     response.set_cookie(
         COOKIE,
         token,
@@ -125,18 +130,20 @@ def view(db: DB, active: LoginSession) -> Profile:
     )
 
 
-def start_session(db: DB, response: Response, owner: UUID, event: str) -> Profile:
+def start_session(
+    db: DB, response: Response, owner: UUID, event: str, *, remember: bool = False
+) -> Profile:
     set_owner(db, owner)
     deadline = db.scalar(select(User.access_expires_at).where(User.id == owner))
     if deadline and deadline <= now():
         audit(db, owner, "login.expired")
         db.commit()
         raise HTTPException(401, "Invalid email or password.")
-    ceiling = now() + LIFETIME
+    ceiling = now() + (REMEMBERED if remember else LIFETIME)
     active = LoginSession(
         owner_id=owner, absolute_expiry=min(ceiling, deadline) if deadline else ceiling
     )
-    rotate(response, active)
+    rotate(response, active, remember=remember)
     db.add(active)
     audit(db, owner, event)
     result = view(db, active)
@@ -194,7 +201,9 @@ def create_account(
     if is_trial:
         membership.enroll(db, owner, now())
         audit(db, owner, "trial.started")
-    return start_session(db, response, owner, "account.registered")
+    return start_session(
+        db, response, owner, "account.registered", remember=data.remember
+    )
 
 
 @router.post("/auth/login")
@@ -213,7 +222,9 @@ def login(data: Login, db: DB, response: Response) -> Profile:
         audit(db, user.id if user else None, "login.failed")
         db.commit()
         raise HTTPException(401, "Invalid email or password.")
-    return start_session(db, response, user.id, "login.succeeded")
+    return start_session(
+        db, response, user.id, "login.succeeded", remember=data.remember
+    )
 
 
 @router.post("/auth/logout", status_code=204)
@@ -237,7 +248,8 @@ def refresh(db: DB, active: Active, response: Response) -> Profile:
     )
     if not locked or min(locked.expires_at, locked.absolute_expiry) <= now():
         raise HTTPException(401, "Sign in to continue.")
-    rotate(response, locked)
+    # A fixed deadline stays fixed on rotation, including a short session's last window.
+    rotate(response, locked, remember=locked.expires_at == locked.absolute_expiry)
     audit(db, locked.owner_id, "session.refreshed")
     result = view(db, locked)
     db.commit()

@@ -41,6 +41,7 @@ Password = Annotated[SecretStr, Field(min_length=12, max_length=128)]
 class Login(Input):
     email: EmailStr
     password: SecretStr = Field(min_length=1, max_length=128)
+    remember: bool = Field(default=False, strict=True)
 
 
 class Register(Login):
