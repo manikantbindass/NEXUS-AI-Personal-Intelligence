@@ -4,11 +4,36 @@ In a signed-in workspace, choose **Exam Hub** or open `/#exams`. The interface w
 
 ## What the catalogue covers
 
-The [catalogue](../frontend/app/center/exams/catalog.ts) contains 239 named study tracks. A track can be a specific exam, a stage of a qualification or a broad preparation route such as a semester assessment. Use the stage filter to separate school, undergraduate, postgraduate, doctoral, specialist, professional and recruitment tracks. The state filter narrows results to regional entries. Clear it to see national exams again.
+The [catalogue](../frontend/app/center/exams/catalog.ts) contains 426 India-specific study tracks and 153 international and multi-country tracks. A track can be a specific exam, a stage of a qualification or a broad preparation route such as a semester assessment. Use the stage filter to separate school, undergraduate, postgraduate, doctoral, specialist, professional and recruitment tracks. The state filter narrows results to regional entries. Clear it to see national exams again.
 
 Coverage includes Classes 6–12, secondary and senior secondary boards, scholarships, olympiads, engineering, medicine, agriculture, law, management, teacher eligibility, design, defence, finance, civil services, vocational training, university assessments and research. The catalogue recognises common short names and selected board aliases. It is curated, not a registry of every exam or an indication that applications are open.
 
 For each of India's 36 states and union territories, the planner also offers seven class outlines and six regional templates covering police, local recruitment, judicial services, teacher eligibility, diploma entrance and university entrance. The 468 templates are labelled separately. A school may use another board, and a recruiting authority may cover several territories. Select **Custom exam** to name any other exam and enter your own topics, including in Indian scripts. The interface is in English.
+
+## International study and personal syllabi
+
+Choose a destination in Explore. The selector uses [UN M49 country and area codes](https://unstats.un.org/unsd/methodology/m49/overview/) with separate TW and XK choices. English labels come from the browser. The Europe shortcut also includes Cyprus, Türkiye and EU recruitment. A destination is a study preference, independent of citizenship, residence and account time zone. **Remember country** saves a two-letter default on the account. Selecting a country alone changes only the current view.
+
+The [international catalogue](../frontend/app/center/exams/world.ts) includes national assessments and shared qualifications. The institution filter lists represented authorities and schools. Inclusion does not mean a university requires a particular test. Where a country lacks a named route, choose a school, university, doctoral, academy, public service or professional template and customise it. Shared exams can be studied from any destination. Check the provider for available testing locations.
+
+| Destination | Examples in the catalogue |
+| --- | --- |
+| China | Gaokao, Kaoyan, Guokao, HSK |
+| United States | SAT, ACT, AP, MCAT, LSAT, USMLE |
+| Europe | EPSO, UCAT, STEP, Abitur, TOLC-I, French baccalauréat, PAU, Matura |
+| Asia and Oceania | EJU, Suneung, HKDSE, UTBK SNBT, GAMSAT, NCEA |
+| Latin America and Africa | ENEM, FUVEST, PAES, EXANI-II, UTME, WASSCE, KCSE |
+| Shared qualifications | IELTS, GRE, GMAT, CFA, FRM, ACCA, PMP, IB Diploma |
+
+The 67 European tracks are included in the international count. The Europe view also shows shared tracks. Template counts are separate. No catalogue entry guarantees an annual exam, active vacancy, offered place or country-specific eligibility.
+
+Each track opens with suggested topics. The [source summaries](../frontend/app/center/exams/guides.ts) link back to selected publications, including the [College Board SAT domains](https://satsuite.collegeboard.org/higher-ed-professionals/sat-validity/content-domains), [Gaokao provincial examples](https://english.www.gov.cn/news/202406/07/content_WS6662aefac6d0868f4e8e7e8f.html), [UCAT format](https://www.ucat.ac.uk/about-ucat/test-format-and-scoring), [CISIA TOLC-I syllabus](https://cisiaonline.it/en/tolc/tolc-i/structure-and-syllabus) and [EPSO reasoning tests](https://selection.eu-careers.europa.eu/en/sample-tests/reasoning-tests). Treat province, institution and year as part of the choice. Summaries are selective and static.
+
+Toggle topic buttons or enter your own text. **Save a personal syllabus** records the exam, institution, destination and selected topics as a private personal note in Research Library. The list can be saved independently of the shorter calendar plan. Open **My syllabi** to reuse or edit a copy. Keep its **Exam Hub · XX** tag and personal note kind to keep it in this view. A syllabus edit leaves existing calendar blocks unchanged. Use distinct plan names for similar papers at different institutions.
+
+## Indian professional and public sector preparation
+
+The [extended catalogue](../frontend/app/center/exams/india.ts) includes banking qualifications, officer and specialist roles, court examinations, law admissions, professional papers, all 30 [GATE 2026 paper codes](https://gate2026.iitg.ac.in/exam-papers-and-syllabus.html) and PSU recruitment planning. The [historical GATE users](https://gate2026.iitg.ac.in/opportunities.html) are labelled separately from role-based preparation. A listing never confirms an open post or the current selection method. Institutions can run independent tests, interviews or other processes. Check each recruitment notice before relying on a paper or year.
 
 ## Check the current notice
 

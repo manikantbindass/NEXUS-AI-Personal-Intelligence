@@ -21,7 +21,7 @@ The starting repository contained a license and a title. This roadmap defines th
 
 ## Exam Hub · local extension
 
-The [Exam Hub](../exam-hub.md) adds school, university, professional and recruitment planning across India. Local features include a searchable catalogue, regional and custom templates, editable schedules, study score records and private calendar integration. Existing GATE and RBI tools remain separate. Current-year notices, complete syllabus verification and exam-specific question banks for every track remain open. No release is implied by this entry.
+The [Exam Hub](../exam-hub.md) adds Indian and international school, university, professional and recruitment preparation. Features include destination preferences, institution filters, selected source summaries, personal syllabi, editable schedules, study scores and private calendar integration. Existing GATE and RBI tools remain separate. Current-year notices, complete syllabus verification and exam-specific question banks for every track remain open. No release is implied by this entry.
 
 ## Phase 12 boundary
 

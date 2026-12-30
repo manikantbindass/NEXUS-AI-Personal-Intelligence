@@ -111,15 +111,27 @@ The default encoder uses a small built-in vocabulary and hashed features. Option
 
 [Phone layout](docs/exam-hub-phone.png) · [Planning guide](docs/exam-hub.md)
 
-Open **Exam Hub** in the dashboard or visit **/#exams** after signing in. Explore 239 study tracks and 468 regional templates. The regional templates cover all 28 states and 8 union territories. They are planning aids, so check the current notice before choosing a paper or date.
+Open **Exam Hub** in the dashboard or visit **/#exams** after signing in. Choose **India**, **International** or **Europe**, then filter by country, institution, stage or field. There are 426 India-specific tracks, 153 international and shared tracks, and 468 regional planning templates across India's 28 states and 8 union territories.
+
+### International exams
+
+![Explore international study tracks by destination and institution](docs/exam-world-desktop.png)
+
+[Mobile syllabus preview](docs/exam-syllabus-phone.png) · [Syllabus sources](docs/exam-hub.md#international-study-and-personal-syllabi)
+
+Choose among 250 country and territory options and use **Remember country** to keep a default for your account. Explore Gaokao, SAT, UCAT, TOLC-I, Abitur, EPSO reasoning, ENEM and other routes. Open a track to read its syllabus summary or suggested outline, select topics and preview a study plan. If the institution is missing, add its exam and keep your topic list under **My syllabi**. Shared tests appear across destinations. Confirm local availability independently.
+
+### India
 
 | Preparing for | Try searching |
 | --- | --- |
 | School, admissions or scholarships | Class 6 through 12, CBSE, ICSE, ISC, NIOS, state boards, JNVST, AISSEE, NMMS, Olympiads |
 | Undergraduate and postgraduate admissions | CUET UG or PG, JEE Main or Advanced, NEET UG or PG, AIIMS, INI CET, CLAT, CAT, JAM, GATE |
 | University and research | Semester exams, UGC NET, CSIR NET, PhD entrance, coursework, viva |
-| Government, banking and teaching | UPSC Civil Services, state PCS, SSC, railways, NDA, IBPS, RBI, CTET |
-| Other qualifications | Chartered accountancy, law, vocational trades, languages or a custom exam |
+| Government, banking and teaching | UPSC Civil Services, state PCS, SSC, railways, NDA, IBPS, SBI, RBI, JAIIB, CAIIB, CTET |
+| Law and judiciary | CLAT, AILET, AIBE, Delhi Judicial Service, UP PCS J and state civil judge preparation |
+| Public sector | 30 GATE paper tracks, historical employer routes and standalone PSU role preparation |
+| Other qualifications | CA, CS, CMA, NISM, actuarial exams, vocational trades, languages or a custom exam |
 
 1. Search for a track or filter by stage, field and region. Use **Custom exam** for any missing school, paper or institution. You can enter names and topics in your own language.
 2. Adjust suggested topics to your current syllabus. Pick 3, 7, 10 or 14 days, inspect the schedule and save it to the private NEXUS calendar. Repeat with a later date for another study block.
