@@ -8,17 +8,16 @@ from uuid import UUID
 from zoneinfo import ZoneInfo
 
 import anyio
-from anyio import to_process
 from fastapi import APIRouter, Header, HTTPException, Request, Response
 from pydantic import Field, model_validator
 from sqlalchemy import select
 
+from app import practice_worker
 from app.auth import Active, now
 from app.career.api import read_document
 from app.dashboard import StudyView, lookup
 from app.database import DB, audit
 from app.models import StudyEntry, UserProfile
-from app.practice_pdf import render
 from app.schemas import Input
 from app.workspace import missing
 
@@ -109,8 +108,8 @@ async def pdf(data: Export, active: Active) -> Response:
         raise HTTPException(429, "Paper export is busy. Try again shortly.") from None
     try:
         with anyio.fail_after(20):
-            content = await to_process.run_sync(
-                render, data.model_dump_json(), cancellable=True
+            content = await practice_worker.run(
+                practice_worker.EXPORT, data.model_dump_json().encode("utf-8")
             )
     except Exception:
         raise HTTPException(

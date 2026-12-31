@@ -12,6 +12,7 @@ from fastapi import APIRouter, Header, HTTPException, Request, Response
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
+from app import practice_worker
 from app.auth import Active, now
 from app.database import DB, audit
 from app.models import Bookmark, CareerEvent, Opportunity, Resume
@@ -112,12 +113,13 @@ async def read_document(
             if len(raw) > documents.MAX_BYTES:
                 raise HTTPException(413, "Document limit is 3 MiB.")
         with anyio.fail_after(15):
-            result = await to_process.run_sync(
-                documents.extract_text if text_only else documents.parse,
-                bytes(raw),
-                kind,
-                cancellable=True,
-            )
+            if text_only:
+                text = await practice_worker.run(kind, bytes(raw))
+                result: Json = {"text": text.decode("utf-8")}
+            else:
+                result = await to_process.run_sync(
+                    documents.parse, bytes(raw), kind, cancellable=True
+                )
     except HTTPException:
         raise
     except Exception:

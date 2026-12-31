@@ -1,7 +1,10 @@
+import sys
 from datetime import date, timedelta
+from pathlib import Path
 from typing import Any
 from uuid import UUID
 
+import pytest
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -100,7 +103,12 @@ def test_private_snapshot_and_score() -> None:
     )
 
 
-def test_extract_and_pdf() -> None:
+def test_extract_and_pdf(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    # Simulate a hosting wrapper which cannot be imported in a subprocess.
+    wrapper = tmp_path / "host_wrapper.py"
+    wrapper.write_text("raise RuntimeError('Do not replay the server entry point')")
+    monkeypatch.setattr(sys.modules["__main__"], "__file__", str(wrapper))
+    monkeypatch.chdir(tmp_path)
     client = browser()
     register(client)
     pdf = client.post(
@@ -110,6 +118,13 @@ def test_extract_and_pdf() -> None:
     headers = {"X-Filename": "notes.pdf", "Content-Type": "application/pdf"}
     parsed = client.post(ROOT + "/material", headers=headers, content=pdf.content)
     assert "newtons" in parsed.json()["text"]
+    note = "A newton measures force. Study notes · गणित"
+    plain = client.post(
+        ROOT + "/material",
+        headers={"X-Filename": "notes.txt", "Content-Type": "text/plain"},
+        content=note.encode(),
+    )
+    assert plain.json() == {"text": note}
     blank = client.post(ROOT + "/pdf", json={"exam": "Physics", "paper": PAPER})
     text_only = client.post(ROOT + "/material", headers=headers, content=blank.content)
     assert "Which is a force unit?" in text_only.json()["text"]
