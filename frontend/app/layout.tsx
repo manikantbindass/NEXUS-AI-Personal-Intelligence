@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import {connection} from "next/server";
 
+import "@fontsource/instrument-serif/latin-400.css";
+import "@fontsource/instrument-serif/latin-400-italic.css";
+import "@fontsource-variable/manrope";
 import "./globals.css";
 import "./center.css";
 import "./center/chat.css";
@@ -13,6 +16,7 @@ import "./center/knowledge/knowledge.css";
 import "./center/developer/developer.css";
 import "./center/workflows/workflows.css";
 import "./center/system.css";
+import "./center/exams/studio.css";
 
 export const metadata: Metadata = {
   title: "NEXUS AI · Personal Intelligence",

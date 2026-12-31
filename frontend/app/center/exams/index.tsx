@@ -22,6 +22,7 @@ import { useCenter } from "../data";
 import { Filter } from "../ui";
 import { findExams, authorityOf, stages, regions, type Exam } from "./catalog";
 import { countries, countryName } from "./countries";
+import { TestList } from "./practice";
 import { LibraryView } from "./syllabus";
 import { MyPlans, Planner, prefix } from "./plan";
 
@@ -71,7 +72,7 @@ function Sunrise() {
   );
 }
 
-type View = "explore" | "plans" | "build" | "library";
+type View = "tests" | "explore" | "plans" | "build" | "library";
 export default function ExamHub() {
   const { data, search, setSearch, run, busy, user } = useCenter();
   const preferred = data.preferences.exam_country ?? "IN";
@@ -123,21 +124,26 @@ export default function ExamHub() {
   }
   return (
     <div className="stack eh">
-      <header className="eh-hero">
+      <header className={view === "build" ? "eh-hero compact" : "eh-hero"}>
         <Sunrise />
         <div>
           <div className="eyebrow">{countryName(scope)} &nbsp; / &nbsp; Study planner</div>
-          <h1>Exam Hub</h1>
-          <p>
-            Choose your destination, explore syllabi and build a study plan for school, university or your
-            profession.
-          </p>
+          <h1>{view === "build" ? selected?.name || "Custom exam" : "Exam Hub"}</h1>
+          {view !== "build" && (
+            <p>
+              Explore a syllabus, map your revision and try a paper. Turn your own notes into a practice test.
+            </p>
+          )}
         </div>
       </header>
       <div className="eh-nav">
         <button aria-pressed={view === "explore"} onClick={() => open("explore")}>
           <Compass />
           Explore
+        </button>
+        <button aria-pressed={view === "tests"} onClick={() => open("tests")}>
+          <BookOpen />
+          Practice tests
         </button>
         <button aria-pressed={view === "plans"} onClick={() => open("plans")}>
           <LibraryBig />
@@ -157,8 +163,28 @@ export default function ExamHub() {
           {notice}
         </p>
       )}
+      {view === "tests" && <TestList explore={() => open("explore")} />}
       {view === "explore" && (
         <>
+          <div className="studio-quick">
+            <span>Try a paper</span>
+            {(scope === "IN"
+              ? ["JEE Main", "JEE Advanced", "NEET UG", "IBPS PO", "UPSC Civil Services", "GATE CS"]
+              : options
+                  .filter((e) => !e.template)
+                  .slice(0, 5)
+                  .map((e) => e.name)
+            ).map((name) => {
+              const item = options.find((e) => e.name === name);
+              return (
+                item && (
+                  <button key={name} onClick={() => open("build", item)}>
+                    {name}
+                  </button>
+                )
+              );
+            })}
+          </div>
           <section className="eh-dest" aria-label="Exam destinations">
             <div className="eh-line">
               <h2>
@@ -307,6 +333,7 @@ export default function ExamHub() {
           key={selected?.name ?? "custom"}
           exam={selected}
           scope={scope}
+          showTests={() => open("tests")}
           initialName={
             selected?.template && selected.country
               ? countryName(selected.country) + " · " + selected.name

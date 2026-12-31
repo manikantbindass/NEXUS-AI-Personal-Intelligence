@@ -152,7 +152,7 @@ test("plan a state exam, record results and reopen its calendar", async ({ page 
   await capture("hub");
   await page.getByLabel("Search exams").fill("AIIMS");
   await button("Plan NEET UG").click();
-  await expect(page.getByRole("link", { name: "NEET UG" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "NEET UG", exact: true })).toHaveAttribute(
     "href",
     "https://neet.nta.nic.in/",
   );

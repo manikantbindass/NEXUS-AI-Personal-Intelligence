@@ -3,6 +3,51 @@ import type { Exam } from "./catalog";
 type Guide = { label: string; url: string; note: string; units?: string[] };
 // Short original summaries of selected components, with the relevant cycle where available.
 const guides: Record<string, Guide> = {
+  "JEE Main": {
+    label: "NTA · JEE Main 2026 syllabus and bulletin",
+    url: "https://jeemain.nta.nic.in/2026-archive/",
+    note: "Paper 1 preparation for engineering. Work through single-answer questions and numerical entries. Verify this year's rounding and marking rules.",
+    units: [
+      "Mathematics · Functions, algebra, calculus, coordinate geometry, vectors and probability",
+      "Physics · Motion, energy, rotation, thermodynamics, waves, electricity, optics and modern physics",
+      "Chemistry · Bonding, equilibrium, kinetics, periodicity, coordination compounds and organic reactions",
+      "Practical skills · Check measurements, graphs, experimental errors and laboratory chemistry",
+    ],
+  },
+  "JEE Advanced": {
+    label: "IIT · 2026 Paper 1 with key (PDF)",
+    url: "https://jeeadv.ac.in/past_qps/2026_1_English.pdf",
+    note: "Prepare physics, chemistry and mathematics for both papers. Practise reasoning across chapters and read the scoring instructions in each section before choosing one or more options.",
+    units: [
+      "Mathematics · Complex numbers, matrices, probability, coordinate geometry, calculus and vectors",
+      "Physics · Mechanics, waves, thermal physics, electromagnetism, optics and atomic physics",
+      "Chemistry · Thermodynamics, equilibria, electrochemistry, kinetics, inorganic trends and reaction mechanisms",
+      "Technique · Derive before substituting. Check limiting cases and every option independently.",
+    ],
+  },
+  "NEET UG": {
+    label: "NTA · NEET UG syllabus and bulletin directory",
+    url: "https://neet.nta.nic.in/documents/page/4/",
+    note: "Plan for single-answer questions across physics, chemistry and biology. Use the notified syllabus for your year to confirm unit coverage.",
+    units: [
+      "Physics · Mechanics, heat, electricity, magnetism, optics and measurement",
+      "Chemistry · Atomic structure, bonding, thermodynamics, equilibrium and organic transformations",
+      "Botany · Diversity, plant structure, physiology, photosynthesis and ecology",
+      "Zoology · Animal organisation, human physiology, reproduction and health",
+      "Shared biology · Cells, inheritance, evolution and biotechnology",
+    ],
+  },
+  "SBI PO": {
+    label: "SBI · 2025–26 descriptive test correction (PDF)",
+    url: "https://sbi.co.in/documents/77530/0/corrigendum.pdf/98dc9b0d-9edb-7756-11ef-cd945e8bef42?t=1756993788841",
+    note: "Pair timed reasoning and data sets with written communication. Read the correction for the relevant recruitment cycle.",
+    units: [
+      "Aptitude · Percentages, series, ratios, charts and puzzles",
+      "Awareness · Banking concepts and current developments",
+      "English · Passage inference, clarity and editing",
+      "Writing practice · Prepare a concise email and summarise findings in a report",
+    ],
+  },
   SAT: {
     label: "College Board · SAT content domains",
     url: "https://satsuite.collegeboard.org/higher-ed-professionals/sat-validity/content-domains",
@@ -89,8 +134,14 @@ const guides: Record<string, Guide> = {
     ],
   },
   "IBPS PO": {
-    label: "IBPS · PO/MT XV main examination",
-    url: "https://ibps.in/wp-content/uploads/IBPS-MAIN-PO-MT-XV-IH-Eng-2026.pdf",
+    label: "IBPS · PO/MT XV recruitment notice (PDF)",
+    units: [
+      "Reasoning · Ordering, arrangements and logical deductions",
+      "Data · Charts, estimation, ratios and changes in percentage",
+      "Awareness · Economy, banking and financial terminology",
+      "Writing · Essay and comprehension under a time limit",
+    ],
+    url: "https://ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XV_10.7.25.pdf#page=15",
     note: "Main objective sections include reasoning, financial and banking awareness, English, and data analysis. Check the recruitment notice for the preliminary stage, descriptive work and selection process.",
   },
   JAIIB: {
@@ -129,7 +180,7 @@ export function guideFor(exam: Exam): Guide | undefined {
       url: "https://gate2026.iitg.ac.in/opportunities.html",
       note: "This employer has used GATE scores in the past. Check current vacancies, accepted papers, degrees, score years and application rules with the employer. Select the applicable GATE paper for technical topics.",
     };
-  if (guides[exam.name]) return guides[exam.name];
+  if (Object.hasOwn(guides, exam.name)) return guides[exam.name];
   if (exam.institution === "GATE" || exam.name === "GATE")
     return {
       label: "IIT Guwahati · GATE 2026 paper directory",

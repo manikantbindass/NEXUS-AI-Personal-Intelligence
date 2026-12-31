@@ -41,6 +41,7 @@ import Tasks from "./tasks";
 import Research from "./research";
 import Knowledge from "./center/knowledge";
 
+const SavedTest = dynamic(() => import("./center/exams/practice").then((m) => m.SavedTest));
 const ExamHub = dynamic(() => import("./center/exams"), {
   loading: () => <p role="status">Loading exam catalogue…</p>,
 });
@@ -534,7 +535,11 @@ export default function Dashboard({ initial }: { initial: Profile }) {
               />
             )}
           </main>
-          {editor && <Editor edit={editor} close={() => edit(undefined)} />}
+          {editor?.section === "study" && editor.item && "test_time" in editor.item && editor.item.test_time ? (
+            <SavedTest item={editor.item} close={() => edit(undefined)} />
+          ) : (
+            editor && <Editor edit={editor} close={() => edit(undefined)} />
+          )}
         </div>
       </div>
     </Context.Provider>
