@@ -47,7 +47,7 @@ export function Syllabus({
           Syllabus · {exam.name}
         </h2>
         <span className="eh-badge">
-          {exam.personal ? "Personal notes" : guide ? "Source summary" : "Suggested outline"}
+          {exam.personal ? "Personal notes" : guide ? "Authority link" : "Suggested outline"}
         </span>
       </div>
       <p className="muted">
@@ -57,7 +57,7 @@ export function Syllabus({
         {guide?.note ??
           (exam.personal
             ? "These are your saved notes. Check them against the latest notice."
-            : "An editable starting point. Check the relevant authority’s syllabus for the exact paper, year and requirements.")}
+            : "Current official syllabus unverified. Use this practice outline as a starting point and confirm your year and paper with the exam authority or institution.")}
       </p>
       {guide?.units && (
         <ul>
@@ -66,7 +66,27 @@ export function Syllabus({
           ))}
         </ul>
       )}
-      {guide && <LinkOut url={guide.url}>{guide.label}</LinkOut>}
+      {guide && (
+        <div className="eh-references">
+          <LinkOut url={guide.url}>{guide.label}</LinkOut>
+          {guide.sections && (
+            <details>
+              <summary>GATE 2027 · related syllabus links</summary>
+              <ul>
+                {guide.sections.map((ref) => (
+                  <li key={ref.url}>
+                    <LinkOut url={ref.url}>{ref.label}</LinkOut>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+          <small>
+            Check the cycle and any corrections on the authority’s site. NEXUS practice questions are
+            independent exercises.
+          </small>
+        </div>
+      )}
       <h3>Choose topics for your plan</h3>
       <div className="eh-picks">
         {[...new Set(exam.topics)].map((t) => (

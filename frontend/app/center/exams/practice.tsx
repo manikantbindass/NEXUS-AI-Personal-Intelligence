@@ -453,12 +453,24 @@ export function Practice({ exam, name, showTests }: { exam: Exam; name: string; 
       <details className="box" open={preview} onToggle={(e) => peek(e.currentTarget.open)}>
         <summary>Preview questions</summary>
         {paper.questions.map((q, i) => (
-          <p className="practice-preview" key={i}>
+          <div className="practice-preview" key={i + q.prompt}>
             <b>
               {i + 1} · {q.kind}
             </b>{" "}
             {q.prompt}
-          </p>
+            {q.options.length > 0 && (
+              <ol type="A">
+                {q.options.map((option) => (
+                  <li key={option}>{option}</li>
+                ))}
+              </ol>
+            )}
+            <details>
+              <summary>Show solution {i + 1}</summary>
+              <strong>{answer(q, q.key)}</strong>
+              {q.why && <p>{q.why}</p>}
+            </details>
+          </div>
         ))}
       </details>
     </section>

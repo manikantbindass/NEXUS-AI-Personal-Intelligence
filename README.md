@@ -25,7 +25,7 @@ NEXUS brings a study calendar, a searchable library and a job tracker into one p
 
 | What's new | Try it |
 | --- | --- |
-| [Exam Hub · #16](https://github.com/manikantbindass/NEXUS-AI-Personal-Intelligence/pull/16) | Choose from **579 study tracks** or add a private syllabus for your school, university or professional exam. |
+| [Exam Hub · #16](https://github.com/manikantbindass/NEXUS-AI-Personal-Intelligence/pull/16) | Choose from **580 study tracks** or add a private syllabus for your school, university or professional exam. |
 | [Remembered sign-in · #17](https://github.com/manikantbindass/NEXUS-AI-Personal-Intelligence/pull/17) | Reopen NEXUS in the same browser profile for up to **30 days**. Sign out at any time to end that session. |
 
 **Explore** &nbsp; [Exam Hub](#exam-hub) · [Sign in](#sign-in-with-a-linked-account) · [Command center](#inside-the-command-center) · [Workflows](#workflows) · [Assistant](#ask-nexus)
@@ -45,11 +45,11 @@ NEXUS brings a study calendar, a searchable library and a job tracker into one p
 
 [Phone layout](docs/exam-hub-phone.png) · [JEE Advanced roadmap](docs/practice/roadmap.png) · [Planning guide](docs/exam-hub.md)
 
-After signing in, open [Exam Hub](https://nexus-ai-manikant.vercel.app/#exams) from the dashboard. Choose **India**, **International** or **Europe**, then filter by country, institution, stage or field. There are 426 India-specific tracks, 153 international and shared tracks, and 468 regional planning templates across India's 28 states and 8 union territories.
+After signing in, open [Exam Hub](https://nexus-ai-manikant.vercel.app/#exams) from the dashboard. Choose **India**, **International** or **Europe**, then filter by country, institution, stage or field. There are 427 India-specific tracks, 153 international and shared tracks, and 468 regional planning templates across India's 28 states and 8 union territories.
 
 ### From syllabus to practice
 
-**On this branch** · Run the [database upgrade](docs/setup/local-development.md#exam-practice-upgrade) and start both services to use the practice tools locally.
+For local practice, run the [database upgrade](docs/setup/local-development.md#exam-practice-upgrade) and start both services to use the practice tools locally.
 
 1. Pick an exam. In **Syllabus**, compare the suggested units with the current notice. Choose topics in the order you want to study them.
 2. Open **Roadmap** to split each day between recall, practice and corrections. Adjust the plan and save it to your private calendar.
@@ -64,7 +64,7 @@ After signing in, open [Exam Hub](https://nexus-ai-manikant.vercel.app/#exams) f
 
 ![IBPS PO practice with study material and a six-question sample](docs/practice/studio.png)
 
-These original examples illustrate question types. Other tracks can share subject drills or use written prompts based on their syllabus. Check the current official notice for the full paper pattern and marking rules. [See how uploads, scoring and scheduling work](docs/exam-hub.md#practice-papers).
+Each named track has a six-question practice paper. Open **Practice → Preview questions** and reveal the worked solutions one at a time. Use **PDF with answers** to keep a copy. Question patterns can recur across related exams, and broad selections illustrate a possible subject mix. For the official syllabus, check the linked authority, year and paper. When no current source is established, the app flags the editable outline for verification. [See how uploads, scoring and scheduling work](docs/exam-hub.md#practice-papers).
 
 ### Build a week of revision
 
@@ -89,7 +89,7 @@ Choose among 250 country and territory options and use **Remember country** to k
 | University and research | Semester exams, UGC NET, CSIR NET, PhD entrance, coursework, viva |
 | Government, banking and teaching | UPSC Civil Services, state PCS, SSC, railways, NDA, IBPS, SBI, RBI, JAIIB, CAIIB, CTET |
 | Law and judiciary | CLAT, AILET, AIBE, Delhi Judicial Service, UP PCS J and state civil judge preparation |
-| Public sector | 30 GATE paper tracks, historical employer routes and standalone PSU role preparation |
+| Public sector | 30 GATE 2027 papers plus a legacy textile entry, historical employer routes and standalone PSU role preparation |
 | Other qualifications | CA, CS, CMA, NISM, actuarial exams, vocational trades, languages or a custom exam |
 
 1. Search for a track or filter by stage, field and region. Use **Custom exam** for any missing school, paper or institution. You can enter names and topics in your own language.
