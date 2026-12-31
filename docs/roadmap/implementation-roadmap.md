@@ -19,6 +19,12 @@ The starting repository contained a license and a title. This roadmap defines th
 | **12 · Implemented locally, release blocked** | Restricted hosted configuration, readiness, permissions, quotas, operations, restore drill and gated release scripts | [Evidence and remaining gates](../phase-12-completion.md). Staging and production require separate authorization and validation. |
 | **Pending · Hosted release** | Hosted notifications, rate limits, operations and cloud deployment | Complete accessibility, loaded-system, end-to-end, security and recovery tests. Review secrets, cost limits, monitoring, rollback and production approval. |
 
+## Exam practice · local implementation
+
+- Added syllabus references, preparation guidance and daily time splits to the planner. Added six-question sample PDFs, optional keys and timed practice.
+- Added private note-based prompts, scheduling, answer review and objective scoring through migration 0013. The UI shares locally bundled typography and updated light and dark colours.
+- Remaining work includes wider exam-specific authoring and review against current notices. Scans need separate OCR. Written answers require self-review. Deployment and hosted migration are pending.
+
 ## Exam Hub · local extension
 
 The [Exam Hub](../exam-hub.md) adds Indian and international school, university, professional and recruitment preparation. Features include destination preferences, institution filters, selected source summaries, personal syllabi, editable schedules, study scores and private calendar integration. Existing GATE and RBI tools remain separate. Current-year notices, complete syllabus verification and exam-specific question banks for every track remain open. No release is implied by this entry.

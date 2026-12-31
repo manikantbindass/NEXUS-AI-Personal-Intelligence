@@ -6,9 +6,19 @@
 
 The [Exam Hub](../../frontend/app/center/exams) is an authenticated dashboard module at `/#exams`. A typed catalogue and a deterministic client planner prepare a visible draft. No model, publisher fetch, scheduled job or external calendar runs when choosing a track. The user explicitly saves the preview.
 
-`POST /v1/dashboard/exam-plans` receives an exam name, minutes and 1–14 ordered session drafts. The existing session guard enforces owner access. The API locks the owner's profile for the transaction, checks the start date in that profile's time zone and rejects overlaps with the same exam subject. The API commits the study entries and their audit events together. A rejected batch saves no sessions. Existing study editing, dashboard refresh, accuracy summaries and the private calendar share the same rows. There is no schema migration.
+`POST /v1/dashboard/exam-plans` receives an exam name, minutes and 1–14 ordered session drafts. The existing session guard enforces owner access. The API locks the owner's profile for the transaction, checks the start date in that profile's time zone and rejects overlapping study plans for the same exam subject. A scheduled paper may share a plan date. The API commits the study entries and their audit events together. A rejected batch saves no sessions. Existing study editing, dashboard refresh, accuracy summaries and the private calendar share the same rows.
 
-Regional, international and shared exam data load with the dashboard module. The country picker filters study content without changing authentication or inferring location. The existing locked preferences update saves an optional two-letter destination. Personal syllabi reuse owner-scoped bookmarks with the General category, Personal notes kind, institution source and a country tag. They follow existing bookmark retention, access and audit rules. Submitted text cannot introduce trusted authority links or replace a curated summary. No migration, provider request or model call is required.
+### Exam practice
+
+The [practice guide](../exam-hub.md#practice-papers) describes the original question sets, shared drills and editable syllabus prompts. A client-side generator selects sentences from reviewed notes. Quick practice stays in memory. The PDF endpoint accepts only bounded question data, escapes the text and renders it in a time-limited process. The file reader reuses the career parser in extraction-only mode. No applicant data is inferred and the original bytes are discarded.
+
+Migration `0013` adds optional `test_time` and encrypted `exam_paper` columns to the existing row-protected study entries. Ordinary sessions omit the time and continue to use the study editor. The dashboard reads lightweight metadata. Only an owner-scoped test lookup loads the paper and responses. Access to this self-study answer key is intentional. This is unsuitable for proctored assessment.
+
+The test booking route locks the profile, checks the local date and rejects simultaneous starts. The API locks the study row on submission, rejects future days and duplicates, validates response counts and scores objective questions against the stored snapshot. Written-only submissions become completed study sessions. The normal study update route rejects changes to scheduled papers. The study delete route handles confirmed removal.
+
+### Catalogue and personal syllabi
+
+Regional, international and shared exam data load with the dashboard module. The country picker filters study content without changing authentication or inferring location. The existing locked preferences update saves an optional two-letter destination. Personal syllabi reuse owner-scoped bookmarks with the General category, Personal notes kind, institution source and a country tag. They follow existing bookmark retention, access and audit rules. Submitted text cannot introduce trusted authority links or replace a curated summary. Saving a syllabus uses no external provider or model.
 
 See [coverage, editing and verification](../exam-hub.md) for the grouping convention, official directories and scope.
 
