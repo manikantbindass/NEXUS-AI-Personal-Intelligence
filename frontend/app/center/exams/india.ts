@@ -278,6 +278,7 @@ const papers: Record<string, string> = {
   NM: "Hydrostatics, Ship design, Marine engineering",
   PH: "Mechanics, Electromagnetism, Quantum mechanics",
   ST: "Probability, Statistical inference, Regression",
+  RA: "Robotics, Kinematics, Sensors, Control and automation",
   TF: "Fibres, Yarn, Fabric production",
   XH: "Reasoning and comprehension, Chosen humanities section",
 };
@@ -287,7 +288,7 @@ for (const [code, areas] of Object.entries(papers))
     "Postgraduate",
     "GATE " + code,
     "General aptitude, " + areas,
-    "graduate aptitude PSU " + areas,
+    "graduate aptitude PSU " + areas + (code === "TF" ? " Textile Engineering XE9" : ""),
     "GATE",
   );
 // Historical GATE users. Employment channels vary by role and year.

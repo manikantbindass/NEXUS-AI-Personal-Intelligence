@@ -412,3 +412,29 @@
     grid-template-columns: 1fr;
   }
 }
+
+.eh-references,
+.practice-preview details[open] {
+  padding: 1rem;
+  border-radius: 12px;
+  background: rgb(70 160 155 / 9%);
+  overflow-wrap: anywhere;
+}
+.eh-references {
+  display: grid;
+  gap: 0.7rem;
+}
+.eh-references summary,
+.practice-preview summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.5rem 0;
+}
+.practice-preview ol {
+  list-style: upper-alpha;
+  padding-left: 1.75rem;
+}
+.practice-preview li,
+.eh-references li {
+  margin-block: 0.35rem;
+}

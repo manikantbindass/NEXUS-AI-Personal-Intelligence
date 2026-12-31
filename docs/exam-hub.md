@@ -4,7 +4,7 @@ In a signed-in workspace, choose **Exam Hub** or open `/#exams`. The interface w
 
 ## What the catalogue covers
 
-The [catalogue](../frontend/app/center/exams/catalog.ts) contains 426 India-specific study tracks and 153 international and multi-country tracks. A track can be a specific exam, a stage of a qualification or a broad preparation route such as a semester assessment. Use the stage filter to separate school, undergraduate, postgraduate, doctoral, specialist, professional and recruitment tracks. The state filter narrows results to regional entries. Clear it to see national exams again.
+The [catalogue](../frontend/app/center/exams/catalog.ts) contains 427 India-specific study tracks and 153 international and multi-country tracks. A track can be a specific exam, a stage of a qualification or a broad preparation route such as a semester assessment. Use the stage filter to separate school, undergraduate, postgraduate, doctoral, specialist, professional and recruitment tracks. The state filter narrows results to regional entries. Clear it to see national exams again.
 
 Coverage includes Classes 6–12, secondary and senior secondary boards, scholarships, olympiads, engineering, medicine, agriculture, law, management, teacher eligibility, design, defence, finance, civil services, vocational training, university assessments and research. The catalogue recognises common short names and selected board aliases. It is curated, not a registry of every exam or an indication that applications are open.
 
@@ -33,7 +33,7 @@ Toggle topic buttons or enter your own text. **Save a personal syllabus** record
 
 ## Indian professional and public sector preparation
 
-The [extended catalogue](../frontend/app/center/exams/india.ts) includes banking qualifications, officer and specialist roles, court examinations, law admissions, professional papers, all 30 [GATE 2026 paper codes](https://gate2026.iitg.ac.in/exam-papers-and-syllabus.html) and PSU recruitment planning. The [historical GATE users](https://gate2026.iitg.ac.in/opportunities.html) are labelled separately from role-based preparation. A listing never confirms an open post or the current selection method. Institutions can run independent tests, interviews or other processes. Check each recruitment notice before relying on a paper or year.
+The [extended catalogue](../frontend/app/center/exams/india.ts) includes banking qualifications, officer and specialist roles, court examinations, law admissions, professional papers, all 30 [GATE 2027 papers](https://gate2027.iitm.ac.in/exam_papers_and_syllabus) and PSU recruitment planning. The [historical GATE users](https://gate2027.iitm.ac.in/opportunities) are labelled separately from role-based preparation. A listing never confirms an open post or the current selection method. Institutions can run independent tests, interviews or other processes. Check each recruitment notice before relying on a paper or year.
 
 ## Check the current notice
 
@@ -49,18 +49,26 @@ The links in the planner are references opened by the learner. NEXUS neither fet
 
 Choose a track, open **Syllabus** and compare the outline with the linked exam authority where available. **Roadmap** adapts to your first topic, daily minutes and duration. The last two days focus on timed work and correcting mistakes.
 
-**Sample paper PDF** downloads the questions. **Practice → PDF with answers** adds a separate answer key and review notes. The [paper catalogue](../frontend/app/center/exams/papers.ts) creates six exercises per track. The label distinguishes an original mini paper, shared drills and written syllabus prompts. Personal topics use written prompts. These are independent study resources. They do not reproduce past papers or promise the same length, section weights or difficulty as an official exam.
+**Sample paper PDF** downloads the questions. **Practice → Preview questions** lets you reveal a solution after trying each question. **PDF with answers** adds a separate key with worked calculations, explanations and model answers. Written work is self-reviewed.
 
-| Current catalogue coverage | Entries | Practice content |
+| Exam Hub selection | Entries | What you can practise |
 | --- | ---: | --- |
-| Named mini papers | 16 | Selected combinations for JEE Main, JEE Advanced, NEET UG, IBPS PO, SBI PO, RBI Grade B, SSC CGL, CUET UG, IBPS Clerk CSA, CAT, CTET Paper I, Gaokao, SAT, GATE CS, UPSC Civil Services and CLAT UG |
-| Shared subject drills | 878 | Exercises in relevant subjects such as reasoning, school science, engineering, law and teaching. Some sets include written topic prompts. |
-| Shared banking skills | 78 | Quantitative reasoning, English, banking, comprehension and essay practice |
-| Written syllabus review | 75 | Short and descriptive questions built from topic names and self-review criteria |
+| Named tracks | 580 | Six exercises per track, including the original 16 sets. Specialist examples cover robotics, credit risk, audit evidence, judgment writing and language comprehension. |
+| Indian regional templates | 468 | Grade or recruitment exercises for the chosen region. Confirm board and local requirements separately. |
+| Country templates outside India | 1,743 | Seven broad practice routes per destination. Pick a named exam for a more specific paper. |
+| Personal syllabus | User-defined | Written prompts based on your topics. Upload notes in Practice to work from the material itself. |
 
-Counts include the 468 Indian regional templates. Additional country-specific templates and personal syllabi are generated separately. Exercises may be reused across exams.
+The [paper catalogue](../frontend/app/center/exams/papers.ts) uses original exercises. The [subject selector](../frontend/app/center/exams/compose.ts) chooses worked examples using the route, subject, level and location. Related exams reuse skills and question patterns with different examples. Broad tracks such as semester exams or employer recruitment illustrate one possible focus. Check the official exam for length, permitted responses, timing, negative marking, language and difficulty.
 
-For example, compare the [JEE Main archive](https://jeemain.nta.nic.in/2026-archive/), [JEE Advanced 2026 paper](https://jeeadv.ac.in/past_qps/2026_1_English.pdf), [NEET UG documents](https://neet.nta.nic.in/documents/page/4/) and [IBPS PO XV notice](https://ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XV_10.7.25.pdf#page=15) with the sample formats. Always use the notice for your own cycle.
+The same selection produces a repeatable paper. A scheduled test stores its own questions, options and key. Editing the catalogue only affects future practice. The [catalogue test](../frontend/tests/practice.spec.ts) rejects repeated six-question sets even when the order changes. It also checks solution lengths, option uniqueness and stability. These checks cannot establish syllabus alignment or validate every answer.
+
+### Official materials and coverage
+
+The [primary source list](../frontend/app/center/exams/references.ts) and [GATE section links](../frontend/app/center/exams/guides.ts) are maintained by hand. The 580 named tracks include 261 with exam or programme references, 25 with historical employer links and 294 with practice outlines only. References include partial subject syllabi, scheme documents, admission guides and earlier cycles. A source link alone does not establish that the full syllabus is current. Check the year and any later corrigenda before relying on a document. Personal and regional templates do not inherit a named exam’s references.
+
+- Compare the [JEE Main 2027 syllabus](https://jeemain.nta.nic.in/document/syllabus-2027/), [JEE Advanced 2027 syllabus](https://jeeadv.ac.in/syllabus.html) and [NEET UG 2026 syllabus](https://neet.nta.nic.in/document/syllabus-for-neet-ug-2026-examination/) with your target year.
+- Open [IIT Madras’s GATE 2027 directory](https://gate2027.iitm.ac.in/exam_papers_and_syllabus) to check section choices. Search **GATE RA** for Robotics and Automation. The legacy **GATE TF** search opens **XE9** for textiles. General aptitude and the XE, XH and XL sections have separate PDFs.
+- When updating a source, check the issuer, exam, cycle, stage and URL. Include the scope in the link label. Avoid expiring download links. Leave an unverified outline if you cannot match the notice.
 
 ### Practise from a document
 

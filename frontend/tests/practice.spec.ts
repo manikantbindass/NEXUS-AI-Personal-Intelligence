@@ -1,20 +1,33 @@
 import { test, expect } from "@playwright/test";
 import { navigate, signUp } from "./account";
 import { catalogue, findExams } from "../app/center/exams/catalog";
+import { countries } from "../app/center/exams/countries";
+import { localTemplates } from "../app/center/exams/world";
 import { sample } from "../app/center/exams/papers";
 import { fromNotes, modes } from "../app/center/exams/materials";
 
 const notes =
   "Chlorophyll captures light energy during photosynthesis. Stomata regulate gas exchange across the leaf surface. Roots absorb mineral nutrients from moist soil. Xylem transports water from roots to leaves. Phloem distributes dissolved sugars to growing cells. Guard cells control the opening of each pore.";
 test("catalogue papers and note extraction", () => {
-  for (const e of catalogue) {
+  const signatures = new Map<string, string>();
+  for (const e of [...catalogue, ...countries.flatMap(localTemplates)]) {
     const qs = sample(e).questions;
+    const signature = JSON.stringify(qs.map((q) => q.prompt).sort());
+    if (signatures.has(signature))
+      throw Error("Duplicate paper " + e.name + " and " + signatures.get(signature));
+    signatures.set(signature, e.name);
+    if (JSON.stringify(sample(e).questions) !== JSON.stringify(qs)) throw Error("Unstable paper " + e.name);
     if (
       qs.length !== 6 ||
       new Set(qs.map((q) => q.prompt)).size !== 6 ||
       qs.some(
         (q) =>
           !q.key ||
+          q.why.length < 70 ||
+          q.why.length > 650 ||
+          q.key.length > 700 ||
+          q.options.some((option) => !option || option.length > 220) ||
+          (q.kind === "MCQ" && !/^[A-D]$/.test(q.key)) ||
           !q.prompt ||
           q.prompt.length > 650 ||
           q.topic.length > 130 ||
@@ -24,6 +37,9 @@ test("catalogue papers and note extraction", () => {
       throw Error(e.name);
   }
   const paper = (name: string) => sample(findExams(name, "", "", "").find((x) => x.name === name)!);
+  expect(paper("GATE RA").questions.map((q) => q.topic)).toContain("Calibration");
+  expect(paper("CA Final").questions.map((q) => q.topic)).toContain("Audit evidence");
+  expect(paper("Class 6 school exams").questions.map((q) => q.topic)).toContain("Fractions");
   expect(paper("JEE Main").questions.filter((q) => q.kind === "Numerical")).toHaveLength(2);
   expect(paper("JEE Advanced").questions.some((q) => q.kind === "Multiple")).toBe(true);
   expect(paper("NEET UG").questions.every((q) => q.kind === "MCQ")).toBe(true);
@@ -62,6 +78,10 @@ test("download paper, generate from material and reopen a scheduled attempt", as
   await page.getByRole("button", { name: "JEE Advanced", exact: true }).waitFor();
   await capture("hub");
   await click("JEE Advanced");
+  await expect(page.getByRole("link", { name: /JEE Advanced 2027 syllabus/ })).toHaveAttribute(
+    "href",
+    "https://jeeadv.ac.in/syllabus.html",
+  );
   await click("Roadmap");
   await expect(page.getByText(/Choose a baseline/)).toBeVisible();
   await capture("map");
@@ -69,6 +89,12 @@ test("download paper, generate from material and reopen a scheduled attempt", as
   expect(await file.failure()).toBeNull();
   expect(file.suggestedFilename()).toMatch(/JEE Advanced.*\.pdf/);
   await click("Practice");
+  const preview = page.getByText("Preview questions", { exact: true });
+  await preview.click();
+  await page.getByText("Show solution 2", { exact: true }).click();
+  await expect(page.getByText(/Symmetry gives/)).toBeVisible();
+  await capture("worked");
+  await preview.click();
   await click("Start practice");
   await page.getByRole("checkbox").first().check();
   await page.getByLabel("Numerical answer 2").fill("5");

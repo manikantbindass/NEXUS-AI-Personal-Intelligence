@@ -29,7 +29,15 @@ test("country, institution and curriculum filters distinguish templates from nam
   expect(findExams("", "", "", "", "GB", "University of Cambridge").map((e) => e.name)).toEqual([
     "STEP Mathematics",
   ]);
-  expect(catalogue.filter((e) => e.institution === "GATE")).toHaveLength(30);
+  const gate = catalogue.filter((e) => e.institution === "GATE");
+  expect(gate.filter((e) => e.name !== "GATE TF")).toHaveLength(30);
+  const byName = (name: string) => guideFor(catalogue.find((e) => e.name === name)!);
+  expect(byName("GATE RA")?.url).toContain("RA_GATE2027_Syllabus.pdf");
+  expect(byName("GATE TF")?.url).toContain("XE9_GATE2027_Syllabus.pdf");
+  expect(byName("GATE XE")?.sections).toHaveLength(11);
+  expect(byName("JEE Main")?.url).toContain("syllabus-2027");
+  expect(guideFor({ ...catalogue[0], name: "JEE Main", personal: true })).toBeUndefined();
+  expect(guideFor({ ...catalogue[0], name: "JEE Main", template: true })).toBeUndefined();
   for (const exam of catalogue) {
     const guide = guideFor(exam);
     if (guide) expect(guide.url).toMatch(/^https:\/\//);
