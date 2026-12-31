@@ -307,6 +307,8 @@ class Opportunity(Owned):
 
 
 class StudyEntry(Owned):
+    test_time: Mapped[str | None] = mapped_column(String(5))
+    exam_paper: Mapped[str | None] = mapped_column(Secret(), deferred=True)
     __tablename__ = "study_entries"
     __table_args__ = (
         Index("ix_study_schedule", "owner_id", "day"),
