@@ -161,7 +161,7 @@ class JobView(Identified, JobData):
 
 
 class StudyView(Identified, StudyData):
-    pass
+    test_time: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class SourceView(Identified, SourceData):
@@ -355,6 +355,8 @@ def save(
         db.add(item)
     else:
         item = lookup(db, active, model, item_id)
+        if isinstance(item, StudyEntry) and item.test_time:
+            raise HTTPException(409, "Open this test to record results.")
         if (
             isinstance(item, Opportunity)
             and item.source_key
@@ -412,6 +414,7 @@ def create_exam_plan(plan: ExamPlan, db: DB, active: Active) -> list[StudyEntry]
         .where(
             StudyEntry.owner_id == owner,
             StudyEntry.subject == subject,
+            StudyEntry.test_time.is_(None),
             StudyEntry.day.in_([slot.day for slot in plan.sessions]),
         )
         .limit(1)

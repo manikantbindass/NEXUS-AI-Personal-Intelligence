@@ -83,7 +83,7 @@ async def upload(
 
 
 async def read_document(
-    request: Request, x_filename: str
+    request: Request, x_filename: str, *, text_only: bool = False
 ) -> tuple[str, bytearray, Json]:
     name = unquote(x_filename).replace("\\", "/").split("/")[-1]
     kind = name.rpartition(".")[2].lower()
@@ -113,7 +113,10 @@ async def read_document(
                 raise HTTPException(413, "Document limit is 3 MiB.")
         with anyio.fail_after(15):
             result = await to_process.run_sync(
-                documents.parse, bytes(raw), kind, cancellable=True
+                documents.extract_text if text_only else documents.parse,
+                bytes(raw),
+                kind,
+                cancellable=True,
             )
     except HTTPException:
         raise

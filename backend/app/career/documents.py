@@ -106,10 +106,15 @@ def read(raw: bytes, kind: str) -> str:
     raise ValueError
 
 
-def parse(raw: bytes, kind: str) -> Json:
+def extract_text(raw: bytes, kind: str) -> Json:
     text = read(raw, kind).strip()
     if not text or len(text) > 100000 or re.search(r"[\x00-\x08\x0e-\x1f]", text):
         raise ValueError
+    return {"text": text}
+
+
+def parse(raw: bytes, kind: str) -> Json:
+    text = str(extract_text(raw, kind)["text"])
     sections: dict[str, list[str]] = {k: [] for k in SECTIONS}
     references: dict[str, int] = {}
     current = ""

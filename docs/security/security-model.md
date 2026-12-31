@@ -1,5 +1,11 @@
 # Security model
 
+## Exam practice
+
+The session, membership and role rules cover the practice API. Booking and submission use owner-scoped database transactions and the existing study row policies. Paper content and submitted responses use the configured integration encryption key. The exam name, schedule, number of objective questions and score remain regular study metadata. Keep sensitive details out of titles.
+
+Document text is untrusted. The reader limits size, format, extraction time and page count. No uploaded instruction triggers a tool or external action. Original files are discarded. A scheduled paper retains excerpts, answer keys and submitted answers until the user removes the test. Audit events record extraction, booking, submission and study deletion without the source text. PDF downloads can contain private excerpts and solutions. The user controls copies saved outside NEXUS.
+
 ## Phase 12 review
 
 This is a code and configuration review with local regression tests. A public rollout still requires the [release gates](../phase-12-completion.md) and [operator controls](../operations.md).

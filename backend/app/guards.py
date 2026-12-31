@@ -120,6 +120,7 @@ def install(app: FastAPI) -> None:
                     return error(403, "Missing request header.")
                 if request.method != "DELETE" and request.url.path not in (
                     "/v1/research/search",
+                    "/v1/dashboard/tests/material",
                     "/v1/career/resumes",
                     "/v1/gate/notes/file",
                     "/v1/knowledge/documents",
@@ -133,6 +134,7 @@ def install(app: FastAPI) -> None:
                                 "/v1/gate/",
                                 "/v1/rbi/",
                                 "/v1/workflows",
+                                "/v1/dashboard/tests",
                             )
                         )
                         else 16384

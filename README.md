@@ -43,9 +43,28 @@ NEXUS brings a study calendar, a searchable library and a job tracker into one p
 
 ![Exam Hub showing national entrance and civil service tracks](docs/exam-hub-desktop.png)
 
-[Phone layout](docs/exam-hub-phone.png) · [Planning guide](docs/exam-hub.md)
+[Phone layout](docs/exam-hub-phone.png) · [JEE Advanced roadmap](docs/practice/roadmap.png) · [Planning guide](docs/exam-hub.md)
 
 After signing in, open [Exam Hub](https://nexus-ai-manikant.vercel.app/#exams) from the dashboard. Choose **India**, **International** or **Europe**, then filter by country, institution, stage or field. There are 426 India-specific tracks, 153 international and shared tracks, and 468 regional planning templates across India's 28 states and 8 union territories.
+
+### From syllabus to practice
+
+**On this branch** · Run the [database upgrade](docs/setup/local-development.md#exam-practice-upgrade) and start both services to use the practice tools locally.
+
+1. Pick an exam. In **Syllabus**, compare the suggested units with the current notice. Choose topics in the order you want to study them.
+2. Open **Roadmap** to split each day between recall, practice and corrections. Adjust the plan and save it to your private calendar.
+3. In **Practice**, take a timed sample, download a PDF with or without solutions, or build questions from your own notes. Choose **Schedule test** to save a paper and review your results later.
+
+| Try a six-question paper with answers | What to practise |
+| --- | --- |
+| [JEE Main](docs/practice/jee-main.pdf) | Single answers and numerical entries in physics, chemistry and maths |
+| [JEE Advanced](docs/practice/jee-advanced.pdf) | Multiple correct options and numerical problems |
+| [NEET UG](docs/practice/neet-ug.pdf) | Single-answer questions across physics, chemistry and biology |
+| [IBPS PO](docs/practice/ibps-po.pdf) | Data, reasoning, English, banking, short comprehension and an essay |
+
+![IBPS PO practice with study material and a six-question sample](docs/practice/studio.png)
+
+These original examples illustrate question types. Other tracks can share subject drills or use written prompts based on their syllabus. Check the current official notice for the full paper pattern and marking rules. [See how uploads, scoring and scheduling work](docs/exam-hub.md#practice-papers).
 
 ### Build a week of revision
 
@@ -453,6 +472,11 @@ The [workflow API](docs/workflows.md#api) starts at `/v1/workflows` and uses the
 | `/v1/google` | [Connection, sync, mail, calendar, briefing and approval routes](docs/architecture/system-design.md#phase-5-google-integration) |
 | `GET /v1/dashboard` | Read the private workspace, preferences, local date, recent audit events, reports and registry. |
 | `POST /v1/dashboard/{section}` | Create a record in `jobs`, `study`, `sources` or `projects`. Use PUT or DELETE at `/{section}/{id}` under the same prefix. |
+| `POST /v1/dashboard/tests/material` | Extract selectable study text for review. |
+| `POST /v1/dashboard/tests/pdf` | Download an original practice PDF, optionally with an answer key. |
+| `POST /v1/dashboard/tests` | Schedule a paper on the private calendar. |
+| `GET /v1/dashboard/tests/{id}` | Open a saved paper and any submitted answers. |
+| `POST /v1/dashboard/tests/{id}/submit` | Submit once and record the objective score. |
 | `POST /v1/dashboard/exam-plans` | Save one to fourteen sessions together. Dates must be unique, ordered and start today or later in the profile time zone. |
 | `PUT /v1/dashboard/preferences` | Update preferences, including the two-letter `exam_country` destination. |
 | `GET /v1/dashboard/audit?offset=0` | Read up to 50 more events for the signed-in user. |

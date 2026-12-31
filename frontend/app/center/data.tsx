@@ -78,6 +78,7 @@ export type Job = Row & {
   notes: string;
 };
 export type Entry = Row & {
+  test_time?:string;
   subject: string;
   day: string;
   kind: string;

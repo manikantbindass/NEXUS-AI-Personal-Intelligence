@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app import auth, billing, dashboard, guards, identity, workspace
+from app import auth, billing, dashboard, guards, identity, practice, workspace
 from app.agents.research import DocumentError, SearchRequest, SearchResult
 from app.career.api import router as career_router
 from app.config import ORIGIN, SERVERLESS, TRUSTED
@@ -48,6 +48,7 @@ app.include_router(finance_router)
 app.include_router(knowledge_router)
 app.include_router(workspace.router)
 app.include_router(dashboard.router)
+app.include_router(practice.router)
 app.include_router(chat_router)
 app.add_middleware(
     CORSMiddleware,

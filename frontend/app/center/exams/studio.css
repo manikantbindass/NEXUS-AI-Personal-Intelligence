@@ -1,0 +1,414 @@
+/* Shared palette and locally bundled type for the signed-in workspace. */
+.center {
+  --base: #0c101a;
+  --surface: #141c2b;
+  --hover: #1e2a3f;
+  --line: #2a374b;
+  --muted: #adb9ce;
+  --ink: #f3f4fc;
+  --accent-bg: #18383c;
+  --lime: #78e5cd;
+  --gold: #ffce8b;
+  --orchid: #ccafff;
+  font-family: "Manrope Variable", system-ui, sans-serif;
+  background: radial-gradient(ellipse 80% 460px at 87% 0, #31265645, transparent), var(--base);
+}
+.center.light {
+  --base: #f4f6fb;
+  --surface: #fff;
+  --hover: #eef2fb;
+  --line: #dce1ee;
+  --muted: #52617a;
+  --ink: #16223b;
+  --accent-bg: #ddf5f1;
+  --lime: #12645b;
+  --gold: #935009;
+  --orchid: #6843ad;
+}
+.center .rail {
+  background: linear-gradient(172deg, color-mix(in srgb, var(--surface) 89%, #7158b6), var(--base) 54%);
+}
+.center .nav-item[aria-current] {
+  box-shadow: inset 3px 0 var(--lime);
+  background: linear-gradient(
+    105deg,
+    var(--accent-bg),
+    color-mix(in srgb, var(--accent-bg) 50%, transparent)
+  );
+  font-weight: 700;
+}
+.center .group-title {
+  letter-spacing: 0.17em;
+  color: var(--orchid);
+}
+.center .brand-row .n-brand b,
+.center .box-title svg {
+  color: var(--gold);
+}
+.center .primary,
+.center .submit {
+  font-weight: 750;
+}
+.center .primary:not(:disabled):hover {
+  box-shadow: 0 4px 20px #51d2c328;
+}
+.center h1,
+.eh .eh-hero h1,
+.eh .eh-tile strong,
+.center .eh h2,
+.test-dialog h2 {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.center h1 {
+  font-size: clamp(34px, 3vw, 46px);
+}
+.center .eh h2,
+.center .test-dialog h2 {
+  font-size: clamp(25px, 3.4cqw, 35px);
+  line-height: 1.15;
+}
+.center .eh-hero {
+  background:
+    radial-gradient(ellipse at 87% 54%, #1d857e69, transparent 45%),
+    linear-gradient(118deg, #20183d, #18375a 58%, #105354);
+  border: 1px solid #456479;
+  box-shadow: inset 0 0 65px #0d10233d;
+  padding: clamp(22px, 3.7cqw, 42px);
+}
+.eh .eh-hero h1 {
+  font-size: clamp(48px, 7cqw, 80px);
+  line-height: 0.99;
+  letter-spacing: -0.035em;
+}
+.center .eh-hero.compact {
+  min-height: 0;
+  padding: clamp(17px, 2.5cqw, 28px);
+}
+.eh .eh-hero.compact h1 {
+  font-size: clamp(30px, 4.5cqw, 54px);
+  overflow-wrap: anywhere;
+}
+.eh .compact .eh-art {
+  opacity: 0.65;
+}
+.eh-hero .eyebrow {
+  font-weight: 700;
+  letter-spacing: 0.17em;
+}
+.eh-hero .eh-art {
+  opacity: 0.95;
+}
+.eh .eh-hero p {
+  max-width: 31em;
+  line-height: 1.65;
+}
+.center .eh .eh-tile {
+  --tone: var(--lime);
+  background: linear-gradient(136deg, color-mix(in srgb, var(--tone) 6%, var(--surface)), var(--surface) 65%);
+  transition:
+    border-color 0.2s,
+    transform 0.2s;
+}
+.center .eh .eh-tile:nth-child(3n + 2) {
+  --tone: var(--orchid);
+}
+.center .eh .eh-tile:nth-child(3n) {
+  --tone: var(--gold);
+}
+.center .eh .eh-meta {
+  color: var(--tone);
+  gap: 9px;
+}
+.center .eh .eh-meta svg:first-child {
+  width: 31px;
+  height: 31px;
+  padding: 6px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--tone) 11%, transparent);
+}
+.center .eh .eh-tile strong {
+  font-size: 26px;
+  line-height: 1.12;
+}
+.center .eh .eh-tile:hover {
+  border-color: var(--tone);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .center .eh .eh-tile:hover {
+    transform: translateY(-3px);
+  }
+  .eh-art > circle {
+    animation: rise-light 6s ease-in-out alternate infinite;
+  }
+  @keyframes rise-light {
+    to {
+      opacity: 0.68;
+    }
+  }
+}
+.studio-quick,
+.studio-bar,
+.test-meter,
+.studio-quick button {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.studio-quick {
+  gap: 8px;
+  font-size: 12px;
+}
+.studio-quick span {
+  color: var(--gold);
+  font-weight: 700;
+  margin-right: 7px;
+}
+.studio-quick button,
+.studio-bar {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 8px 13px;
+}
+.studio-quick button:hover {
+  color: var(--lime);
+  border-color: var(--lime);
+}
+.studio-bar {
+  justify-content: space-between;
+  padding: 12px;
+}
+.studio-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.studio-material,
+.studio-schedule,
+.paper,
+.question,
+.question fieldset,
+.test-score,
+.map,
+.paper-drop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+.studio-schedule,
+.test-score,
+.map {
+  background: linear-gradient(
+    130deg,
+    color-mix(in srgb, var(--surface) 88%, var(--orchid)),
+    var(--surface) 77%
+  );
+}
+.studio-schedule label,
+.studio-material label {
+  display: grid;
+  gap: 6px;
+  font-weight: 650;
+  min-width: 0;
+}
+.paper-drop {
+  padding: 20px;
+  border: 1px dashed var(--lime);
+  border-radius: 14px;
+  background: var(--accent-bg);
+  justify-items: center;
+  text-align: center;
+  color: var(--lime);
+  cursor: pointer;
+  position: relative;
+}
+.eh .paper-drop input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.paper-drop:focus-within {
+  outline: 2px solid var(--lime);
+}
+.eh .eh-picks .primary {
+  background: var(--lime);
+  color: var(--base);
+}
+.practice-preview {
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+}
+.practice-preview b {
+  display: block;
+  color: var(--gold);
+}
+.center .test-dialog {
+  width: min(740px, 95vw);
+  padding: clamp(14px, 3vw, 28px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.center .test-dialog[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.test-meter {
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  position: sticky;
+  top: 72px;
+  z-index: 3;
+}
+.test-dialog .test-meter {
+  top: 0;
+}
+.test-meter span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.test-meter progress {
+  accent-color: var(--lime);
+  flex: 1;
+  min-width: 45px;
+  height: 9px;
+}
+.test-score {
+  padding: 20px;
+  border-radius: 15px;
+}
+.test-score strong {
+  font-size: 21px;
+  color: var(--lime);
+}
+.center .question h3 {
+  font-size: 17px;
+  line-height: 1.6;
+}
+.question legend {
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.test-choice {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 11px;
+  cursor: pointer;
+}
+.test-choice:has(:checked) {
+  background: var(--accent-bg);
+  border-color: var(--lime);
+}
+.center .eh .test-choice input[type] {
+  min-height: 17px;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--lime);
+  flex-shrink: 0;
+}
+.solution {
+  display: grid;
+  gap: 8px;
+  border-left: 2px solid var(--lime);
+  padding-left: 14px;
+  white-space: pre-wrap;
+}
+.solution b,
+.map .eyebrow,
+.studio-schedule .eyebrow {
+  color: var(--gold);
+}
+.map ol {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.map li {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.map li b {
+  font:
+    italic 36px "Instrument Serif",
+    Georgia,
+    serif;
+  color: var(--gold);
+}
+.map li:nth-child(even) b {
+  color: var(--lime);
+}
+.map li h3 {
+  margin: 6px 0 10px;
+  font-weight: 700;
+}
+.map li p {
+  color: var(--muted);
+  line-height: 1.7;
+}
+@container (max-width:820px) {
+  .studio-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .map ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width:580px) {
+  .eh .eh-hero p {
+    max-width: 66%;
+    line-height: 1.5;
+  }
+  .eh .eh-nav {
+    display: flex;
+    justify-content: flex-start;
+    gap: 6px 18px;
+  }
+  .eh-nav button {
+    padding: 4px 0;
+    min-height: 36px;
+  }
+  .studio-quick {
+    gap: 6px;
+  }
+  .studio-quick button {
+    padding: 8px 10px;
+  }
+  .studio-quick span {
+    width: 100%;
+  }
+  .map ol {
+    grid-template-columns: 1fr;
+  }
+  .studio-bar .eh-picks {
+    gap: 4px;
+  }
+  .studio-bar .eh-picks button {
+    padding: 6px 9px;
+  }
+  .studio-bar {
+    padding: 9px;
+  }
+  .test-meter {
+    top: 60px;
+  }
+  .eh .eh-pair {
+    grid-template-columns: 1fr;
+  }
+}

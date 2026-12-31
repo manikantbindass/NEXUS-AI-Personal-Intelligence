@@ -3,6 +3,9 @@ import { ArrowLeft, CalendarPlus, CheckCircle2, Circle, Clock3, Pencil, Plus } f
 import { dayOffset, pretty, useCenter, type Entry } from "../data";
 import { LinkOut, More } from "../ui";
 import { sources, type Exam } from "./catalog";
+import { Pdf, Practice } from "./practice";
+import { sample } from "./papers";
+import { Roadmap } from "./roadmap";
 import { SaveSyllabus, Syllabus } from "./syllabus";
 
 export const prefix = "Exam · ";
@@ -20,13 +23,15 @@ function schedule(start: string, length: number, topics: string[]) {
 }
 
 type PlanProps = {
+  showTests: () => void;
   exam: Exam | null;
   scope: string;
   initialName: string;
   back: () => void;
   saved: (name: string) => void;
 };
-export function Planner({ exam, scope, initialName, back, saved }: PlanProps) {
+export function Planner({ exam, scope, initialName, back, saved, showTests }: PlanProps) {
+  const [view, setView] = useState("Syllabus");
   const { data, user, busy, run, go } = useCenter();
   const [name, setName] = useState(initialName);
   const [topics, setTopics] = useState(exam?.topics.join(", ") ?? "");
@@ -48,7 +53,9 @@ export function Planner({ exam, scope, initialName, back, saved }: PlanProps) {
   const validDate = /^\d{4}-\d{2}-\d{2}$/.test(start) && start >= data.today && start <= "9999-12-17";
   const preview = schedule(validDate ? start : "", length, list);
   const subject = prefix + examName;
-  const overlap = data.study.some((s) => s.subject === subject && preview.some((p) => p.day === s.day));
+  const overlap = data.study.some(
+    (s) => !s.test_time && s.subject === subject && preview.some((p) => p.day === s.day),
+  );
   const problem = !validDate
     ? "Choose today or a later start date."
     : list.length > limit
@@ -86,123 +93,165 @@ export function Planner({ exam, scope, initialName, back, saved }: PlanProps) {
           </button>
         )}
       </div>
-      {exam && <Syllabus exam={exam} topics={list} setTopics={setTopics} />}
-      <form className="eh-builder" onSubmit={submit}>
-        <section className="box">
-          <div className="eyebrow">
-            {exam?.field ?? "Custom exam"} {exam?.region && " · " + exam.region}
+      {(exam || examName) && (
+        <div className="studio-bar">
+          <div className="eh-picks">
+            {["Syllabus", "Roadmap", "Practice"].map((tab) => (
+              <button key={tab} type="button" aria-pressed={view === tab} onClick={() => setView(tab)}>
+                {tab}
+              </button>
+            ))}
           </div>
-          <h2>{exam?.name ?? "Create your own plan"}</h2>
-          <p className="muted">
-            These are suggested topics. Check the current notice for your paper, board or institution before
-            saving.
-          </p>
-          {exam?.source && <LinkOut url={sources[exam.source]}>{exam.source}</LinkOut>}
-          {!exam?.personal && exam?.name === "NEET UG" && (
-            <p>
-              Preparing for AIIMS MBBS? Use NEET UG.{" "}
-              <LinkOut url="https://mcc.nic.in/about-department/">MCC counselling</LinkOut>
-            </p>
+          {exam && view !== "Practice" && <Pdf exam={exam.name} paper={sample(exam)} />}
+        </div>
+      )}
+      {view === "Practice" ? (
+        <Practice
+          name={examName}
+          exam={
+            exam ?? {
+              name: examName,
+              topics: list,
+              stage: "Personal",
+              field: "Custom",
+              aliases: "",
+              personal: true,
+            }
+          }
+          showTests={showTests}
+        />
+      ) : (
+        <>
+          {view === "Roadmap" ? (
+            <Roadmap
+              exam={exam}
+              title={examName}
+              topics={list}
+              minutes={minutes}
+              length={length}
+              practice={() => setView("Practice")}
+            />
+          ) : (
+            exam && <Syllabus exam={exam} topics={list} setTopics={setTopics} />
           )}
-          <fieldset disabled={busy} className="eh-fields">
-            <label>
-              Exam name
-              <input
-                required
-                maxLength={72}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Class 10 · Bihar Board"
-              />
-            </label>
-            <label>
-              Topics in priority order
-              <textarea
-                rows={4}
-                required
-                maxLength={3000}
-                value={topics}
-                onChange={(e) => setTopics(e.target.value)}
-                placeholder="Algebra, triangles, probability"
-              />
-            </label>
-            <small>Separate topics with commas or line breaks. Start with the hardest one.</small>
-            <SaveSyllabus exam={exam} scope={scope} name={examName} topics={list} />
-            <label>
-              First study day
-              <input
-                type="date"
-                required
-                min={data.today}
-                max="9999-12-17"
-                value={start}
-                onChange={(e) => setStart(e.target.value)}
-              />
-            </label>
-            <div className="eh-pair">
-              <label>
-                Duration
-                <select value={length} onChange={(e) => setLength(Number(e.target.value))}>
-                  {[3, 7, 10, 14].map((n) => (
-                    <option key={n} value={n}>
-                      {n} days
-                    </option>
+          <form className="eh-builder" onSubmit={submit}>
+            <section className="box">
+              <div className="eyebrow">
+                {exam?.field ?? "Custom exam"} {exam?.region && " · " + exam.region}
+              </div>
+              <h2>{exam?.name ?? "Create your own plan"}</h2>
+              <p className="muted">
+                These are suggested topics. Check the current notice for your paper, board or institution
+                before saving.
+              </p>
+              {exam?.source && <LinkOut url={sources[exam.source]}>{exam.source}</LinkOut>}
+              {!exam?.personal && exam?.name === "NEET UG" && (
+                <p>
+                  Preparing for AIIMS MBBS? Use NEET UG.{" "}
+                  <LinkOut url="https://mcc.nic.in/about-department/">MCC counselling</LinkOut>
+                </p>
+              )}
+              <fieldset disabled={busy} className="eh-fields">
+                <label>
+                  Exam name
+                  <input
+                    required
+                    maxLength={72}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="e.g. Class 10 · Bihar Board"
+                  />
+                </label>
+                <label>
+                  Topics in priority order
+                  <textarea
+                    rows={4}
+                    required
+                    maxLength={3000}
+                    value={topics}
+                    onChange={(e) => setTopics(e.target.value)}
+                    placeholder="Algebra, triangles, probability"
+                  />
+                </label>
+                <small>Separate topics with commas or line breaks. Start with the hardest one.</small>
+                <SaveSyllabus exam={exam} scope={scope} name={examName} topics={list} />
+                <label>
+                  First study day
+                  <input
+                    type="date"
+                    required
+                    min={data.today}
+                    max="9999-12-17"
+                    value={start}
+                    onChange={(e) => setStart(e.target.value)}
+                  />
+                </label>
+                <div className="eh-pair">
+                  <label>
+                    Duration
+                    <select value={length} onChange={(e) => setLength(Number(e.target.value))}>
+                      {[3, 7, 10, 14].map((n) => (
+                        <option key={n} value={n}>
+                          {n} days
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Daily time
+                    <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
+                      {[15, 30, 45, 60, 90, 120, 180, 240].map((n) => (
+                        <option key={n} value={n}>
+                          {n} min
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              </fieldset>
+            </section>
+            <section className="box">
+              <div className="eyebrow">Plan preview</div>
+              <h2>
+                {length} days · {minutes * length} minutes
+              </h2>
+              {problem && (
+                <p role="alert" className="eh-alert">
+                  {problem}
+                </p>
+              )}
+              {!list.length && <p className="muted">Add a topic to preview the study calendar.</p>}
+              {!problem && (
+                <ol>
+                  {preview.map((s) => (
+                    <li className="eh-slot" key={s.day}>
+                      <time dateTime={s.day}>{pretty(s.day)}</time>
+                      <span>
+                        <small>{s.kind}</small>
+                        {s.title}
+                      </span>
+                    </li>
                   ))}
-                </select>
-              </label>
-              <label>
-                Daily time
-                <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
-                  {[15, 30, 45, 60, 90, 120, 180, 240].map((n) => (
-                    <option key={n} value={n}>
-                      {n} min
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          </fieldset>
-        </section>
-        <section className="box">
-          <div className="eyebrow">Plan preview</div>
-          <h2>
-            {length} days · {minutes * length} minutes
-          </h2>
-          {problem && (
-            <p role="alert" className="eh-alert">
-              {problem}
-            </p>
-          )}
-          {!list.length && <p className="muted">Add a topic to preview the study calendar.</p>}
-          {!problem && (
-            <ol>
-              {preview.map((s) => (
-                <li className="eh-slot" key={s.day}>
-                  <time dateTime={s.day}>{pretty(s.day)}</time>
-                  <span>
-                    <small>{s.kind}</small>
-                    {s.title}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          )}
-          {failed && (
-            <p role="alert" className="eh-alert">
-              Could not confirm the save. Check My plans before trying again.
-            </p>
-          )}
-          <button disabled={!allowed || busy} type="submit" className="primary">
-            <CalendarPlus size={17} />
-            {busy ? "Saving…" : "Save to study calendar"}
-          </button>
-          <small>
-            {user.role !== "owner"
-              ? "This account is read-only."
-              : "Saved in NEXUS only. No external calendar events are created."}
-          </small>
-        </section>
-      </form>
+                </ol>
+              )}
+              {failed && (
+                <p role="alert" className="eh-alert">
+                  Could not confirm the save. Check My plans before trying again.
+                </p>
+              )}
+              <button disabled={!allowed || busy} type="submit" className="primary">
+                <CalendarPlus size={17} />
+                {busy ? "Saving…" : "Save to study calendar"}
+              </button>
+              <small>
+                {user.role !== "owner"
+                  ? "This account is read-only."
+                  : "Saved in NEXUS only. No external calendar events are created."}
+              </small>
+            </section>
+          </form>
+        </>
+      )}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 # Exam Hub
 
-In a signed-in workspace, choose **Exam Hub** or open `/#exams`. The interface works with the local stack and needs no model key, new database tables or paid service. Run the updated API and frontend together using the [local setup](setup/local-development.md).
+In a signed-in workspace, choose **Exam Hub** or open `/#exams`. The interface works with the local stack and needs no model key, new database tables or paid service. Apply [migration 0013](setup/local-development.md#exam-practice-upgrade) before starting the updated API and frontend.
 
 ## What the catalogue covers
 
@@ -45,14 +45,46 @@ The links in the planner are references opened by the learner. NEXUS neither fet
 - For AIIMS MBBS, start with [NEET UG](https://neet.nta.nic.in/) and check [MCC counselling](https://mcc.nic.in/about-department/). See [AIIMS Exams](https://www.aiimsexams.ac.in/) for INI CET, nursing and related notices. [NBEMS](https://natboard.edu.in/viewnbeexam?exam=neetpg) publishes NEET PG information.
 - Consult the relevant university for its current doctoral admission policy. A research or eligibility track alone does not establish admission.
 
+## Practice papers
+
+Choose a track, open **Syllabus** and compare the outline with the linked exam authority where available. **Roadmap** adapts to your first topic, daily minutes and duration. The last two days focus on timed work and correcting mistakes.
+
+**Sample paper PDF** downloads the questions. **Practice → PDF with answers** adds a separate answer key and review notes. The [paper catalogue](../frontend/app/center/exams/papers.ts) creates six exercises per track. The label distinguishes an original mini paper, shared drills and written syllabus prompts. Personal topics use written prompts. These are independent study resources. They do not reproduce past papers or promise the same length, section weights or difficulty as an official exam.
+
+| Current catalogue coverage | Entries | Practice content |
+| --- | ---: | --- |
+| Named mini papers | 16 | Selected combinations for JEE Main, JEE Advanced, NEET UG, IBPS PO, SBI PO, RBI Grade B, SSC CGL, CUET UG, IBPS Clerk CSA, CAT, CTET Paper I, Gaokao, SAT, GATE CS, UPSC Civil Services and CLAT UG |
+| Shared subject drills | 878 | Exercises in relevant subjects such as reasoning, school science, engineering, law and teaching. Some sets include written topic prompts. |
+| Shared banking skills | 78 | Quantitative reasoning, English, banking, comprehension and essay practice |
+| Written syllabus review | 75 | Short and descriptive questions built from topic names and self-review criteria |
+
+Counts include the 468 Indian regional templates. Additional country-specific templates and personal syllabi are generated separately. Exercises may be reused across exams.
+
+For example, compare the [JEE Main archive](https://jeemain.nta.nic.in/2026-archive/), [JEE Advanced 2026 paper](https://jeeadv.ac.in/past_qps/2026_1_English.pdf), [NEET UG documents](https://neet.nta.nic.in/documents/page/4/) and [IBPS PO XV notice](https://ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XV_10.7.25.pdf#page=15) with the sample formats. Always use the notice for your own cycle.
+
+### Practise from a document
+
+- Choose a selectable PDF of up to 25 pages, DOCX or TXT up to 3 MiB, or paste notes. Use OCR separately for scans. The extracted text limit is 100,000 characters.
+- Review the text. Choose **MCQ**, **Short**, **Descriptive** or **Mixed**, then **Generate questions**. Complete sentences of 22–400 characters work best. For MCQs include several sentences with different terms.
+- The browser masks keywords, offers alternatives from your material and creates recall and explanation prompts. Mixed mode can fall back to short prompts if there are too few alternatives. Up to six questions are produced. **Next excerpts** cycles through the source. **Restore sample paper** returns to the original set.
+- Check the preview for ambiguity or missing context. Extraction and generation are mechanical. They cannot verify accuracy or interpret a diagram. No external model, third-party file service or paid API is used.
+
+### Take or schedule a test
+
+**Start practice** keeps answers on the current page. For a durable result, choose a date, planned start time and duration, then **Schedule test**. Owner accounts can upload, export, schedule and submit. A read-only account can try an in-page sample or paste notes. The file itself is discarded. Scheduling stores the questions, keys and referenced excerpts with the test.
+
+Use **Practice tests**, **My plans** or **Calendar** to reopen the paper. Scheduling uses your profile time zone. The time is a reminder in the private calendar. Practice is available from the scheduled day onward. Two tests cannot have the same start time on the same date. The timer is advisory. Exiting loses unsent answers and flags. Submit once to save your answers and score.
+
+Each exact objective answer earns one point. Multiple selections require the full set. Skips count as misses and carry no penalty. Compare written answers with the reference yourself. Written-only attempts add study time without affecting objective accuracy. Review the missed topics, then schedule a new attempt if needed. **Remove test** asks for confirmation before removing the paper and answers together.
+
 ## Saving a plan
 
-For a three-day sprint, enter one focus topic. Longer plans reserve the last two days for a timed practice session and a correction session. NEXUS uses the other days for topics in the entered order, then recall in the same order if time remains. The maximum is 12 distinct topics per block. The suggested timed practice session is a calendar entry. Bring your own questions and record attempts and correct answers. Dedicated GATE and RBI tools remain available for their supported practice content.
+For a three-day sprint, enter one focus topic. Longer plans reserve the last two days for a timed practice session and a correction session. NEXUS uses the other days for topics in the entered order, then recall in the same order if time remains. The maximum is 12 distinct topics per block. The suggested timed practice session is a calendar entry. You can record your own results or schedule a separate paper on that date. Avoid logging the same attempt twice. Dedicated GATE and RBI tools remain available for their supported practice content.
 
 Saving creates one study entry per day with the subject `Exam · <name>`. Multiple blocks with the same name share a progress view. Keep the spelling and capitalisation consistent. The planner checks for existing sessions with that same subject on the proposed days. This is a batch creation safeguard. Individual study edits still permit multiple sessions in a day. Changing an entry's subject moves it between groups. Changing all entries away from a subject removes that group from My plans.
 
-Only completed sessions count toward minutes and accuracy. Accuracy uses total correct answers divided by total attempted questions. A completed scored session below 60% appears for revision. These are self-reported results. Calendar entries, dashboard totals and the existing shared study log use the same records. No official scoring, rank prediction, application submission, email or Google Calendar action occurs.
+Only completed sessions count toward minutes and accuracy. Accuracy uses total correct answers divided by total attempted questions. A completed scored session below 60% appears for revision. Manual entries use self-reported results. Scheduled tests record objective scores on submission. Calendar entries, dashboard totals and the existing shared study log use the same records. No official scoring, rank prediction, application submission, email or Google Calendar action occurs.
 
 ## Verification
 
-Run the [repository checks](../README.md#verification). The [dashboard API tests](../backend/tests/test_dashboard.py) cover anonymous requests, invalid batches, owner isolation, audit records and duplicate days. The [browser tests](../frontend/tests/exams.spec.ts) cover catalogue invariants, search, regional filters, responsive layouts, schedule persistence, editing, calendar visibility and a custom Hindi plan. The tests use generated accounts and never require a live provider login.
+Run the [repository checks](../README.md#verification). The [dashboard API tests](../backend/tests/test_dashboard.py) cover anonymous requests, invalid batches, owner isolation, audit records and duplicate days. The [browser tests](../frontend/tests/exams.spec.ts) cover catalogue invariants, search, regional filters, responsive layouts, schedule persistence, editing, calendar visibility and a custom Hindi plan. The [practice API tests](../backend/tests/test_practice.py) and [practice browser tests](../frontend/tests/practice.spec.ts) cover paper generation, isolated access, uploads, answer review, timing and deletion. The tests use generated accounts and never require a live provider login.

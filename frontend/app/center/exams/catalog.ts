@@ -84,7 +84,7 @@ add(
   "UPSC",
   "CSE IAS IPS IFS prelims mains civil service संघ लोक सेवा आयोग सिविल सेवा",
 );
-add(engineering, ug, "JEE Main", pcm, "NTA", "Joint Entrance Examination NIT IIIT");
+add(engineering, ug, "JEE Main", pcm, "NTA", "Joint Entrance Examination NIT IIIT JEE Mains");
 add(health, ug, "NEET UG", pcb, "NEET UG", "AIIMS AIMS MBBS BDS medical undergraduate");
 add(
   college,
