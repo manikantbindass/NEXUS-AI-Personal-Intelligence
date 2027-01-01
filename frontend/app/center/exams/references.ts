@@ -173,26 +173,6 @@ register(
   "https://www.nism.ac.in/investment-advisors-level-2/",
 );
 register(
-  ["RRB NTPC"],
-  "RRB · NTPC undergraduate notice 07/2025",
-  "https://www.rrbcdg.gov.in/uploads/2025/07-NTPCUG/072025NTPCUG-CEN.pdf",
-);
-register(
-  ["RRB JE"],
-  "RRB · junior engineer notice 05/2025",
-  "https://www.rrbcdg.gov.in/uploads/2025/05-JE/052025JE-CEN.pdf",
-);
-register(
-  ["Railway Group D"],
-  "RRB · Level 1 notice 09/2025",
-  "https://www.rrbcdg.gov.in/uploads/2025/09-LVL1/092025-CEN.pdf",
-);
-register(
-  ["RRB ALP"],
-  "RRB · assistant loco pilot notice 01/2026",
-  "https://www.rrbcdg.gov.in/uploads/2026/01-ALP/012026ALP-CEN.pdf",
-);
-register(
   ["CA Foundation"],
   "ICAI · Foundation syllabus and papers",
   "https://www.icai.org/post/foundation-course",
@@ -238,16 +218,10 @@ register(
   "RPSC · state and subordinate services syllabus",
   "https://rpsc.rajasthan.gov.in/Static/Syllabus/091DDCE7-1661-4611-BCAC-C3B2971880E4.pdf",
 );
-register(["MPSC Rajyaseva"], "MPSC · syllabus directory", "https://www.mpsc.gov.in/examination_syllabus/18");
 register(
   ["WBPSC WBCS"],
   "WBPSC · WBCS 2025 syllabus and scheme",
   "https://psc.wb.gov.in/Download?param1=20250425162408_S_S_WBCS2025.pdf&param2=advertisement",
-);
-register(
-  ["BITSAT"],
-  "BITS Pilani · admissions downloads",
-  "https://admissions.bits-pilani.ac.in/FD/downloads/",
 );
 register(["VITEEE"], "VIT · VITEEE 2027 admissions guide", "https://viteee.vit.ac.in/");
 register(
@@ -263,7 +237,6 @@ register(
   "https://nimcet.admissions.nic.in/document/revised-syllabus-of-nimcet-2026-onwards/",
 );
 register(["IISER IAT"], "IISER · IAT 2027 guide", "https://iiseradmission.in/iat");
-register(["NEST"], "NEST · examination information", "https://www.nestexam.in/?id=20");
 register(["UCEED"], "IIT Bombay · UCEED 2027 syllabus", "https://www.uceed.iitb.ac.in/2027/syllabus.html");
 register(["CEED"], "IIT Bombay · CEED 2027 guide", "https://www.ceed.iitb.ac.in/");
 register(["AIBE"], "Bar Council · AIBE announcements", "https://www.allindiabarexamination.com/");
@@ -480,11 +453,6 @@ register(
   "https://www.curriculumonline.ie/senior-cycle/curriculum/",
 );
 register(
-  ["PLAB 1"],
-  "GMC · PLAB and MLA content map",
-  "https://www.gmc-uk.org/education/medical-licensing-assessment/plab-and-the-mla",
-);
-register(
   ["STEP Mathematics"],
   "OCR · STEP 2026 specification",
   "https://www.ocr.org.uk/Images/696329-step-specification-2026.pdf",
@@ -561,19 +529,9 @@ register(
   "https://www.gov.br/inep/pt-br/centrais-de-conteudo/acervo-linha-editorial/publicacoes-institucionais/avaliacoes-e-exames-da-educacao-basica/matrizes-de-referencia-enem",
 );
 register(
-  ["KCSE"],
-  "KNEC · KCSE 2024 regulations",
-  "https://www.knec.ac.ke/wp-content/uploads/2026/01/KCSE_Regulations_2024.pdf",
-);
-register(
   ["UTME"],
   "JAMB · Use of English syllabus",
   "https://ibass.jamb.gov.ng/static/media/Use%20of%20English.d103d53b91e0ef776e71.pdf",
-);
-register(
-  ["CSS Pakistan"],
-  "FPSC · CSS syllabus from 2016",
-  "https://www.fpsc.gov.pk/assets/media/2024-10-22-01-45-26-Syllabus_for_CE-2016_and_onwards.pdf",
 );
 register(["HSK"], "Chinese Tests · HSK level guide", "https://www.chinesetest.cn/HSK?lang=en");
 register(
@@ -602,16 +560,6 @@ register(
   "https://nift.ac.in/chennai/sites/default/files/2026-08/NTA-Information-Bulletin-2026_0.pdf",
 );
 register(
-  ["NID DAT MDes"],
-  "NID · MDes 2027–28 admissions handbook",
-  "https://www.admissions.nid.edu/NIDA2027/download/MDES_AdmissionsHandbook2027-28.pdf",
-);
-register(
-  ["NID DAT BDes"],
-  "NID · BDes integrated pathway 2027–28 handbook",
-  "https://admissions.nid.edu/NIDA2027MP/download/BDES_IntegratedPathway_AdmissionsHandbook2027_28.pdf",
-);
-register(
   ["NCHM JEE"],
   "NTA · NCHM JEE overview",
   "https://exams.nta.nic.in/about-department/introduction-nchm-jee/",
@@ -631,11 +579,6 @@ register(
   ["MH CET Law 5-year LLB"],
   "Maharashtra CET Cell · 5-year LLB 2026 brochure",
   "https://cetcell.mahacet.org/wp-content/uploads/2023/12/Final_CET-IB-LLB-5-Yrs_2026.pdf",
-);
-register(
-  ["KEAM"],
-  "Kerala CEE · KEAM 2026 prospectus",
-  "https://cee.kerala.gov.in/keamonline2026/pdf/Prospectus.pdf",
 );
 register(
   ["AP EAPCET"],
@@ -677,11 +620,6 @@ register(
   ["UKPSC PCS"],
   "UKPSC · combined civil services scheme",
   "https://psc.uk.gov.in/public/uploads/recruitment/1597460630.pdf",
-);
-register(
-  ["HPPSC HPAS"],
-  "HPPSC · administrative service syllabus",
-  "https://hppsc.hp.gov.in/CommonControls/CMSFileView?qs=oeMK915q2HkdpWSZ%2B0aaIFmLDoF0cTjGvKykbXugJ5FH4sUacllacc2tVTqmc5dhtLt8DxmjRLkeqPbC80IsVr77LQrL%2Bd5CeBEqUCZHi%2Bw%3D",
 );
 register(
   ["APPSCCE"],
@@ -782,28 +720,13 @@ register(
   "National Center · Common Test subject list",
   "https://www.dnc.ac.jp/albums/abm.php?d=2115&f=abm00017511.pdf&n=07_%EF%BC%88%E8%B3%87%E6%96%99%EF%BC%97%EF%BC%89%E4%BB%A4%E5%92%8C9%E5%B9%B4%E5%BA%A6%E5%A4%A7%E5%AD%A6%E5%85%A5%E5%AD%A6%E5%85%B1%E9%80%9A%E3%83%86%E3%82%B9%E3%83%88%E5%AE%9F%E6%96%BD%E5%A4%A7%E7%B6%B1.pdf",
 );
-register(
-  ["STPM"],
-  "MPM · STPM scheme and regulations",
-  "https://www.mpm.edu.my/images/dokumen/calon-peperiksaan/stpm/Peraturan_dan_skema/Peraturan_dan_Skema_STPM_2026_KEMASKINI_2182026.pdf",
-);
 register(["UTBK SNBT"], "SNPMB · UTBK general information", "https://snpmb.id/utbk-snbt/informasi-umum");
 register(
   ["UPCAT"],
   "University of the Philippines · UPCAT subtests",
   "https://upcat.up.edu.ph/htmls/aboutupcat.html",
 );
-register(
-  ["MDCAT"],
-  "PMDC · 2026 exam and syllabus notice",
-  "https://www.pmdc.pk/Documents/Others/Public%20Notice%20Regarding%20MDCAT-2026%20Date%20Announcement.pdf",
-);
 register(["EXANI-II"], "Ceneval · EXANI-II structure", "https://ceneval.edu.mx/examenes-ingreso-exani_ii/");
-register(
-  ["Saber 11"],
-  "ICFES · Saber 11 orientation guide",
-  "https://www.icfes.gov.co/evaluaciones-icfes/saber-11/guia-de-orientacion-examen-saber-11/",
-);
 register(["National Benchmark Tests"], "NBT · assessment areas", "https://www.nbt.ac.za/node/27");
 register(
   ["Erasmus Mundus application"],

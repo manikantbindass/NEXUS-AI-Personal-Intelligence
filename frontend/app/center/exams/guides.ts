@@ -1,3 +1,4 @@
+import { reviewedMaterial } from "./reviewed";
 import type { Exam } from "./catalog";
 import { officialReference, type Reference } from "./references";
 
@@ -202,6 +203,23 @@ export function guideFor(exam: Exam): Guide | undefined {
       note: "Employer history only. Check the current recruitment notice for the accepted discipline, score year and eligibility. Open the relevant GATE paper for its syllabus.",
     };
   if (exam.institution === "GATE" || exam.name === "GATE") return gateGuide(exam.name);
+  const review = reviewedMaterial(exam.name);
+  if (review) {
+    if (!review.url) return undefined;
+    return {
+      label: review.label,
+      url: review.url,
+      units: review.units,
+      sections: review.sections,
+      note:
+        review.note ??
+        (review.kind === "Syllabus"
+          ? "Check the syllabus year and paper code before choosing topics."
+          : review.kind === "Exam guide"
+            ? "Use the guide to check the paper format and subjects. Confirm the full syllabus for your sitting."
+            : "Find your programme and the latest exam notice in the authority directory."),
+    };
+  }
   const source = officialReference(exam.name);
   if (!source) return undefined;
   const summary = Object.hasOwn(guides, exam.name) ? guides[exam.name] : undefined;

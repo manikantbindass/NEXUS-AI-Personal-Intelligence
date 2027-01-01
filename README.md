@@ -51,6 +51,8 @@ After signing in, open [Exam Hub](https://nexus-ai-manikant.vercel.app/#exams) f
 
 For local practice, run the [database upgrade](docs/setup/local-development.md#exam-practice-upgrade) and start both services to use the practice tools locally.
 
+**Finding a syllabus** · Open a study track and read the label beside its syllabus. The [January 2027 source review](docs/exam-hub.md#syllabus-source-review) covers 311 tracks. It separates subject syllabi from exam guides and authority directories. If you see **Selection needed**, use the instructions to choose the right board, post, programme or paper.
+
 1. Pick an exam. In **Syllabus**, compare the suggested units with the current notice. Choose topics in the order you want to study them.
 2. Open **Roadmap** to split each day between recall, practice and corrections. Adjust the plan and save it to your private calendar.
 3. In **Practice**, take a timed sample, download a PDF with or without solutions, or build questions from your own notes. Choose **Schedule test** to save a paper and review your results later.
