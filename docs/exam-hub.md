@@ -64,7 +64,24 @@ The same selection produces a repeatable paper. A scheduled test stores its own 
 
 ### Official materials and coverage
 
-The [primary source list](../frontend/app/center/exams/references.ts) and [GATE section links](../frontend/app/center/exams/guides.ts) are maintained by hand. The 580 named tracks include 261 with exam or programme references, 25 with historical employer links and 294 with practice outlines only. References include partial subject syllabi, scheme documents, admission guides and earlier cycles. A source link alone does not establish that the full syllabus is current. Check the year and any later corrigenda before relying on a document. Personal and regional templates do not inherit a named exam’s references.
+### Syllabus source review
+
+As of January 2027, the 580 named tracks include 541 with an exam, institution or authority link, 25 historical GATE employer links and 14 with instructions only. Some links cover just one subject or a previous cycle. Match the document to your year, stage and paper, then check for corrections before you build a study plan.
+
+The [reviewed sources](../frontend/app/center/exams/reviewed.ts) cover 294 previously unlinked tracks and 17 previously flagged references.
+
+| What the student sees | Previously unlinked | Flagged | How to use it |
+| --- | ---: | ---: | --- |
+| Syllabus | 45 | 5 | Read the specified syllabus, subject requirements or syllabus index. Check the scope in the label. |
+| Exam guide | 73 | 3 | Check the scheme, example paper, admission bulletin or examination rules. |
+| Authority directory | 119 | 9 | Locate the latest official notice for the correct intake or recruitment number. |
+| Selection needed | 57 | 0 | Choose a board, subject, role or institution. 43 have a starting link and 14 have search instructions only. |
+
+**Access limits** · The 17 flagged references now have publisher destinations. Direct checks failed for CSS Pakistan and Saber 11, though indexed copies of both official PDFs could be read. The app warns when access may be restricted and includes subject summaries for both. A successful page load alone cannot establish that a publication is the latest complete syllabus.
+
+**No confirmed link** · Baccalauréat Algeria, Morocco and Tunisia, DZI Bulgaria, Esame di maturità, Ethiopian university entrance, IMAT, Konkur, PFC and REC recruitment, SPM, Thanaweya Amma, ZIMSEC A Level and Érettségi. Use the named authority and instructions shown for each track.
+
+The [original reference list](../frontend/app/center/exams/references.ts), reviewed sources and [GATE section links](../frontend/app/center/exams/guides.ts) are maintained by hand. When revising a source, verify the publisher, edition and scope, check access and update the label and guidance together. Personal and regional templates do not inherit a named exam’s references. The editable practice topics are independent of the linked documents.
 
 - Compare the [JEE Main 2027 syllabus](https://jeemain.nta.nic.in/document/syllabus-2027/), [JEE Advanced 2027 syllabus](https://jeeadv.ac.in/syllabus.html) and [NEET UG 2026 syllabus](https://neet.nta.nic.in/document/syllabus-for-neet-ug-2026-examination/) with your target year.
 - Open [IIT Madras’s GATE 2027 directory](https://gate2027.iitm.ac.in/exam_papers_and_syllabus) to check section choices. Search **GATE RA** for Robotics and Automation. The legacy **GATE TF** search opens **XE9** for textiles. General aptitude and the XE, XH and XL sections have separate PDFs.

@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { navigate, signUp } from "./account";
 import { catalogue, findExams, regions, stages } from "../app/center/exams/catalog";
 import { countries } from "../app/center/exams/countries";
+import { reviewedMaterial } from "../app/center/exams/reviewed";
 import { guideFor } from "../app/center/exams/guides";
 
 test("country, institution and curriculum filters distinguish templates from named routes", () => {
@@ -50,6 +51,83 @@ test("country, institution and curriculum filters distinguish templates from nam
     "Europe",
     findExams("", "", "", "", "EUROPE").filter((e) => e.country !== "INT").length,
   );
+});
+
+test("reviewed sources distinguish syllabus documents, guides and discovery links", () => {
+  const named = catalogue.filter((e) => !e.template);
+  const reviewed = named.filter((e) => reviewedMaterial(e.name));
+  expect(reviewed).toHaveLength(311);
+  expect(named.filter((e) => !guideFor(e) && !reviewedMaterial(e.name))).toEqual([]);
+  for (const exam of reviewed) {
+    const review = reviewedMaterial(exam.name)!;
+    const guide = guideFor(exam);
+    expect(review.label.trim()).toBeTruthy();
+    if (review.url) {
+      const url = new URL(review.url);
+      expect(url.protocol).toBe("https:");
+      expect(url.username + url.password + url.port).toBe("");
+      expect(guide?.url).toBe(review.url);
+      expect(guide?.label).toBe(review.label);
+    } else {
+      expect(review.kind).toBe("Selection needed");
+      expect(review.note?.trim()).toBeTruthy();
+      expect(guide).toBeUndefined();
+    }
+    expect(guideFor({ ...exam, personal: true })).toBeUndefined();
+    expect(guideFor({ ...exam, template: true })).toBeUndefined();
+  }
+  for (const name of [
+    "RRB NTPC",
+    "RRB JE",
+    "Railway Group D",
+    "RRB ALP",
+    "MPSC Rajyaseva",
+    "BITSAT",
+    "NEST",
+    "PLAB 1",
+    "KCSE",
+    "CSS Pakistan",
+    "NID DAT MDes",
+    "NID DAT BDes",
+    "KEAM",
+    "HPPSC HPAS",
+    "STPM",
+    "MDCAT",
+    "Saber 11",
+  ])
+    expect(reviewedMaterial(name)?.url).toBeTruthy();
+  expect(reviewedMaterial("RRB NTPC")?.kind).toBe("Authority directory");
+  expect(reviewedMaterial("Sri Lanka GCE Advanced Level")?.sections).toHaveLength(2);
+  expect(reviewedMaterial("NEST")?.url).toContain("NEST2027_Syllabus.pdf");
+});
+
+test("show the source scope separately from the editable practice outline", async ({ page }) => {
+  await signUp(page);
+  await navigate(page, "Exam Hub");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const open = async (name: string) => {
+    await page.getByLabel("Search exams", { exact: true }).fill(name);
+    await button("Plan " + name).click();
+  };
+  const panel = page.locator(".eh-syllabus");
+  await open("NEST");
+  await expect(panel.locator(".eh-badge")).toHaveText("Syllabus");
+  await expect(panel.getByRole("link", { name: /NEST/ })).toHaveAttribute("href", /NEST2027_Syllabus/);
+  await fits(page);
+  await button("All exams").click();
+  await button("International").click();
+  await open("Saber 11");
+  await expect(panel.getByText("Social studies and citizenship")).toBeVisible();
+  await expect(panel.getByRole("link", { name: /ICFES/ })).toHaveAttribute(
+    "href",
+    /guia-orientacion-saber-11/,
+  );
+  await expect(panel.getByText(/Direct access may be restricted/)).toBeVisible();
+  await button("All exams").click();
+  await open("Konkur");
+  await expect(panel.getByText(/Current official link unverified/)).toBeVisible();
+  await expect(panel.locator(".eh-references a")).toHaveCount(0);
+  await fits(page);
 });
 
 test("browse international syllabi, remember country and reopen a private institution outline", async ({

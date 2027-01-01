@@ -4,6 +4,7 @@ import { useCenter, type Source } from "../data";
 import { LinkOut } from "../ui";
 import { authorityOf, type Exam } from "./catalog";
 import { countries, countryName } from "./countries";
+import { reviewedMaterial } from "./reviewed";
 import { guideFor } from "./guides";
 
 export function syllabusNotes(sources: Source[]) {
@@ -36,7 +37,9 @@ export function Syllabus({
   topics: string[];
   setTopics: (s: string) => void;
 }) {
-  const guide = exam.personal ? undefined : guideFor(exam);
+  const guide = guideFor(exam);
+  const review = exam.personal || exam.template ? undefined : reviewedMaterial(exam.name);
+  const units = guide?.units ?? review?.units;
   const { go } = useCenter();
   const selected = new Set(topics);
   return (
@@ -47,21 +50,29 @@ export function Syllabus({
           Syllabus · {exam.name}
         </h2>
         <span className="eh-badge">
-          {exam.personal ? "Personal notes" : guide ? "Authority link" : "Suggested outline"}
+          {exam.personal
+            ? "Personal notes"
+            : (review?.kind ?? (guide ? "Authority link" : "Suggested outline"))}
         </span>
       </div>
       <p className="muted">
         {[countryName(exam.country ?? "IN"), exam.region, authorityOf(exam)].filter(Boolean).join(" · ")}
       </p>
+      {review && !guide && (
+        <p>
+          <strong>{review.label}</strong> · Current official link unverified.
+        </p>
+      )}
       <p>
         {guide?.note ??
+          review?.note ??
           (exam.personal
             ? "These are your saved notes. Check them against the latest notice."
             : "Current official syllabus unverified. Use this practice outline as a starting point and confirm your year and paper with the exam authority or institution.")}
       </p>
-      {guide?.units && (
+      {units && (
         <ul>
-          {guide.units.map((unit) => (
+          {units.map((unit) => (
             <li key={unit}>{unit}</li>
           ))}
         </ul>
@@ -71,7 +82,7 @@ export function Syllabus({
           <LinkOut url={guide.url}>{guide.label}</LinkOut>
           {guide.sections && (
             <details>
-              <summary>GATE 2027 · related syllabus links</summary>
+              <summary>{review ? "Related subject syllabi" : "GATE 2027 · related syllabus links"}</summary>
               <ul>
                 {guide.sections.map((ref) => (
                   <li key={ref.url}>
