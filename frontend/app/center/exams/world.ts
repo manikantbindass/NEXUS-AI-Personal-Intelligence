@@ -426,7 +426,15 @@ track(
   "Verbal reasoning, Quantitative reasoning, English",
   "NITE",
 );
-track("IR", "Konkur", ug, degree, general);
+track(
+  "IR",
+  "Konkur",
+  ug,
+  degree,
+  "Exam group and prescribed books, Grade 10 subjects, Grade 11 subjects, Grade 12 subjects, Published exclusions",
+  "Sanjesh",
+  "کنکور آزمون سراسری Konkoor",
+);
 track("SA", "Qudurat", ug, degree, "Verbal reasoning, Quantitative reasoning", "", "GAT");
 track("KZ", "Unified National Testing", ug, degree, general, "", "UNT");
 track("BR", "ENEM", ug, degree, "Languages, Humanities, Natural sciences, Mathematics, Essay", "INEP");

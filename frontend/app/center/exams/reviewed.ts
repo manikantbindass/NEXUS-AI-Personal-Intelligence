@@ -161,9 +161,9 @@ add(["BPCL recruitment"], {
 });
 add(["BSSC CGL"], {
   kind: "Exam guide",
-  label: "Bihar SSC · third CGL mains notice",
-  note: "This earlier cycle describes the mains paper. Confirm your current CGL advertisement before using the scheme.",
-  url: "https://bssc.bihar.gov.in/Advertisement/0122_2300_2023_Mains_ADVT.pdf",
+  label: "Bihar SSC · fourth graduate level examination 05/25",
+  url: "https://bssc.bihar.gov.in/Advertisement/0525_ADVT.pdf",
+  note: "Check the stage and qualifying requirements in this advertisement. Confirm any separate mains notice before choosing papers.",
 });
 add(["Bacalaureat"], {
   kind: "Exam guide",
@@ -190,10 +190,11 @@ add(["Baccalauréat Algeria"], {
   ],
 });
 add(["Baccalauréat Morocco"], {
-  kind: "Authority directory",
-  label: "Education ministry · examination circulars",
-  note: "Direct access may be restricted. Look for the cadre de référence for your series. The ministry menu also lists Sujets des examens certificatifs. Distinguish regional papers from the national exam.",
-  url: "https://pw.men.gov.ma/index.php/fr/notes",
+  kind: "Exam guide",
+  label: "Morocco · 2027 baccalaureate paper-setting circular",
+  url: "https://pw.men.gov.ma/sites/default/files/2026-10/%D9%85%D8%B0%D9%83%D8%B1%D8%A9%20%D8%B1%D9%82%D9%85%20090-26.pdf",
+  note: "Direct access may be restricted. This circular describes how exam papers are prepared. Find the final reference framework for your stream and subject in the ministry notices.",
+  sections: [{ label: "Ministry · examination circulars", url: "https://pw.men.gov.ma/index.php/fr/notes" }],
 });
 add(["Baccalauréat Tunisia"], {
   kind: "Syllabus",
@@ -214,14 +215,9 @@ add(["Bank of Baroda recruitment"], {
 });
 add(["Bank of India recruitment"], {
   kind: "Exam guide",
-  label: "Bank of India · specialist officer project 2024–25/1",
-  note: "Direct access may be restricted. Match the Bank of India project number and stream to the recruitment advertisement. Check the online test table and any professional knowledge paper.",
-  units: [
-    "English language",
-    "Professional knowledge for the advertised role",
-    "Banking and general awareness",
-  ],
-  url: "https://bankofindia.co.in/documents/20121/25744421/ADVT-SPECIALIST-OFFICER-2024-25-1-NOTICE-DATE-01.01.2025.pdf",
+  label: "Bank of India · Credit Officers 2026–27/01",
+  url: "https://bankofindia.bank.in/documents/20121/28761619/Final-Notice_Credit-Officers-2026_202701_date_01-06-2026.pdf",
+  note: "Direct access may be restricted. Use the online test table for English and professional knowledge. Other recruitment projects can use different tests.",
 });
 add(["Bank of Maharashtra recruitment"], {
   kind: "Authority directory",
@@ -380,16 +376,23 @@ add(["Cyber Olympiad"], {
   url: "https://sofworld.org/sof-international-computer-science-olympiad-syllabus",
 });
 add(["DGCA air navigation", "DGCA aviation meteorology", "DGCA air regulations", "DGCA technical general"], {
-  kind: "Authority directory",
-  label: "DGCA · Pariksha flight crew portal",
-  note: "Select the licence category and paper. Check the subject syllabus and prescribed references for that licence before planning study.",
-  url: "https://pariksha.dgca.gov.in/",
+  kind: "Exam guide",
+  label: "DGCA · flight crew study material by licence and paper",
+  url: "https://pariksha.dgca.gov.in/PDFViewer.jsp?pdf=C9FAE7D86796081D3AA68DC41AF53315",
+  note: "Find your PPL, CPL or ATPL subject and check its scope against the applicable Civil Aviation Requirements. The reading list is supplementary.",
+  sections: [{ label: "DGCA · Pariksha flight crew portal", url: "https://pariksha.dgca.gov.in/" }],
 });
 add(["DRDO CEPTAM"], {
-  kind: "Authority directory",
-  label: "DRDO · CEPTAM 11",
-  note: "Open the applicable STA-B or technician advertisement and check the tier and discipline.",
-  url: "https://drdo.gov.in/drdo/en/offerings/vacancies/ceptam-11-advertisement-post-sta-b-and-technician",
+  kind: "Syllabus",
+  label: "DRDO · CEPTAM 11 STA-B Tier II syllabus",
+  url: "https://www.drdo.gov.in/drdo/sites/default/files/vacancy/CEPTAM_11_T2_Syllabus.pdf",
+  note: "Select your discipline in the Senior Technical Assistant B table. For Technician A or a different tier, use the separate notice.",
+  sections: [
+    {
+      label: "DRDO · CEPTAM 11 notices by post",
+      url: "https://drdo.gov.in/drdo/en/offerings/vacancies/ceptam-11-advertisement-post-sta-b-and-technician",
+    },
+  ],
 });
 add(["DSSSB"], {
   kind: "Syllabus",
@@ -399,18 +402,13 @@ add(["DSSSB"], {
 });
 add(["DZI Bulgaria"], {
   kind: "Syllabus",
-  label: "Education ministry · 2021 Bulgarian language and literature profile",
-  note: "Direct access may be restricted. This is the additional examination for the profiled course. Check the current requirements for your graduation year and preparation level.",
-  url: "https://www.mon.bg/nfs/2021/09/bel_pp_16092021.pdf",
+  label: "Bulgaria · general education exam programmes, January 2026 revision",
+  url: "https://www.mon.bg/nfs/2026/01/nrdb5-2015_oop_izm012026_30012026.pdf",
+  note: "Direct access may be restricted. See Annex 22 for Bulgarian language and literature. Profiled courses have separate requirements. Check the programme for the level you studied.",
   sections: [
     {
-      label: "Ministry · history and civilisations, general preparation",
-      url: "https://www.mon.bg/nfs/2021/09/istoria_oop_16092021.pdf",
-    },
-    { label: "Ministry · visual arts profile", url: "https://www.mon.bg/nfs/2021/09/izizk_pp_16092021.pdf" },
-    {
-      label: "Ministry · entrepreneurship profile",
-      url: "https://www.mon.bg/nfs/2021/09/predpriemachestvo_pp_16092021.pdf",
+      label: "Ministry · 2026 DZI papers by subject",
+      url: "https://www.mon.bg/obshto-obrazovanie/darzhavni-zrelostni-izpiti-dzi/izpitni-materiali-za-dzi-po-godini/izpitni-materiali-za-dzi-2026-g",
     },
   ],
 });
@@ -421,9 +419,15 @@ add(["Delhi Higher Judicial Service"], {
 });
 add(["Dental registration examination"], {
   kind: "Exam guide",
-  label: "Dental Council · BDS course regulations 2007",
-  note: "Consult amendments and the applicable university regulations before using this earlier framework.",
-  url: "https://dciindia.gov.in/Rule_Regulation/Revised_BDS_Course_Regulation_2007.pdf",
+  label: "NBEMS · FDST 2023 for BDS graduates",
+  url: "https://natboard.edu.in/viewUpload?xyz=dlcxTmQ2bmF4V1FlMDFsRURLbjJvQT09",
+  note: "For foreign dental graduates taking the BDS screening test, see the subject and mark distribution in the bulletin. Check for later changes. Registration routes vary by qualification.",
+  sections: [
+    {
+      label: "Dental Council · BDS course regulations, 2007",
+      url: "https://dciindia.gov.in/Rule_Regulation/Revised_BDS_Course_Regulation_2007.pdf",
+    },
+  ],
 });
 add(["Diplôme de fin d’études secondaires"], {
   kind: "Exam guide",
@@ -526,10 +530,10 @@ add(["Guokao"], {
   url: "https://shanghai.chinatax.gov.cn/xxgk/rsxx/202610/t481763.html",
 });
 add(["HP Judicial Service"], {
-  kind: "Authority directory",
-  label: "UPSC · state commissions",
-  note: "Open Himachal Pradesh PSC and locate the judicial service notice. The administrative service has a separate syllabus.",
-  url: "https://www.upsc.gov.in/state-public-service-commissions/",
+  kind: "Syllabus",
+  label: "HPPSC · Civil Judge syllabus regulations, amended to July 2016",
+  url: "https://www.hppsc.hp.gov.in/hppsc1/WriteReadData/LINKS/Himachal%20Pradesh%20Judicial%20Service%20Rules2004%20as%20amended%20upto%20140620164fd335ce-806f-480a-a025-ebb270938e12.pdf",
+  note: "Direct access may be restricted. Find the direct recruitment section for Civil Judges. Verify the current advertisement and changes to the applicable laws before using these regulations.",
 });
 add(["HPCL recruitment"], {
   kind: "Authority directory",
@@ -575,13 +579,19 @@ add(["High School Graduation Examination"], {
 });
 add(["Högskoleprovet"], {
   kind: "Exam guide",
-  label: "UHR · verbal paper, October 2026",
-  note: "Direct access may be restricted. Use the Swedish Council’s Studera portal to find Högskoleprovet and previous papers. Practise quantitative reasoning and verbal tasks separately.",
-  units: [
-    "Verbal · Swedish vocabulary, sentence completion, Swedish and English reading",
-    "Quantitative · problems, comparisons, logical sufficiency, tables and charts",
+  label: "UHR · October 2026 Högskoleprovet papers and keys",
+  url: "https://www.studera.nu/hogskoleprov/resultat/resultat/senaste/",
+  note: "Direct access may be restricted. Use the quantitative and verbal papers to check the test format and review the answers. Look for the latest sitting on Studera.",
+  sections: [
+    {
+      label: "October 2026 · quantitative paper",
+      url: "https://prod.studera.nu/globalassets/05-hogskoleprovet/hp-2026-10-18/provpass-1-kvant.pdf",
+    },
+    {
+      label: "October 2026 · verbal paper",
+      url: "https://www.studera.nu/globalassets/05-hogskoleprovet/hp-2026-10-18/provpass-2-verb-utan-elf.pdf",
+    },
   ],
-  url: "https://www.studera.nu/globalassets/05-hogskoleprovet/hp-2026-10-18/provpass-2-verb-utan-elf.pdf",
 });
 add(["IAI actuarial examinations"], {
   kind: "Syllabus",
@@ -590,9 +600,10 @@ add(["IAI actuarial examinations"], {
   url: "https://actuariesindia.org/syllabus-overview",
 });
 add(["IFSCA Grade A"], {
-  kind: "Exam guide",
-  label: "IFSCA · Grade A 2024 examination notice",
-  url: "https://ifsca.gov.in/Document/Career/vacancy-notification-for-recruitment-of-assistant-manager-officer-grade-a-in-ifsca-202428032024113404.pdf",
+  kind: "Syllabus",
+  label: "IFSCA · Grade A 2025 examination and syllabus",
+  url: "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=IFSCA_RECRUITMENT_EXERCISE___RECRUITMENT_OF_OFFICER_GRADE_A__ASSISTANT_MANAGER___2025_20250910_1027.pdf&id=21626bde60601ef44a0ed02201c1f945",
+  note: "Choose the General, Legal or IT stream before reading the Paper 2 requirements. Check separate instructions for the IT coding test.",
 });
 add(["IMAT"], {
   kind: "Syllabus",
@@ -693,8 +704,9 @@ add(["JNVST Class 6"], {
 });
 add(["JPSC Civil Services"], {
   kind: "Syllabus",
-  label: "JPSC · civil service mains syllabus, 2015 edition",
-  url: "https://www.jpsc.gov.in/data/6th_Combined_Civil_Services_Syllabus_2015.pdf",
+  label: "JPSC · combined civil services, advertisement 01/2026",
+  url: "https://www.server.jpsc.gov.in/data/Advertisement_01_26_dated_29_01_2026-1.pdf",
+  note: "Direct access may be restricted. Read the examination plan and the preliminary and main paper syllabi. Confirm the advertisement number before using this scheme.",
 });
 add(["Jharkhand Civil Judge"], {
   kind: "Authority directory",
@@ -707,16 +719,23 @@ add(["KCET"], {
   url: "https://cetonline.karnataka.gov.in/kea/",
 });
 add(["KCSE"], {
-  kind: "Authority directory",
-  label: "KNEC · KCSE examination guide",
-  note: "Match your subjects and registration category. The examination guide is separate from each subject’s teaching syllabus.",
-  url: "https://knec.ac.ke/services/school-exams/k-c-s-e/",
+  kind: "Exam guide",
+  label: "KNEC · KCSE regulations by subject, 2024",
+  url: "https://www.knec.ac.ke/wp-content/uploads/2026/01/KCSE_Regulations_2024.pdf",
+  note: "Direct access may be restricted. Check subject groupings and examination requirements against the KICD syllabus for your cohort.",
+  sections: [{ label: "KNEC · KCSE updates", url: "https://knec.ac.ke/services/school-exams/k-c-s-e/" }],
 });
 add(["KEAM"], {
   kind: "Authority directory",
   label: "Kerala CEE · KEAM 2027 documents",
-  note: "Open the current prospectus and syllabus annexures for your entrance paper. Check the course before selecting subjects.",
+  note: "Open the current prospectus and syllabus annexures for your entrance paper. Use the previous syllabus only for comparison.",
   url: "https://cee.kerala.gov.in/KEAM/",
+  sections: [
+    {
+      label: "KEAM 2026 · Annexure I entrance syllabi",
+      url: "https://cee.kerala.gov.in/keam2026/pdf/Prospectus.pdf",
+    },
+  ],
 });
 add(["KPSC KAS"], {
   kind: "Authority directory",
@@ -749,12 +768,19 @@ add(["Karnataka Civil Judge"], {
   url: "https://doj.gov.in/high-courts/",
 });
 add(["Konkur"], {
-  kind: "Selection needed",
-  label: "Sanjesh · Peyk-e Sanjesh 1457, page 6",
-  note: "The 1405 bulletin lists prescribed books by group, grade, textbook code and print year. Its indexed copy is no longer available at the original address. Find issue 1457 on the Sanjesh portal and check the current year’s revisions.",
+  kind: "Syllabus",
+  label: "Sanjesh · Konkur 1406 prescribed textbooks (PDF)",
+  url: "https://www.sanjesh.org/_sanjesh/documents/%D9%81%D9%87%D8%B1%D8%B3%D8%AA%20%D8%AF%D8%B1%D9%88%D8%B3%20%D8%A7%D8%B2%D9%85%D9%88%D9%86%20%D8%B3%D8%B1%D8%A7%D8%B3%D8%B1%DB%8C%20%D8%B3%D8%A7%D9%84%2014061406.pdf",
+  note: "Direct access may be restricted. If the PDF is blocked, search Sanjesh for فهرست دروس و کتاب‌های منبع سؤالات آزمون سراسری سال ۱۴۰۶. Choose your examination group and match each book by code, grade and print year. Check exceptions and exclusions before studying.",
   units: [
-    "Mathematics and technical sciences · match each mathematics volume to its grade",
-    "Confirm prescribed editions and exclusions before choosing exercises",
+    "Choose mathematics and technical sciences, experimental sciences, humanities, arts or foreign languages.",
+    "Check the standard editions first · Grade 10 (1403), Grade 11 (1404) and Grade 12 (1405). Follow the edition listed for your specific book.",
+  ],
+  sections: [
+    {
+      label: "Ministry of Science · Konkur 1406 announcement (Telegram)",
+      url: "https://t.me/s/msrt_iri/46597",
+    },
   ],
 });
 add(["LEK"], {
@@ -771,9 +797,15 @@ add(["LEK"], {
 });
 add(["LIC AAO"], {
   kind: "Exam guide",
-  label: "LIC · AAO 2025 Phase II handouts",
-  note: "Choose generalist or the relevant specialist discipline. The handout describes the second stage.",
-  url: "https://www.licindia.in/download-handouts-for-phase-ii-exam-dated-08.11.2025",
+  label: "LIC · AAO Generalist 2025 recruitment and examination scheme",
+  url: "https://www.licindia.in/documents/d/guest/aao-generalist-notification-2025-final",
+  note: "Use the preliminary and main examination tables for generalists. For a specialist role, select the matching handout and check the separate recruitment notice.",
+  sections: [
+    {
+      label: "LIC · Phase II handouts by stream",
+      url: "https://www.licindia.in/download-handouts-for-phase-ii-exam-dated-08.11.2025",
+    },
+  ],
 });
 add(["LIC ADO"], {
   kind: "Exam guide",
@@ -793,9 +825,11 @@ add(["Lok Sewa"], {
   url: "https://www.psc.gov.np/category/course",
 });
 add(["MAHA TET"], {
-  kind: "Authority directory",
-  label: "Maharashtra TET · exam portal",
-  url: "https://mahatet.in/",
+  kind: "Syllabus",
+  label: "Maharashtra TET · Paper I and II syllabus (Marathi)",
+  url: "https://mahatet.in/Main/DownloadMedia?fileName=MAHATET_Syllabus.pdf&folderName=ImportantDocuments",
+  note: "Choose the paper for your teaching level and check the language and subject options against your current notification.",
+  sections: [{ label: "Maharashtra TET · session updates", url: "https://mahatet.in/" }],
 });
 add(["MCCQE"], {
   kind: "Syllabus",
@@ -810,9 +844,10 @@ add(["MDCAT"], {
   url: "https://uhs.edu.pk/downloads/MDCAT2026EssentialsFinal.pdf",
 });
 add(["MECEE BL"], {
-  kind: "Authority directory",
-  label: "Medical Education Commission Nepal · curricula",
-  url: "https://www.mec.gov.np/en/directorate/3?page=14",
+  kind: "Syllabus",
+  label: "Nepal MEC · bachelor entrance syllabus, revised 2026",
+  url: "https://www.mec.gov.np/en/detail/syllabus-for-bachelor-level-common-entrance-examination-2020-revised-2026",
+  note: "Choose the programme in the revised bachelor entrance document. Compare its subject weights with the notice for your intake.",
 });
 add(["MECON recruitment"], {
   kind: "Authority directory",
@@ -880,9 +915,9 @@ add(["Manipur Judicial Service"], {
 });
 add(["Manipur PSC"], {
   kind: "Syllabus",
-  label: "Manipur PSC · mains general studies I and II",
-  note: "These are two mains papers. Check the commission’s current scheme for additional papers.",
-  url: "https://mpscmanipur.gov.in/files/2016/MCSCCE_2016/Syllabus/GS-I%20%26%20II%20%28Main%29.pdf",
+  label: "Manipur PSC · combined civil services 2022 syllabus",
+  url: "https://mpscmanipur.gov.in/files/2022/MCSCCE_2022/SyllabiOf_MCSCCE2022.pdf",
+  note: "Part A covers the preliminary exam and Part B covers mains. Check for amendments for your sitting.",
 });
 add(["Matura Shtetërore"], {
   kind: "Syllabus",
@@ -910,10 +945,10 @@ add(["Meghalaya PSC"], {
   url: "https://mpsc.meghalaya.gov.in/syllabus/MCS_Syllabus2025.pdf",
 });
 add(["Mizoram Civil Services"], {
-  kind: "Exam guide",
-  label: "Mizoram PSC · combined examination rules 2020",
-  note: "Check for amendments to the preliminary qualifying paper and mains pattern.",
-  url: "https://mpsc.mizoram.gov.in/uploads/attachments/335ef6f2ba0a7ea7f8ae586cc1bd544b/mizoram-civil-services-combined-competitive-examination-rules-2020.pdf",
+  kind: "Syllabus",
+  label: "Mizoram PSC · combined competitive examination rules 2025",
+  url: "https://mpsc.mizoram.gov.in/uploads/attachments/2025/05/ed66b8372965ef5a6f0d0742da1aa831/rules-the-mizoram-civil-services-combined-competitive-examination-rules-2025.pdf",
+  note: "Start with Schedule I for the preliminary papers. Review the compulsory main papers and qualifying requirements separately.",
 });
 add(["NABARD Development Assistant"], {
   kind: "Exam guide",
@@ -928,10 +963,11 @@ add(["NABARD Development Assistant"], {
   url: "https://www.nabard.org/auth/writereaddata/CareerNotices/1212221204development-assistant-Information-handout-eng.pdf",
 });
 add(["NABARD Grade A"], {
-  kind: "Selection needed",
-  label: "National Career Service · Grade A notices",
-  note: "Look up NABARD, then select the current Grade A service and discipline.",
-  url: "https://www.ncs.gov.in/",
+  kind: "Exam guide",
+  label: "NABARD · Grade A 2025 examination scheme",
+  url: "https://www.nabard.org/auth/writereaddata/CareerNotices/0512255230Final%20Advertisement%20Grade%20A%20%28RDBS%2C%20Legal%2C%20P%26SS%29%202025%20%281%29.pdf",
+  note: "Direct access may be restricted. Select RDBS, Legal or Protocol and Security. If the PDF is unavailable, look up Grade A on the recruitment portal and match the discipline.",
+  sections: [{ label: "National Career Service · recruitment notices", url: "https://www.ncs.gov.in/" }],
 });
 add(["NABARD Grade B"], {
   kind: "Selection needed",
@@ -1018,9 +1054,9 @@ add(["NPSC"], {
 });
 add(["National Senior Certificate"], {
   kind: "Exam guide",
-  label: "South Africa · Grade 12 examination guidelines 2020",
-  note: "These earlier examination guidelines have limited scope. Check the current subject-specific guidance with the department.",
-  url: "https://www.education.gov.za/2020Grade12ExaminationGuidelines/tabid/2512/ItemId/22334/Default.aspx",
+  label: "South Africa DBE · Grade 12 subject guidelines, 2021",
+  url: "https://www.education.gov.za/2021Grade12ExamGuidelines.aspx",
+  note: "Choose the subject and language. Compare these examination guidelines with the current CAPS and any later subject circulars.",
 });
 add(["Navodaya Class 9 selection"], {
   kind: "Authority directory",
@@ -1064,9 +1100,16 @@ add(["OIL India recruitment"], {
   url: "https://www.oil-india.com/careeroil",
 });
 add(["OPSC OCS"], {
-  kind: "Authority directory",
-  label: "OPSC · active advertisements",
-  url: "https://opsc.gov.in/advertisement/",
+  kind: "Syllabus",
+  label: "OPSC · Odisha Civil Services 2026 syllabus",
+  url: "https://opsc.gov.in/wp-content/uploads/2026/12/172627_OCS26_Syllabus.pdf",
+  note: "Use the syllabus for the mains essay, general studies and optional papers. Check the advertisement for the preliminary stage.",
+  sections: [
+    {
+      label: "OPSC · Odisha Civil Services 2026 advertisement",
+      url: "https://opsc.gov.in/wp-content/uploads/2026/12/172627_OCS26_Advt.pdf",
+    },
+  ],
 });
 add(["Odisha Judicial Service"], {
   kind: "Exam guide",
@@ -1079,10 +1122,10 @@ add(["Oposiciones"], {
   url: "https://administracion.gob.es/empleopublico/guia-buscador",
 });
 add(["PAES"], {
-  kind: "Authority directory",
-  label: "DEMRE · university admission",
-  note: "Select the regular or winter PAES session and use the Temarios menu for the papers you will take.",
-  url: "https://demre.cl/",
+  kind: "Exam guide",
+  label: "DEMRE · PAES compulsory and elective tests",
+  url: "https://portaldemre.demre.cl/paes/factores-seleccion/pruebas-acceso-paes",
+  note: "Direct access may be restricted. Choose the tests your programme requires. Check the topic list for the correct regular or winter sitting, including whether Mathematics 2 is required.",
 });
 add(["PAU"], {
   kind: "Exam guide",
@@ -1140,9 +1183,16 @@ add(["Panhellenic examinations"], {
   url: "https://www.minedu.gov.gr/site/70350-07-07-26-kathorismos-exetasteas-yles-gia-to-etos-2027-gia-ta-mathemata-pou-exetazontai-panelladika-gia-ten-eisagoge-sten-tritobathmia-ekpaideuse-apophoiton-g-taxes-emeresiou-genikou-lykeiou-kai-g-taxes-esperinou-genikou-lykeiou-2",
 });
 add(["Patent Agent Examination"], {
-  kind: "Authority directory",
-  label: "Indian IP Office · patent agent examination",
-  url: "https://www.ipindia.gov.in/pages/patents/patent-agent/about-homepage",
+  kind: "Exam guide",
+  label: "IP India · Patent Agent Examination 2026 Paper I",
+  url: "https://ipindia.gov.in/storage/manual-content/e6c2086f-3497-4e63-aa33-c7e1765e08ce.pdf",
+  note: "Use this paper for question types and mark allocation. Confirm the current legal provisions and Paper II requirements separately.",
+  sections: [
+    {
+      label: "IP India · examination notices",
+      url: "https://www.ipindia.gov.in/pages/patents/patent-agent/about-homepage",
+    },
+  ],
 });
 add(["Pharmacy professional examination"], {
   kind: "Syllabus",
@@ -1191,11 +1241,17 @@ add(["Qudurat"], {
   units: ["Verbal comprehension and reasoning", "Quantitative comparisons and problem solving"],
   url: "https://media.etec.gov.sa/media/fw4be5em/gat-general-aptitude-test-gattest-taker-s-guide-en.pdf",
 });
-add(["RBI Assistant", "RBI Grade B DSIM"], {
-  kind: "Authority directory",
-  label: "RBI · recruitment opportunities",
-  note: "Match the post and year. For the statistical cadre, check the DSIM paper descriptions separately from the general stream.",
-  url: "https://opportunities.rbi.org.in/",
+add(["RBI Assistant"], {
+  kind: "Exam guide",
+  label: "RBI · Assistant main examination, panel year 2025",
+  url: "https://www.rbi.org.in/scripts/Bs_viewcontent.aspx?Id=5048",
+  note: "Direct access may be restricted. Choose the information handout for the main examination. The preliminary test has a separate format.",
+});
+add(["RBI Grade B DSIM"], {
+  kind: "Exam guide",
+  label: "RBI · Grade B DSIM 2026 Papers II and III (Hindi)",
+  url: "https://rbi.org.in/hindi1/Upload/content/PDFs/02DSIMCadreHindi_15072026.pdf",
+  note: "Direct access may be restricted. Use this handout for the statistical cadre’s second phase. Check Paper I separately.",
 });
 add(["RCF recruitment"], {
   kind: "Authority directory",
@@ -1210,21 +1266,51 @@ add(["REC recruitment"], {
 });
 add(["REET"], {
   kind: "Syllabus",
-  label: "Rajasthan board · REET Level I mathematics",
-  note: "This is one subject. Confirm the other papers and the level required for your appointment.",
-  url: "https://rajeduboard.rajasthan.gov.in/RTET-REET/L1Mathematics.pdf",
+  label: "Rajasthan board · REET Level I child development and pedagogy",
+  url: "https://rajeduboard.rajasthan.gov.in/RTET-REET/L1ChildDevelopmentandPedagogy.pdf",
+  note: "Use all five Level I subject documents for primary teaching. For Level II, start with the separate pedagogy document and check the board for your language and subject options.",
+  sections: [
+    {
+      label: "Level I · first language",
+      url: "https://rajeduboard.rajasthan.gov.in/RTET-REET/L1Language1.pdf",
+    },
+    {
+      label: "Level I · second language",
+      url: "https://rajeduboard.rajasthan.gov.in/RTET-REET/L1Language2.pdf",
+    },
+    {
+      label: "Level I · mathematics",
+      url: "https://rajeduboard.rajasthan.gov.in/RTET-REET/L1Mathematics.pdf",
+    },
+    {
+      label: "Level I · environmental studies",
+      url: "https://rajeduboard.rajasthan.gov.in/RTET-REET/L1EnvironmentStudies.pdf",
+    },
+    {
+      label: "Level II · child development and pedagogy",
+      url: "https://rajeduboard.rajasthan.gov.in/RTET-REET/L2ChildDevelopmentandPedagogy.pdf",
+    },
+  ],
 });
 add(["RITES recruitment"], {
-  kind: "Authority directory",
-  label: "RITES · vacancies",
-  url: "https://rites.com/Career",
+  kind: "Syllabus",
+  label: "RITES · Assistant (HR) written test, April 2026",
+  url: "https://www.rites.com/Upload/Career/Final_Asst_HR_Ad_%281%29_pdf-2026-Apr-10-11-17-29.pdf",
+  note: "Direct access may be restricted. Use the written test syllabus for this vacancy only. Confirm the post and vacancy number for other roles.",
+  sections: [{ label: "RITES · other vacancies", url: "https://rites.com/Career" }],
 });
 add(["RRB ALP"], {
-  kind: "Authority directory",
-  label: "Indian Railways · assistant loco pilot notices · CEN 01/2026",
-  note: "Open the detailed employment notice in your language and check any corrections. Find the ALP notice. Match the trade before preparing the qualifying component of the second computer-based test.",
+  kind: "Syllabus",
+  label: "RRB · Assistant Loco Pilot, CEN 01/2026",
+  url: "https://www.rrbcdg.gov.in/uploads/2026/01-ALP/012026ALP-CEN.pdf",
+  note: "Direct access may be restricted. Check the CBT 1 syllabus, then match your trade to the qualifying section of CBT 2. Confirm any changes on the recruitment board.",
   units: ["Mathematics and reasoning", "Basic science and engineering", "Trade syllabus", "Aptitude test"],
-  url: "https://rrb.indianrailways.gov.in/getdata?cennum=01/2026&loc=bengaluru&category=Notification",
+  sections: [
+    {
+      label: "RRB · notices and corrections",
+      url: "https://rrb.indianrailways.gov.in/getdata?cennum=01/2026&loc=bengaluru&category=Notification",
+    },
+  ],
 });
 add(["RRB JE"], {
   kind: "Authority directory",
@@ -1256,11 +1342,16 @@ add(["RailTel recruitment"], {
   url: "https://www.railtel.in/careers.html",
 });
 add(["Railway Group D"], {
-  kind: "Authority directory",
-  label: "Indian Railways · Level 1 notices · CEN 09/2025",
-  note: "Open the detailed employment notice in your language and check any corrections. Find the Level 1 recruitment notice and its computer-based test section. Check physical efficiency requirements separately.",
-  units: ["Mathematics", "Science", "General intelligence and reasoning", "General awareness"],
-  url: "https://rrb.indianrailways.gov.in/getdata?cennum=09/2025&loc=bengaluru&category=Notification",
+  kind: "Syllabus",
+  label: "RRB · Level 1, CEN 09/2025",
+  url: "https://www.rrbcdg.gov.in/uploads/2025/09-LVL1/092025-CEN.pdf",
+  note: "Direct access may be restricted. Find the computer-based test syllabus in the detailed notice. Check the recruitment board for corrections.",
+  sections: [
+    {
+      label: "Railway recruitment board · notices and corrections",
+      url: "https://rrb.indianrailways.gov.in/getdata?cennum=09/2025&loc=bengaluru&category=Notification",
+    },
+  ],
 });
 add(["Registered Valuer examination"], {
   kind: "Syllabus",
@@ -1414,9 +1505,10 @@ add(["TGAT"], {
   url: "https://www.mytcas.com/blueprint/",
 });
 add(["TGPSC Group I"], {
-  kind: "Authority directory",
-  label: "Telangana PSC · recruitment notices",
-  url: "https://www.tgpsc.gov.in/",
+  kind: "Syllabus",
+  label: "Telangana PSC · Group I, notification 02/2024",
+  url: "https://websitenew.tgpsc.gov.in/preview/RElSRUNUUkVDUlVJVE1FTlROT1RJL05PVElGSUNBVElPTl9OT18wMi0yMDI0X0dyb3VwLUlfU2VydmljZXMgKDEpMjAyNDAyMjAxNDA3MzcucGRmr95v17a0y2d8i13v",
+  note: "Open Annexure II for the screening test and main examination syllabi. Check for later changes to the scheme.",
 });
 add(["TIFR GS"], {
   kind: "Syllabus",
@@ -1442,9 +1534,10 @@ add(["TS LAWCET", "TG PGLCET"], {
   url: "https://lawcetadm.tgche.ac.in/index_LLB.html",
 });
 add(["Tamil Nadu Civil Judge"], {
-  kind: "Exam guide",
-  label: "TNPSC · revised civil judge scheme 2021",
-  url: "https://www.tnpsc.gov.in/static_pdf/Syllabus/1_Scheme_Revised_23122021.pdf",
+  kind: "Syllabus",
+  label: "TNPSC · Civil Judge 2023 examination and syllabus",
+  url: "https://www.tnpsc.gov.in/Document/tamil/12_2023_CJ_ENG.pdf",
+  note: "Match the preliminary and main papers to the syllabus in notification 12/2023. Check the current statutes and any later amendments.",
 });
 add(["Telangana Civil Judge"], {
   kind: "Authority directory",
@@ -1525,9 +1618,16 @@ add(["UPTET"], {
   url: "https://upessc.up.gov.in/",
 });
 add(["Unified National Testing"], {
-  kind: "Authority directory",
-  label: "Kazakhstan · National Testing Center",
-  url: "https://testcenter.kz/?custom_news_section=%F0%9F%8E%93%D1%83%D0%B2%D0%B0%D0%B6%D0%B0%D0%B5%D0%BC%D1%8B%D0%B5-%D0%B0%D0%B1%D0%B8%D1%82%D1%83%D1%80%D0%B8%D0%B5%D0%BD%D1%82%D1%8B-2027&lang=ru",
+  kind: "Syllabus",
+  label: "Kazakhstan NTC · UNT mathematical literacy from 2026",
+  url: "https://new.testcenter.kz/wp-content/uploads/2025/10/08_%D0%9C%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B0%D1%8F-%D0%B3%D1%80%D0%B0%D0%BC%D0%BE%D1%82%D0%BD%D0%BE%D1%81%D1%82%D1%8C.pdf",
+  note: "This specification covers mathematical literacy only. Check the other compulsory tests and your programme’s two profile subjects.",
+  sections: [
+    {
+      label: "NTC · other tests and announcements",
+      url: "https://testcenter.kz/?custom_news_section=%F0%9F%8E%93%D1%83%D0%B2%D0%B0%D0%B6%D0%B0%D0%B5%D0%BC%D1%8B%D0%B5-%D0%B0%D0%B1%D0%B8%D1%82%D1%83%D1%80%D0%B8%D0%B5%D0%BD%D1%82%D1%8B-2027&lang=ru",
+    },
+  ],
 });
 add(["Union Bank of India recruitment"], {
   kind: "Authority directory",
@@ -1581,20 +1681,23 @@ add(["WB TET"], {
   url: "https://wbbpe.wb.gov.in/file/INFORMATION_PART-WISE_MODEL_QUESTIONS_TET-2023_16102023.pdf",
 });
 add(["WBJEE"], {
-  kind: "Authority directory",
-  label: "WBJEEB · WBJEE information bulletins",
-  url: "https://wbjeeb.nic.in/wbjee/",
+  kind: "Syllabus",
+  label: "WBJEEB · WBJEE 2026 syllabus, Appendix 9",
+  url: "https://cdnbbsr.s3waas.gov.in/s3d2a27e83d429f0dcae6b937cf440aeb1/uploads/2026/03/202603101506582412.pdf",
+  note: "See Appendix 9 for mathematics, physics and chemistry. Check the board for changes for the next sitting.",
+  sections: [{ label: "WBJEEB · information bulletins", url: "https://wbjeeb.nic.in/wbjee/" }],
 });
 add(["West Bengal Judicial Service"], {
-  kind: "Exam guide",
-  label: "WBPSC · judicial service examination 2023",
-  url: "https://psc.wb.gov.in/Download?param1=20250813164156_SS_WBJS_2023.pdf&param2=advertisement",
+  kind: "Syllabus",
+  label: "WBPSC · Judicial Service 2024 scheme and syllabus",
+  url: "https://psc.wb.gov.in/Download?param1=20250813164846_SS_WBJS_2024.pdf&param2=advertisement",
+  note: "Direct access may be restricted. Check preliminary subjects and the compulsory and optional final papers for this cycle.",
 });
 add(["ZIMSEC A Level"], {
-  kind: "Exam guide",
-  label: "ZIMSEC · archived November 2024 paper index",
-  note: "Direct access may be restricted. This timetable identifies subject and component codes only. Find the current Advanced Level syllabus for each code and check the current timetable separately.",
-  url: "https://www5.zimsec.co.zw/wp-content/uploads/2024/05/Nov-2024-A-level-final.pdf",
+  kind: "Syllabus",
+  label: "Zimbabwe Ministry of Education · Advanced Level syllabi",
+  url: "https://mopsemashwest.gov.zw/Site/Advanced_Level_Syllabi.html",
+  note: "Direct access may be restricted. Choose your Form 5–6 subject from the Mashonaland West education office directory. Check the edition and component codes with your school.",
 });
 add(["Érettségi"], {
   kind: "Exam guide",

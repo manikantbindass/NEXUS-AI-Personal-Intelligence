@@ -149,8 +149,8 @@ register(
 );
 register(
   ["NISM Series V-A"],
-  "NISM · mutual fund distributors curriculum",
-  "https://certifications.nism.ac.in/NISMAOL/data/curriculum/mfd_curriculum.pdf",
+  "NISM · Series V-A mutual fund distributors test objectives",
+  "https://www.nism.ac.in/test-objectives-mutual-fund-distributors",
 );
 register(
   ["NISM Series VIII"],
@@ -189,14 +189,24 @@ register(
   "https://www.icai.org/post/19126",
 );
 register(
-  ["CMA Foundation", "CMA Intermediate", "CMA Final"],
-  "ICMAI · CMA syllabus 2022 prospectus",
-  "https://cdn.icmai.in/upload/students/Syllabus2022/CMA_Prospectus_Syllabus_2022.pdf",
+  ["CMA Foundation"],
+  "ICMAI · CMA Foundation curriculum, Syllabus 2022",
+  "https://www.icmai.in/ClntStudents/Foundation_Course_Curriculum",
+);
+register(
+  ["CMA Intermediate"],
+  "ICMAI · CMA Intermediate curriculum, Syllabus 2022",
+  "https://icmai.in/ClntStudents/Intermediate_Course_Curriculum",
+);
+register(
+  ["CMA Final"],
+  "ICMAI · CMA Final curriculum, Syllabus 2022",
+  "https://www.icmai.in/ClntStudents/Final_Course_Curriculum",
 );
 register(
   ["Limited Insolvency Examination"],
-  "IBBI · insolvency syllabus effective March 2023",
-  "https://ibbi.gov.in/Syllabus-LIwef31march2023.pdf",
+  "IBBI · Limited Insolvency Examination, phase 9 from 5 May 2025",
+  "https://ibbi.gov.in/Syllabus-LIwef05may2025.pdf",
 );
 register(
   ["BPSC CCE"],
@@ -248,7 +258,7 @@ register(
 register(
   ["MH CET Law 3-year LLB", "MAH LLB CET"],
   "Maharashtra CET Cell · 3-year LLB 2026 brochure",
-  "https://cetcell.mahacet.org/wp-content/uploads/2023/12/CET-IB-3-Years-LLB-_2026.pdf",
+  "https://cet.maharashtra.gov.in/wp-content/uploads/2023/12/CET-IB-3-Years-LLB-_2026.pdf",
 );
 register(["TMUA"], "UAT UK · TMUA specification", "https://esat-tmua.ac.uk/about-the-tests/tmua-test/");
 register(["ESAT"], "UAT UK · ESAT specification", "https://esat-tmua.ac.uk/about-the-tests/esat-test/");
@@ -375,7 +385,7 @@ register(["LNAT"], "LNAT · test format", "https://lnat.ac.uk/what-is-lnat/test-
 register(
   ["SQE1"],
   "SRA · SQE1 specification from September 2026",
-  "https://sqe.sra.org.uk/docs/default-source/pdfs/sqe1-assessment-specification-%28from-1-september-2026%29.pdf",
+  "https://sqe.sra.org.uk/assessments/sqe1-assessments/sqe1-specification",
 );
 register(
   ["USMLE Step 2 CK"],
@@ -567,18 +577,18 @@ register(
 register(["GUJCET"], "GSEB · GUJCET bulletin portal", "https://gujcet.gseb.org/");
 register(
   ["MHT CET"],
-  "Maharashtra CET Cell · MHT CET 2026 brochure",
-  "https://cetcell.mahacet.org/wp-content/uploads/2023/12/MHT-CET-2026-Information-Brochure-Updated-on-10.02.2026.pdf",
+  "Maharashtra CET Cell · MHT CET 2027 syllabus and marking scheme",
+  "https://cet.maharashtra.gov.in/wp-content/uploads/2026/11/Cet_2027_28.pdf",
 );
 register(
   ["MAH MBA CET"],
-  "Maharashtra CET Cell · MBA 2026 brochure",
-  "https://cetcell.mahacet.org/wp-content/uploads/2023/12/MAH-MBA-MMS-CET-2026-Information-Brochure.pdf",
+  "Maharashtra CET Cell · MBA/MMS CET 2027 syllabus and marking scheme",
+  "https://cet.maharashtra.gov.in/wp-content/uploads/2026/11/Cet_2027_28.pdf",
 );
 register(
   ["MH CET Law 5-year LLB"],
   "Maharashtra CET Cell · 5-year LLB 2026 brochure",
-  "https://cetcell.mahacet.org/wp-content/uploads/2023/12/Final_CET-IB-LLB-5-Yrs_2026.pdf",
+  "https://cet.maharashtra.gov.in/wp-content/uploads/2023/12/Final_CET-IB-LLB-5-Yrs_2026.pdf",
 );
 register(
   ["AP EAPCET"],
@@ -598,8 +608,8 @@ register(
 );
 register(
   ["RBI Grade B"],
-  "RBI · Grade B 2025 notice (Hindi)",
-  "https://www.rbi.org.in/hindi1/Upload/content/PDFs/GradeB10092025_AP2.pdf",
+  "RBI · Grade B General 2026 scheme and Phase II syllabus (Hindi)",
+  "https://www.rbi.org.in/hindi1/Upload/content/PDFs/DEPR29042026_HA2.pdf",
 );
 register(
   ["Rajasthan Judicial Service"],
@@ -735,8 +745,8 @@ register(
 );
 register(
   ["Gaokao"],
-  "China · National and provincial examples, 2024",
-  "https://english.www.gov.cn/news/202406/07/content_WS6662aefac6d0868f4e8e7e8f.html",
+  "Ministry of Education · Gaokao 2026 national paper analysis",
+  "https://www.moe.gov.cn/jyb_xwfb/xw_zt/moe_357/2026/2026_zt08/mtbd/202606/t20260610_1440059.html",
 );
 register(
   ["Abitur"],
@@ -750,8 +760,8 @@ register(
 );
 register(
   ["JAIIB"],
-  "IIBF · JAIIB syllabus and regulations",
-  "https://www.iibf.org.in/jaiib-junior-associate-IIBF",
+  "IIBF · JAIIB rules and syllabus 2026",
+  "https://www.iibf.org.in/documents/RulesSyllabus/2026/FlagshipCourses/21%20-%20JAIIB-Final_Exam_24.07.25_Final_23.02.2026.pdf",
 );
 register(
   ["CS Executive", "CS Professional"],

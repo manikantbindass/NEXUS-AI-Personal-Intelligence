@@ -422,7 +422,15 @@
 }
 .eh-references {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.7rem;
+}
+.eh-references .more {
+  white-space: normal;
+  max-width: 100%;
+}
+.eh-references .more svg {
+  flex-shrink: 0;
 }
 .eh-references summary,
 .practice-preview summary {
