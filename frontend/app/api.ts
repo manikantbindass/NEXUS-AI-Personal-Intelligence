@@ -28,7 +28,36 @@ export async function uploadKnowledge(file: File, params: URLSearchParams) {
   window.dispatchEvent(new Event("nexus:tick"));
 }
 
+let rotation: Promise<unknown> | undefined;
+
 export async function request<T = void>(path: string, method = "GET", body?: object): Promise<T> {
+  if (path !== "/auth/password" && path !== "/auth/refresh") return send<T>(path, method, body);
+  const pending = send<T>(path, method, body);
+  rotation = pending;
+  try {
+    return await pending;
+  } finally {
+    if (rotation === pending) rotation = undefined;
+  }
+}
+
+export async function maintenanceTick() {
+  // The next interval will cover a tick skipped during a cookie change.
+  if (rotation) return;
+  try {
+    await send<void>("/maintenance/tick", "POST");
+  } catch (error) {
+    if (!(error instanceof StaleTick)) throw error;
+    // The old cookie can be rejected before the new Set-Cookie reaches this tab.
+    // Check the current session without replaying a background write.
+    await Promise.allSettled([rotation]);
+    await request<Profile>("/profile");
+  }
+}
+
+class StaleTick extends Error {}
+
+async function send<T>(path: string, method: string, body?: object): Promise<T> {
   // A zero-byte POST can lose Content-Length at the hosting proxy. Send
   // empty JSON so sign-out and maintenance pass the API's size guard.
   if (method === "POST" && body === undefined) body = {};
@@ -42,6 +71,7 @@ export async function request<T = void>(path: string, method = "GET", body?: obj
     signal: AbortSignal.timeout(path.startsWith("/github/") || path.startsWith("/google/") || path.startsWith("/rbi/check/") || path === "/career/discover" || path === "/maintenance/tick" ? 150000 : hosted ? 30000 : 15000),
   }).catch(() => { throw new Error(hosted ? "Service unavailable. Check your connection and try again." : "Cannot reach the local API. Check port 8015 and try again."); });
   if (response.status === 402 && !path.startsWith("/billing")) window.location.replace("/membership");
+  if (response.status === 401 && path === "/maintenance/tick") throw new StaleTick();
   if (response.status === 401 && path !== "/auth/login") window.location.replace("/login");
   if (!response.ok) {
     const data = await response.json().catch(() => null);
