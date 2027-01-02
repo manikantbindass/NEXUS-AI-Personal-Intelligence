@@ -57,6 +57,27 @@ test("reviewed sources distinguish syllabus documents, guides and discovery link
   const named = catalogue.filter((e) => !e.template);
   const reviewed = named.filter((e) => reviewedMaterial(e.name));
   expect(reviewed).toHaveLength(311);
+  for (const name of [
+    "Baccalauréat Algeria",
+    "Baccalauréat Morocco",
+    "Baccalauréat Tunisia",
+    "DZI Bulgaria",
+    "Esame di maturità",
+    "Ethiopian university entrance",
+    "IMAT",
+    "Konkur",
+    "PFC recruitment",
+    "REC recruitment",
+    "SPM",
+    "Thanaweya Amma",
+    "ZIMSEC A Level",
+    "Érettségi",
+  ]) {
+    const entry = reviewedMaterial(name);
+    if (name !== "Konkur") expect(entry?.url).toMatch(/^https:\/\//);
+    expect(entry?.note).toBeTruthy();
+    for (const link of entry?.sections ?? []) expect(new URL(link.url).protocol).toBe("https:");
+  }
   expect(named.filter((e) => !guideFor(e) && !reviewedMaterial(e.name))).toEqual([]);
   for (const exam of reviewed) {
     const review = reviewedMaterial(exam.name)!;
@@ -125,7 +146,8 @@ test("show the source scope separately from the editable practice outline", asyn
   await expect(panel.getByText(/Direct access may be restricted/)).toBeVisible();
   await button("All exams").click();
   await open("Konkur");
-  await expect(panel.getByText(/Current official link unverified/)).toBeVisible();
+  await expect(panel).toContainText("Peyk-e Sanjesh 1457");
+  await expect(panel).toContainText("Current official link unverified");
   await expect(panel.locator(".eh-references a")).toHaveCount(0);
   await fits(page);
 });
@@ -289,5 +311,68 @@ test("plan a state exam, record results and reopen its calendar", async ({ page 
   await save.click();
   await expect(page.getByRole("heading", { name: "विश्वविद्यालय प्रवेश परीक्षा" })).toBeVisible();
   await expect(page.getByLabel("My exam").locator("option")).toHaveCount(2);
+  await fits(page);
+});
+
+test("revise a curriculum, change courses and review private learning activity", async ({ page }) => {
+  test.setTimeout(90000);
+  const { email } = await signUp(page);
+  await navigate(page, "Exam Hub");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const open = async (name: string) => {
+    await page.getByLabel("Search exams", { exact: true }).fill(name);
+    await button("Plan " + name).click();
+  };
+  const topics = page.getByLabel("Topics in priority order");
+  await open("CGPSC State Service");
+  await topics.fill("Chhattisgarh geography, Indian polity");
+  await page.getByLabel("Duration").selectOption("7");
+  await button("Save to study calendar").click();
+  await button("Edit curriculum").click();
+  await expect(topics).toHaveValue(/Chhattisgarh geography/);
+  await topics.fill("Raipur history, Rivers");
+  await button("Replace study sessions").click();
+  await expect(topics).toBeVisible();
+  await page.getByLabel(/Confirm replacement/).check();
+  await button("Replace study sessions").click();
+  await page
+    .getByRole("button", { name: /Raipur history/ })
+    .first()
+    .click();
+  const form = page.getByRole("dialog");
+  await form.getByLabel("Questions attempted").fill("10");
+  await form.getByLabel("Correct answers").fill("8");
+  await form.getByLabel("Completed").check();
+  await button("Save study entry").click();
+  await expect(page.getByText("80%", { exact: true })).toBeVisible();
+  await button("Change course").click();
+  await open("UPSC Civil Services");
+  await button("Cancel changes").click();
+  await expect(page.getByLabel("My exam")).toHaveValue("Exam · CGPSC State Service");
+  await button("Change course").click();
+  await open("UPSC Civil Services");
+  await topics.fill("Constitution, Ethics");
+  await page.getByLabel("Duration").selectOption("4");
+  await page.getByLabel(/Confirm replacement/).check();
+  await button("Replace study sessions").click();
+  await expect(page.getByLabel("My exam")).toHaveValue("Exam · UPSC Civil Services");
+  await expect(page.getByLabel("My exam").locator("option")).toHaveCount(2);
+  await page.reload();
+  await expect(page.getByLabel("My exam")).toHaveValue("Exam · UPSC Civil Services");
+  await button("Profile menu").click();
+  await button("My learning profile").click();
+  const profile = page.getByRole("region", { name: "Learning profile" });
+  await expect(profile).toContainText(email);
+  await expect(profile).toContainText("Free account");
+  await expect(profile).toContainText("1 / 1 sessions");
+  await expect(profile).toContainText("80%");
+  await button("Previous week").click();
+  await expect(profile).toContainText("No completed sessions");
+  await button("Next week").click();
+  await page.getByLabel("Contact number").fill("+12025550135");
+  await button("Save contact").click();
+  await expect(profile).toContainText("Contact saved.");
+  await page.reload();
+  await expect(page.getByLabel("Contact number")).toHaveValue("+12025550135");
   await fits(page);
 });

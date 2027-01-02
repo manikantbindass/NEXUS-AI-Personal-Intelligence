@@ -54,6 +54,10 @@ class PasswordChange(Input):
     new_password: Password
 
 
+class Contact(Input):
+    phone: str = Field(pattern=r"^(?:[+][1-9][0-9]{6,14})?$", max_length=16)
+
+
 class ProfileUpdate(Input):
     display_name: Name
     timezone: str = Field(min_length=1, max_length=64)

@@ -51,6 +51,10 @@ After signing in, open [Exam Hub](https://nexus-ai-manikant.vercel.app/#exams) f
 
 For local practice, run the [database upgrade](docs/setup/local-development.md#exam-practice-upgrade) and start both services to use the practice tools locally.
 
+**My learning profile** · Open the profile menu to see your email, contact number, membership, confirmed premium payment count, weekly study chart and course progress. Use the arrows to compare weeks. Update your password in the same section. Your optional contact number is independent of your login methods.
+
+**Changing courses** · Under **Exam Hub → My plans**, choose **Edit curriculum** to revise topics, dates, duration or daily study time. Choose **Change course** to switch from CGPSC to UPSC or another exam. Review the affected sessions before confirming. Completed sessions, recorded scores and booked practice tests stay with their original exam.
+
 **Finding a syllabus** · Open a study track and read the label beside its syllabus. The [January 2027 source review](docs/exam-hub.md#syllabus-source-review) covers 311 tracks. It separates subject syllabi from exam guides and authority directories. If you see **Selection needed**, use the instructions to choose the right board, post, programme or paper.
 
 1. Pick an exam. In **Syllabus**, compare the suggested units with the current notice. Choose topics in the order you want to study them.

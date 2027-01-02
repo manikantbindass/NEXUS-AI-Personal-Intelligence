@@ -6,6 +6,10 @@
 
 The [Exam Hub](../../frontend/app/center/exams) is an authenticated dashboard module at `/#exams`. A typed catalogue and a deterministic client planner prepare a visible draft. No model, publisher fetch, scheduled job or external calendar runs when choosing a track. The user explicitly saves the preview.
 
+The learning profile reads completed study entries from the dashboard. Billing counts accepted subscription payment events in the signed-in account’s audit history. The optional international contact number uses a dedicated encrypted storage record under the existing integration owner policy. Only `GET /v1/profile/contact` returns the saved value and `PUT /v1/profile/contact` updates or clears it. It cannot authorize sign-in or recovery.
+
+A plan revision sends the original subject and a snapshot of up to 14 session IDs, dates, titles, kinds and minutes. The server locks the matching owner rows and validates the snapshot, preserving completed, scored and test entries. The replacement, overlap check and audit events share one transaction. No schema migration is required.
+
 `POST /v1/dashboard/exam-plans` receives an exam name, minutes and 1–14 ordered session drafts. The existing session guard enforces owner access. The API locks the owner's profile for the transaction, checks the start date in that profile's time zone and rejects overlapping study plans for the same exam subject. A scheduled paper may share a plan date. The API commits the study entries and their audit events together. A rejected batch saves no sessions. Existing study editing, dashboard refresh, accuracy summaries and the private calendar share the same rows.
 
 ### Exam practice

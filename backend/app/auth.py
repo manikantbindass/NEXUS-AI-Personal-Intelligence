@@ -17,8 +17,8 @@ from sqlalchemy.dialects.postgresql import insert
 from app import membership
 from app.config import COOKIE, HOSTED, SECURE_COOKIE
 from app.database import DB, audit, set_owner
-from app.models import LoginSession, User, UserProfile
-from app.schemas import Login, PasswordChange, Profile, ProfileUpdate, Register
+from app.models import Integration, LoginSession, User, UserProfile
+from app.schemas import Contact, Login, PasswordChange, Profile, ProfileUpdate, Register
 
 router = APIRouter(prefix="/v1", tags=["Account"])
 hasher = PasswordHasher()
@@ -254,6 +254,43 @@ def refresh(db: DB, active: Active, response: Response) -> Profile:
     result = view(db, locked)
     db.commit()
     return result
+
+
+# A private contact preference, separate from any verified login identity.
+CONTACT = "profile.contact"
+
+
+@router.get("/profile/contact")
+def contact(db: DB, active: Active) -> Contact:
+    phone = db.scalar(
+        select(Integration.credential).where(
+            Integration.owner_id == active.owner_id, Integration.provider == CONTACT
+        )
+    )
+    return Contact(phone=phone or "")
+
+
+@router.put("/profile/contact")
+def update_contact(data: Contact, db: DB, active: Active) -> Contact:
+    owner = active.owner_id
+    if data.phone:
+        db.execute(
+            insert(Integration)
+            .values(owner_id=owner, provider=CONTACT, credential=data.phone)
+            .on_conflict_do_update(
+                index_elements=[Integration.owner_id, Integration.provider],
+                set_={"credential": data.phone},
+            )
+        )
+    else:
+        db.execute(
+            delete(Integration).where(
+                Integration.owner_id == owner, Integration.provider == CONTACT
+            )
+        )
+    audit(db, owner, "profile.contact.updated")
+    db.commit()
+    return data
 
 
 @router.get("/profile")

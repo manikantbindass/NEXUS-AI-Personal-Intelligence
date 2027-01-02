@@ -1,6 +1,7 @@
 "use client";
 
 import { GoogleCalendar, GoogleSettings, Sync } from "./google";
+import Learner from "./learner";
 import { CareerSettings } from "./career/profile";
 import { Mailbox } from "./mail";
 
@@ -272,11 +273,11 @@ export function Settings({ update }: { update: (user: Profile) => Promise<void> 
   return (
     <div className="stack">
       <Title name="Settings" description="Manage your profile, account and workspace." />
-        <a href="/membership" className="outline w-fit">Membership and trial details →</a>
-        <SystemSettings/>
+      <Learner />
+      <Account user={user} update={update} />
+      <SystemSettings />
       <GoogleSettings />
       <CareerSettings />
-      <Account user={user} update={update} />
       <div className="split">
         <Panel title="Workspace preferences" icon={Settings2}>
           <form

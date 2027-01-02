@@ -20,11 +20,11 @@ import {
 } from "lucide-react";
 import { useCenter } from "../data";
 import { Filter } from "../ui";
-import { findExams, authorityOf, stages, regions, type Exam } from "./catalog";
+import { catalogue, findExams, authorityOf, stages, regions, type Exam } from "./catalog";
 import { countries, countryName } from "./countries";
 import { TestList } from "./practice";
 import { LibraryView } from "./syllabus";
-import { MyPlans, Planner, prefix } from "./plan";
+import { MyPlans, Planner, prefix, type Revision } from "./plan";
 
 const icons: Record<string, LucideIcon> = {
   "Civil services": Landmark,
@@ -83,6 +83,7 @@ export default function ExamHub() {
   ].sort();
   const [view, setView] = useState<View>(subjects.length ? "plans" : "explore");
   const [selected, select] = useState<Exam | null>(null);
+  const [revision, revise] = useState<Revision | null>(null);
   const [chosen, choose] = useState("");
   const [field, setField] = useState("");
   const [stage, setStage] = useState("");
@@ -98,6 +99,9 @@ export default function ExamHub() {
   );
   const named = results.filter((e) => !e.template).length;
   function open(next: View, exam: Exam | null = null) {
+    if (next !== "plans" && next !== "tests" && next !== "build" && revision?.keepTopics)
+      revise({ ...revision, keepTopics: false });
+    if (next === "plans" || next === "tests") revise(null);
     select(exam);
     setView(next);
     setNotice("");
@@ -158,6 +162,20 @@ export default function ExamHub() {
           Custom exam
         </button>
       </div>
+      {revision && (
+        <section className="box eh-line">
+          <p>
+            <strong>Updating {revision.subject.slice(prefix.length)}</strong> · {revision.slots.length}{" "}
+            unfinished sessions.{" "}
+            {view === "build"
+              ? "Edit the topics, dates and study time below."
+              : "Choose a new course or create a custom exam."}
+          </p>
+          <button className="outline" onClick={() => open("plans")}>
+            Cancel changes
+          </button>
+        </section>
+      )}
       {notice && (
         <p role="status" className="eh-success">
           {notice}
@@ -331,15 +349,26 @@ export default function ExamHub() {
       {view === "build" && (
         <Planner
           key={selected?.name ?? "custom"}
+          revision={revision}
+          changeCourse={() => {
+            reset();
+            if (revision) revise({ ...revision, keepTopics: false });
+            open("explore");
+          }}
           exam={selected}
           scope={scope}
           showTests={() => open("tests")}
           initialName={
-            selected?.template && selected.country
-              ? countryName(selected.country) + " · " + selected.name
-              : (selected?.name ?? search.trim().slice(0, 72))
+            revision?.keepTopics
+              ? revision.subject.slice(prefix.length)
+              : selected?.template && selected.country
+                ? countryName(selected.country) + " · " + selected.name
+                : (selected?.name ?? search.trim().slice(0, 72))
           }
-          back={() => open(selected?.personal ? "library" : "explore")}
+          back={() => {
+            if (revision) revise({ ...revision, keepTopics: false });
+            open(selected?.personal ? "library" : "explore");
+          }}
           saved={(name) => {
             choose(name);
             open("plans");
@@ -348,7 +377,24 @@ export default function ExamHub() {
         />
       )}
       {view === "plans" && (
-        <MyPlans subjects={subjects} chosen={chosen} choose={choose} explore={() => open("explore")} />
+        <MyPlans
+          revise={(draft) => {
+            reset();
+            choose(draft.subject);
+            const name = draft.subject.slice(prefix.length);
+            const course = catalogue.find((e) => !e.template && e.name === name);
+            revise(draft.slots.length ? draft : null);
+            if (draft.keepTopics) {
+              setScope(course?.country ?? "IN");
+              if (!course) setSearch(name);
+              open("build", course ?? null);
+            } else open("explore");
+          }}
+          subjects={subjects}
+          chosen={chosen}
+          choose={choose}
+          explore={() => open("explore")}
+        />
       )}
     </div>
   );

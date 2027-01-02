@@ -204,6 +204,8 @@ def test_checkout_and_signed_callbacks(
     assert send() == 204
     assert c.get("/v1/profile").status_code == 200
     assert other.get("/v1/billing").json()["paid_until"] is None
+    assert c.get("/v1/billing").json()["payments"] == 1
+    assert other.get("/v1/billing").json()["payments"] == 0
     if months != 12:
         payment.update(id="pay_renewal", amount=regular)
         event["event"] = "subscription.charged"
@@ -214,6 +216,7 @@ def test_checkout_and_signed_callbacks(
                 auth, "now", lambda: datetime.fromtimestamp(details["start_at"], tz=UTC)
             )
             assert send() == 204
+        assert c.get("/v1/billing").json()["payments"] == 2
     assert other.post("/v1/billing/cancel", json={}).status_code == 409
     assert c.post("/v1/billing/cancel", json={}).status_code == 204
     assert c.get("/v1/billing").json()["renewing"] is False

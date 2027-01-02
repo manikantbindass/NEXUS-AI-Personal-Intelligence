@@ -22,7 +22,10 @@ function schedule(start: string, length: number, topics: string[]) {
   });
 }
 
+export type Revision = { subject: string; slots: Entry[]; keepTopics: boolean };
 type PlanProps = {
+  revision: Revision | null;
+  changeCourse: () => void;
   showTests: () => void;
   exam: Exam | null;
   scope: string;
@@ -30,15 +33,40 @@ type PlanProps = {
   back: () => void;
   saved: (name: string) => void;
 };
-export function Planner({ exam, scope, initialName, back, saved, showTests }: PlanProps) {
+export function Planner({
+  revision,
+  changeCourse,
+  exam,
+  scope,
+  initialName,
+  back,
+  saved,
+  showTests,
+}: PlanProps) {
   const [view, setView] = useState("Syllabus");
   const { data, user, busy, run, go } = useCenter();
   const [name, setName] = useState(initialName);
-  const [topics, setTopics] = useState(exam?.topics.join(", ") ?? "");
-  const [start, setStart] = useState(data.today);
+  const prior = revision?.slots[0];
+  const original = revision?.keepTopics
+    ? revision.slots.filter((s) => s.kind === "Topic" || s.kind === "Study").map((s) => s.title)
+    : [];
+  const [topics, setTopics] = useState(
+    original.length ? original.join(", ") : (exam?.topics.join(", ") ?? ""),
+  );
+  const [start, setStart] = useState(prior && prior.day > data.today ? prior.day : data.today);
   const count = exam?.topics.length ?? 0;
-  const [length, setLength] = useState(count > 8 ? 14 : count > 5 ? 10 : 7);
-  const [minutes, setMinutes] = useState(45);
+  const [length, setLength] = useState(
+    revision?.keepTopics
+      ? Math.max(3, revision.slots.length, Math.min(14, original.length + 2))
+      : count > 8
+        ? 14
+        : count > 5
+          ? 10
+          : 7,
+  );
+  const [minutes, setMinutes] = useState(
+    prior && prior.minutes >= 5 && prior.minutes <= 240 ? prior.minutes : 45,
+  );
   const [failed, setFailed] = useState(false);
   const examName = name.trim().replace(/\s+/g, " ");
   const list = [
@@ -54,12 +82,19 @@ export function Planner({ exam, scope, initialName, back, saved, showTests }: Pl
   const preview = schedule(validDate ? start : "", length, list);
   const subject = prefix + examName;
   const overlap = data.study.some(
-    (s) => !s.test_time && s.subject === subject && preview.some((p) => p.day === s.day),
+    (s) =>
+      !revision?.slots.some((old) => old.id === s.id) &&
+      !s.test_time &&
+      s.subject === subject &&
+      preview.some((p) => p.day === s.day),
   );
   const problem = !validDate
     ? "Choose today or a later start date."
     : list.length > limit
-      ? "Choose up to " + limit + " topics or extend the plan. Two days are reserved for practice and review."
+      ? "Choose up to " +
+        limit +
+        (limit === 1 ? " topic" : " topics") +
+        " or extend the plan. Two days are reserved for practice and review."
       : list.some((t) => t.length > 120)
         ? "Keep each topic within 120 characters."
         : overlap
@@ -70,7 +105,26 @@ export function Planner({ exam, scope, initialName, back, saved, showTests }: Pl
     event.preventDefault();
     if (!allowed || busy) return;
     setFailed(false);
-    if (await run("/dashboard/exam-plans", "POST", { exam: examName, minutes, sessions: preview }))
+    const replacement = revision
+      ? {
+          subject: revision.subject,
+          slots: revision.slots.map(({ id, title, minutes, kind, day }) => ({
+            id,
+            title,
+            minutes,
+            kind,
+            day,
+          })),
+        }
+      : undefined;
+    if (
+      await run("/dashboard/exam-plans", "POST", {
+        exam: examName,
+        minutes,
+        sessions: preview,
+        revision: replacement,
+      })
+    )
       saved(subject);
     else setFailed(true);
   }
@@ -86,6 +140,9 @@ export function Planner({ exam, scope, initialName, back, saved, showTests }: Pl
       <div className="eh-line">
         <button className="more" onClick={back}>
           <ArrowLeft size={16} /> {exam?.personal ? "My syllabi" : "All exams"}
+        </button>
+        <button className="outline" onClick={changeCourse}>
+          Change course
         </button>
         {specialist && (
           <button className="outline" onClick={() => go(specialist)}>
@@ -190,7 +247,7 @@ export function Planner({ exam, scope, initialName, back, saved, showTests }: Pl
                   <label>
                     Duration
                     <select value={length} onChange={(e) => setLength(Number(e.target.value))}>
-                      {[3, 7, 10, 14].map((n) => (
+                      {Array.from({ length: 12 }, (_, i) => i + 3).map((n) => (
                         <option key={n} value={n}>
                           {n} days
                         </option>
@@ -200,11 +257,13 @@ export function Planner({ exam, scope, initialName, back, saved, showTests }: Pl
                   <label>
                     Daily time
                     <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
-                      {[15, 30, 45, 60, 90, 120, 180, 240].map((n) => (
-                        <option key={n} value={n}>
-                          {n} min
-                        </option>
-                      ))}
+                      {[...new Set([15, 30, 45, 60, 90, 120, 180, 240, minutes])]
+                        .sort((a, b) => a - b)
+                        .map((n) => (
+                          <option key={n} value={n}>
+                            {n} min
+                          </option>
+                        ))}
                     </select>
                   </label>
                 </div>
@@ -234,6 +293,31 @@ export function Planner({ exam, scope, initialName, back, saved, showTests }: Pl
                   ))}
                 </ol>
               )}
+              {revision && (
+                <div className="eh-alert">
+                  <strong>
+                    Replace {revision.slots.length} unfinished sessions from{" "}
+                    {revision.subject.slice(prefix.length)}
+                  </strong>
+                  <details>
+                    <summary>Review sessions to replace</summary>
+                    {revision.slots.map((s) => (
+                      <p key={s.id}>
+                        {pretty(s.day)} · {s.title}
+                      </p>
+                    ))}
+                  </details>
+                  <label>
+                    <input
+                      type="checkbox"
+                      required
+                      key={JSON.stringify([examName, topics, start, length, minutes])}
+                    />{" "}
+                    Confirm replacement of these sessions
+                  </label>
+                  <p>Completed work, scored entries, scheduled tests and personal syllabi stay in place.</p>
+                </div>
+              )}
               {failed && (
                 <p role="alert" className="eh-alert">
                   Could not confirm the save. Check My plans before trying again.
@@ -241,7 +325,7 @@ export function Planner({ exam, scope, initialName, back, saved, showTests }: Pl
               )}
               <button disabled={!allowed || busy} type="submit" className="primary">
                 <CalendarPlus size={17} />
-                {busy ? "Saving…" : "Save to study calendar"}
+                {busy ? "Saving…" : revision ? "Replace study sessions" : "Save to study calendar"}
               </button>
               <small>
                 {user.role !== "owner"
@@ -261,14 +345,17 @@ export function MyPlans({
   chosen,
   choose,
   explore,
+  revise,
 }: {
+  revise: (revision: Revision) => void;
   subjects: string[];
   chosen: string;
   choose: (name: string) => void;
   explore: () => void;
 }) {
   const { data, user, edit } = useCenter();
-  const current = subjects.includes(chosen) ? chosen : subjects[0];
+  const latest = data.study.find((s) => s.subject.startsWith(prefix) && !s.completed && !s.test_time);
+  const current = subjects.includes(chosen) ? chosen : (latest?.subject ?? subjects[0]);
   if (!current)
     return (
       <section className="box eh-blank">
@@ -280,6 +367,7 @@ export function MyPlans({
       </section>
     );
   const sessions = data.study.filter((s) => s.subject === current).sort((a, b) => a.day.localeCompare(b.day));
+  const editable = sessions.filter((s) => !s.completed && !s.test_time && !s.questions).slice(0, 14);
   const done = sessions.filter((s) => s.completed);
   const total = (key: "correct" | "questions" | "minutes") => done.reduce((n, s) => n + s[key], 0);
   const attempts = total("questions");
@@ -302,6 +390,25 @@ export function MyPlans({
         <More tab="calendar" text="Open calendar" />
       </div>
       <h2>{current.slice(prefix.length)}</h2>
+      <div className="eh-line">
+        <button
+          className="outline"
+          onClick={() => revise({ subject: current, slots: editable, keepTopics: false })}
+        >
+          Change course
+        </button>
+        <button
+          className="outline"
+          onClick={() => revise({ subject: current, slots: editable, keepTopics: true })}
+        >
+          Edit curriculum
+        </button>
+      </div>
+      <small>
+        {editable.length
+          ? "Review and replace up to 14 unfinished sessions at a time. Completed sessions and tests stay here."
+          : "Start a new study block without changing your history."}
+      </small>
       <div className="eh-stats">
         <span>
           <b>
