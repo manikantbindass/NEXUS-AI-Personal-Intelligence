@@ -17,7 +17,7 @@ import {
   Sun,
   X,
 } from "lucide-react";
-import { request, type Profile } from "./api";
+import { maintenanceTick, request, type Profile } from "./api";
 import Brand from "./brand";
 import {
   Context,
@@ -81,7 +81,7 @@ export default function Dashboard({ initial }: { initial: Profile }) {
     const tick=async()=>{
       if (checking||document.hidden)return;
       checking=true;
-      try{await request("/maintenance/tick","POST");}
+      try { await maintenanceTick(); }
       catch{setError("Background check delayed. Open Workflows to check the last run.");}
       finally{checking=false;}
     };

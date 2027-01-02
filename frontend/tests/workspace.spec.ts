@@ -49,3 +49,38 @@ test("account, durable tasks, approval and logout", async ({ page }) => {
   await expect(page.getByText(/· approved/)).toBeVisible();
   expect(await page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test("a stale background response cannot interrupt password rotation or hide expiry", async ({ page }) => {
+  test.setTimeout(60000);
+  await page.route("**/v1/dashboard", async (route) => {
+    const response = await route.fetch();
+    const data = await response.json();
+    data.system.serverless = true;
+    await route.fulfill({response,json:data});
+  });
+  let release!: () => void;
+  const rotated = new Promise<void>((resolve) => { release = resolve; });
+  let ticks = 0;
+  await page.route("**/v1/maintenance/tick", async (route) => {
+    ticks++;
+    await rotated;
+    await route.fulfill({status:401,json:{detail:"Expired session"}});
+  });
+  const {password} = await signUp(page);
+  await navigate(page,"Settings");
+  await page.evaluate(()=>window.dispatchEvent(new Event("nexus:tick")));
+  await expect.poll(()=>ticks).toBe(1);
+  await page.getByLabel("Current password").fill(password);
+  await page.getByLabel("New password").fill(password+"new");
+  await page.getByRole("button",{name:"Update password"}).click();
+  await expect(page.getByText(/Password changed. Other sessions signed out/)).toBeVisible();
+  const checked=page.waitForResponse(r=>r.url().endsWith("/v1/profile")&&r.status()===200);
+  release();
+  await checked;
+  await expect(page).toHaveURL(/#settings$/);
+  await expect(page.getByText(/Password changed. Other sessions signed out/)).toBeVisible();
+  expect(ticks).toBe(1);
+  await page.context().clearCookies();
+  await page.evaluate(()=>window.dispatchEvent(new Event("nexus:tick")));
+  await expect(page).toHaveURL(/\/login$/);
+});
