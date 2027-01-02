@@ -72,16 +72,16 @@ The [reviewed sources](../frontend/app/center/exams/reviewed.ts) cover 311 track
 
 | Label | Tracks | How to use it |
 | --- | ---: | --- |
-| Syllabus | 67 | Read the specified subject requirements, prescribed books or syllabus index. Check coverage in the label. |
-| Exam guide | 90 | Check the scheme, example paper, admission bulletin or examination rules. |
-| Authority directory | 112 | Locate the latest official notice for the correct intake or recruitment number. |
+| Syllabus | 71 | Read the specified subject requirements, prescribed books or syllabus index. Check coverage in the label. |
+| Exam guide | 89 | Check the scheme, example paper, admission bulletin or examination rules. |
+| Authority directory | 109 | Locate the latest official notice for the correct intake or recruitment number. |
 | Selection needed | 42 | Choose a board, subject, role or institution before selecting a document. |
 
-**Konkur 1406** · Search for Konkur or کنکور. The [ministry announcement](https://telegram.me/s/msrt_iri?before=46599) identifies the Sanjesh textbook list. The publisher returned HTTP 403 during review. The app includes a Persian search phrase in case the download is restricted. Verify each book’s code, edition and exclusions against the published list for your group.
+**Konkur 1406** · Search for Konkur or کنکور. The [ministry announcement](https://t.me/s/msrt_iri/46597) identifies the Sanjesh textbook list. The publisher returned HTTP 403 during review. The app includes a Persian search phrase in case the download is restricted. Verify each book’s code, edition and exclusions against the published list for your group.
 
-**Scope of the refresh** · The January follow-up changes 41 exam references and 25 employer routes. Examples include Odisha Civil Services 2026, REET Level I subjects, the 2026 revision of Nepal’s bachelor entrance syllabus and the Bulgarian general education exam programmes. Use the separate notice for a different discipline or stage. The Gaokao analysis describes national papers. Province-specific choices still apply.
+**Scope of the refresh** · The January follow-up changes 53 exam references and 25 employer routes. Examples include the Maharashtra CET Cell’s 2027 technical exam syllabi, Zimbabwe’s Advanced Level subject directory, Odisha Civil Services 2026, REET Level I subjects, the 2026 revision of Nepal’s bachelor entrance syllabus and the Bulgarian general education exam programmes. Use the separate notice for a different discipline or stage. The Gaokao analysis describes national papers. Province-specific choices still apply.
 
-**Remaining limits** · Some boards have no single published syllabus for all candidates. Earlier material remains where a newer applicable document could not be established, including the Algerian and Tunisian subject programmes, the Zimbabwe A Level paper index and the REC recruitment example. Some indexed documents restrict direct access. Checking the link in Exam Hub cannot establish availability on the publisher’s site or confirm that a later notice has not superseded it.
+**Remaining limits** · Some boards have no single published syllabus for all candidates. Earlier material remains where a newer applicable document could not be established, including the Algerian and Tunisian subject programmes and the REC recruitment example. Some indexed documents restrict direct access. Checking the link in Exam Hub cannot establish availability on the publisher’s site or confirm that a later notice has not superseded it.
 
 The [original reference list](../frontend/app/center/exams/references.ts), reviewed sources and [GATE section links](../frontend/app/center/exams/guides.ts) are maintained by hand. When revising a source, verify the publisher, edition and scope, check access and update the label and guidance together. Personal and regional templates do not inherit a named exam’s references. The editable practice topics are independent of the linked documents.
 

@@ -728,8 +728,14 @@ add(["KCSE"], {
 add(["KEAM"], {
   kind: "Authority directory",
   label: "Kerala CEE · KEAM 2027 documents",
-  note: "Open the current prospectus and syllabus annexures for your entrance paper. Check the course before selecting subjects.",
+  note: "Open the current prospectus and syllabus annexures for your entrance paper. Use the previous syllabus only for comparison.",
   url: "https://cee.kerala.gov.in/KEAM/",
+  sections: [
+    {
+      label: "KEAM 2026 · Annexure I entrance syllabi",
+      url: "https://cee.kerala.gov.in/keam2026/pdf/Prospectus.pdf",
+    },
+  ],
 });
 add(["KPSC KAS"], {
   kind: "Authority directory",
@@ -769,6 +775,12 @@ add(["Konkur"], {
   units: [
     "Choose mathematics and technical sciences, experimental sciences, humanities, arts or foreign languages.",
     "Check the standard editions first · Grade 10 (1403), Grade 11 (1404) and Grade 12 (1405). Follow the edition listed for your specific book.",
+  ],
+  sections: [
+    {
+      label: "Ministry of Science · Konkur 1406 announcement (Telegram)",
+      url: "https://t.me/s/msrt_iri/46597",
+    },
   ],
 });
 add(["LEK"], {
@@ -813,9 +825,11 @@ add(["Lok Sewa"], {
   url: "https://www.psc.gov.np/category/course",
 });
 add(["MAHA TET"], {
-  kind: "Authority directory",
-  label: "Maharashtra TET · exam portal",
-  url: "https://mahatet.in/",
+  kind: "Syllabus",
+  label: "Maharashtra TET · Paper I and II syllabus (Marathi)",
+  url: "https://mahatet.in/Main/DownloadMedia?fileName=MAHATET_Syllabus.pdf&folderName=ImportantDocuments",
+  note: "Choose the paper for your teaching level and check the language and subject options against your current notification.",
+  sections: [{ label: "Maharashtra TET · session updates", url: "https://mahatet.in/" }],
 });
 add(["MCCQE"], {
   kind: "Syllabus",
@@ -1286,11 +1300,17 @@ add(["RITES recruitment"], {
   sections: [{ label: "RITES · other vacancies", url: "https://rites.com/Career" }],
 });
 add(["RRB ALP"], {
-  kind: "Authority directory",
-  label: "Indian Railways · assistant loco pilot notices · CEN 01/2026",
-  note: "Open the detailed employment notice in your language and check any corrections. Find the ALP notice. Match the trade before preparing the qualifying component of the second computer-based test.",
+  kind: "Syllabus",
+  label: "RRB · Assistant Loco Pilot, CEN 01/2026",
+  url: "https://www.rrbcdg.gov.in/uploads/2026/01-ALP/012026ALP-CEN.pdf",
+  note: "Direct access may be restricted. Check the CBT 1 syllabus, then match your trade to the qualifying section of CBT 2. Confirm any changes on the recruitment board.",
   units: ["Mathematics and reasoning", "Basic science and engineering", "Trade syllabus", "Aptitude test"],
-  url: "https://rrb.indianrailways.gov.in/getdata?cennum=01/2026&loc=bengaluru&category=Notification",
+  sections: [
+    {
+      label: "RRB · notices and corrections",
+      url: "https://rrb.indianrailways.gov.in/getdata?cennum=01/2026&loc=bengaluru&category=Notification",
+    },
+  ],
 });
 add(["RRB JE"], {
   kind: "Authority directory",
@@ -1661,9 +1681,11 @@ add(["WB TET"], {
   url: "https://wbbpe.wb.gov.in/file/INFORMATION_PART-WISE_MODEL_QUESTIONS_TET-2023_16102023.pdf",
 });
 add(["WBJEE"], {
-  kind: "Authority directory",
-  label: "WBJEEB · WBJEE information bulletins",
-  url: "https://wbjeeb.nic.in/wbjee/",
+  kind: "Syllabus",
+  label: "WBJEEB · WBJEE 2026 syllabus, Appendix 9",
+  url: "https://cdnbbsr.s3waas.gov.in/s3d2a27e83d429f0dcae6b937cf440aeb1/uploads/2026/03/202603101506582412.pdf",
+  note: "See Appendix 9 for mathematics, physics and chemistry. Check the board for changes for the next sitting.",
+  sections: [{ label: "WBJEEB · information bulletins", url: "https://wbjeeb.nic.in/wbjee/" }],
 });
 add(["West Bengal Judicial Service"], {
   kind: "Syllabus",
@@ -1672,10 +1694,10 @@ add(["West Bengal Judicial Service"], {
   note: "Direct access may be restricted. Check preliminary subjects and the compulsory and optional final papers for this cycle.",
 });
 add(["ZIMSEC A Level"], {
-  kind: "Exam guide",
-  label: "ZIMSEC · archived November 2024 paper index",
-  note: "Direct access may be restricted. This timetable identifies subject and component codes only. Find the current Advanced Level syllabus for each code and check the current timetable separately.",
-  url: "https://www5.zimsec.co.zw/wp-content/uploads/2024/05/Nov-2024-A-level-final.pdf",
+  kind: "Syllabus",
+  label: "Zimbabwe Ministry of Education · Advanced Level syllabi",
+  url: "https://mopsemashwest.gov.zw/Site/Advanced_Level_Syllabi.html",
+  note: "Direct access may be restricted. Choose your Form 5–6 subject from the Mashonaland West education office directory. Check the edition and component codes with your school.",
 });
 add(["Érettségi"], {
   kind: "Exam guide",

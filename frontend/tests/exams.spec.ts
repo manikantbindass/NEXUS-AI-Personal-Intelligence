@@ -137,6 +137,11 @@ test("show the source scope separately from the editable practice outline", asyn
     await button("Plan " + name).click();
   };
   const panel = page.locator(".eh-syllabus");
+  await open("REET");
+  await panel.locator("summary").click();
+  await expect(panel.locator("details a")).toHaveCount(5);
+  await fits(page);
+  await button("All exams").click();
   await open("NEST");
   await expect(panel.locator(".eh-badge")).toHaveText("Syllabus");
   await expect(panel.getByRole("link", { name: /NEST/ })).toHaveAttribute("href", /NEST2027_Syllabus/);

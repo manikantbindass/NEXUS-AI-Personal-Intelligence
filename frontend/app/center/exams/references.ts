@@ -149,8 +149,8 @@ register(
 );
 register(
   ["NISM Series V-A"],
-  "NISM · mutual fund distributors curriculum",
-  "https://certifications.nism.ac.in/NISMAOL/data/curriculum/mfd_curriculum.pdf",
+  "NISM · Series V-A mutual fund distributors test objectives",
+  "https://www.nism.ac.in/test-objectives-mutual-fund-distributors",
 );
 register(
   ["NISM Series VIII"],
@@ -258,7 +258,7 @@ register(
 register(
   ["MH CET Law 3-year LLB", "MAH LLB CET"],
   "Maharashtra CET Cell · 3-year LLB 2026 brochure",
-  "https://cetcell.mahacet.org/wp-content/uploads/2023/12/CET-IB-3-Years-LLB-_2026.pdf",
+  "https://cet.maharashtra.gov.in/wp-content/uploads/2023/12/CET-IB-3-Years-LLB-_2026.pdf",
 );
 register(["TMUA"], "UAT UK · TMUA specification", "https://esat-tmua.ac.uk/about-the-tests/tmua-test/");
 register(["ESAT"], "UAT UK · ESAT specification", "https://esat-tmua.ac.uk/about-the-tests/esat-test/");
@@ -385,7 +385,7 @@ register(["LNAT"], "LNAT · test format", "https://lnat.ac.uk/what-is-lnat/test-
 register(
   ["SQE1"],
   "SRA · SQE1 specification from September 2026",
-  "https://sqe.sra.org.uk/docs/default-source/pdfs/sqe1-assessment-specification-%28from-1-september-2026%29.pdf",
+  "https://sqe.sra.org.uk/assessments/sqe1-assessments/sqe1-specification",
 );
 register(
   ["USMLE Step 2 CK"],
@@ -577,18 +577,18 @@ register(
 register(["GUJCET"], "GSEB · GUJCET bulletin portal", "https://gujcet.gseb.org/");
 register(
   ["MHT CET"],
-  "Maharashtra CET Cell · MHT CET 2026 brochure",
-  "https://cetcell.mahacet.org/wp-content/uploads/2023/12/MHT-CET-2026-Information-Brochure-Updated-on-10.02.2026.pdf",
+  "Maharashtra CET Cell · MHT CET 2027 syllabus and marking scheme",
+  "https://cet.maharashtra.gov.in/wp-content/uploads/2026/11/Cet_2027_28.pdf",
 );
 register(
   ["MAH MBA CET"],
-  "Maharashtra CET Cell · MBA 2026 brochure",
-  "https://cetcell.mahacet.org/wp-content/uploads/2023/12/MAH-MBA-MMS-CET-2026-Information-Brochure.pdf",
+  "Maharashtra CET Cell · MBA/MMS CET 2027 syllabus and marking scheme",
+  "https://cet.maharashtra.gov.in/wp-content/uploads/2026/11/Cet_2027_28.pdf",
 );
 register(
   ["MH CET Law 5-year LLB"],
   "Maharashtra CET Cell · 5-year LLB 2026 brochure",
-  "https://cetcell.mahacet.org/wp-content/uploads/2023/12/Final_CET-IB-LLB-5-Yrs_2026.pdf",
+  "https://cet.maharashtra.gov.in/wp-content/uploads/2023/12/Final_CET-IB-LLB-5-Yrs_2026.pdf",
 );
 register(
   ["AP EAPCET"],
