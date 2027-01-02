@@ -55,7 +55,7 @@ For local practice, run the [database upgrade](docs/setup/local-development.md#e
 
 **Changing courses** · Under **Exam Hub → My plans**, choose **Edit curriculum** to revise topics, dates, duration or daily study time. Choose **Change course** to switch from CGPSC to UPSC or another exam. Review the affected sessions before confirming. Completed sessions, recorded scores and booked practice tests stay with their original exam.
 
-**Finding a syllabus** · Open a study track and read the label beside its syllabus. The [January 2027 source review](docs/exam-hub.md#syllabus-source-review) covers 311 tracks. It separates subject syllabi from exam guides and authority directories. If you see **Selection needed**, use the instructions to choose the right board, post, programme or paper.
+**Finding a syllabus** · All 580 named tracks have a starting link. Search for **Konkur** or **کنکور** to find the 1406 textbook list and edition guidance. For a PSU route, choose your paper from the GATE 2027 syllabus directory and check recruitment eligibility separately. The [January 2027 source review](docs/exam-hub.md#syllabus-source-review) explains which links lead to syllabi, exam guides or directories and where you need to select a subject, post or intake.
 
 1. Pick an exam. In **Syllabus**, compare the suggested units with the current notice. Choose topics in the order you want to study them.
 2. Open **Roadmap** to split each day between recall, practice and corrections. Adjust the plan and save it to your private calendar.

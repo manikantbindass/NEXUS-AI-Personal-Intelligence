@@ -74,26 +74,32 @@ test("reviewed sources distinguish syllabus documents, guides and discovery link
     "Érettségi",
   ]) {
     const entry = reviewedMaterial(name);
-    if (name !== "Konkur") expect(entry?.url).toMatch(/^https:\/\//);
+    expect(entry?.url).toMatch(/^https:\/\//);
     expect(entry?.note).toBeTruthy();
     for (const link of entry?.sections ?? []) expect(new URL(link.url).protocol).toBe("https:");
   }
-  expect(named.filter((e) => !guideFor(e) && !reviewedMaterial(e.name))).toEqual([]);
+  expect(named).toHaveLength(580);
+  for (const exam of named) {
+    const guide = guideFor(exam)!;
+    for (const link of [guide, ...(guide.sections ?? [])]) {
+      const url = new URL(link.url);
+      expect(url.protocol).toBe("https:");
+      expect(url.username + url.password + url.port).toBe("");
+    }
+    if (exam.name.endsWith("· GATE route")) {
+      expect(guide.url).toBe("https://gate2027.iitm.ac.in/exam_papers_and_syllabus");
+      expect(guide.sections?.[0].url).toBe("https://gate2027.iitm.ac.in/opportunities");
+    }
+  }
+  expect(findExams("کنکور", "", "", "", "IR").map((e) => e.name)).toContain("Konkur");
+  expect(reviewedMaterial("REET")?.sections).toHaveLength(5);
+  expect(reviewedMaterial("OPSC OCS")?.url).toContain("OCS26_Syllabus.pdf");
   for (const exam of reviewed) {
     const review = reviewedMaterial(exam.name)!;
     const guide = guideFor(exam);
     expect(review.label.trim()).toBeTruthy();
-    if (review.url) {
-      const url = new URL(review.url);
-      expect(url.protocol).toBe("https:");
-      expect(url.username + url.password + url.port).toBe("");
-      expect(guide?.url).toBe(review.url);
-      expect(guide?.label).toBe(review.label);
-    } else {
-      expect(review.kind).toBe("Selection needed");
-      expect(review.note?.trim()).toBeTruthy();
-      expect(guide).toBeUndefined();
-    }
+    expect(guide?.url).toBe(review.url);
+    expect(guide?.label).toBe(review.label);
     expect(guideFor({ ...exam, personal: true })).toBeUndefined();
     expect(guideFor({ ...exam, template: true })).toBeUndefined();
   }
@@ -146,9 +152,12 @@ test("show the source scope separately from the editable practice outline", asyn
   await expect(panel.getByText(/Direct access may be restricted/)).toBeVisible();
   await button("All exams").click();
   await open("Konkur");
-  await expect(panel).toContainText("Peyk-e Sanjesh 1457");
-  await expect(panel).toContainText("Current official link unverified");
-  await expect(panel.locator(".eh-references a")).toHaveCount(0);
+  await expect(panel).toContainText("Direct access may be restricted");
+  await expect(panel).toContainText("Grade 12 (1405)");
+  await expect(panel.getByRole("link", { name: /Sanjesh · Konkur 1406/ })).toHaveAttribute(
+    "href",
+    /^https:\/\/www\.sanjesh\.org\/_sanjesh\/documents\/[^/]+14061406\.pdf$/,
+  );
   await fits(page);
 });
 

@@ -82,7 +82,13 @@ export function Syllabus({
           <LinkOut url={guide.url}>{guide.label}</LinkOut>
           {guide.sections && (
             <details>
-              <summary>{review ? "Related subject syllabi" : "GATE 2027 · related syllabus links"}</summary>
+              <summary>
+                {review
+                  ? "Related exam documents"
+                  : exam.name.endsWith("· GATE route")
+                    ? "Employer history"
+                    : "GATE 2027 · related syllabus links"}
+              </summary>
               <ul>
                 {guide.sections.map((ref) => (
                   <li key={ref.url}>

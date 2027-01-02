@@ -66,20 +66,22 @@ The same selection produces a repeatable paper. A scheduled test stores its own 
 
 ### Syllabus source review
 
-As of January 2027, the 580 named tracks include 554 with an exam, institution or authority link, 25 historical GATE employer links and one with instructions only. Some links cover just one subject or a previous cycle. Match the document to your year, stage and paper, then check for corrections before you build a study plan.
+All 580 named tracks have an HTTPS starting link as of January 2027. A link may cover one subject, an earlier sitting or a publisher directory. Check the subject code, exam year and any corrections before planning. The 25 employer routes now open the GATE 2027 syllabus directory first. Employer history is a separate reference.
 
-The [reviewed sources](../frontend/app/center/exams/reviewed.ts) cover 294 previously unlinked tracks and 17 previously flagged references.
+The [reviewed sources](../frontend/app/center/exams/reviewed.ts) cover 311 tracks. Other tracks use the original reference list or GATE paper guides.
 
-| What the student sees | Previously unlinked | Flagged | How to use it |
-| --- | ---: | ---: | --- |
-| Syllabus | 49 | 5 | Read the specified syllabus, subject requirements or syllabus index. Check the scope in the label. |
-| Exam guide | 80 | 3 | Check the scheme, example paper, admission bulletin or examination rules. |
-| Authority directory | 121 | 9 | Locate the latest official notice for the correct intake or recruitment number. |
-| Selection needed | 44 | 0 | Choose a board, subject, role or institution. 43 have a starting link. Konkur has instructions only. |
+| Label | Tracks | How to use it |
+| --- | ---: | --- |
+| Syllabus | 67 | Read the specified subject requirements, prescribed books or syllabus index. Check coverage in the label. |
+| Exam guide | 90 | Check the scheme, example paper, admission bulletin or examination rules. |
+| Authority directory | 112 | Locate the latest official notice for the correct intake or recruitment number. |
+| Selection needed | 42 | Choose a board, subject, role or institution before selecting a document. |
 
-**Access limits** · The 17 flagged references now have publisher destinations. Direct checks failed for CSS Pakistan and Saber 11, though indexed copies of both official PDFs could be read. The app warns when access may be restricted and includes subject summaries for both. A successful page load alone cannot establish that a publication is the latest complete syllabus.
+**Konkur 1406** · Search for Konkur or کنکور. The [ministry announcement](https://telegram.me/s/msrt_iri?before=46599) identifies the Sanjesh textbook list. The publisher returned HTTP 403 during review. The app includes a Persian search phrase in case the download is restricted. Verify each book’s code, edition and exclusions against the published list for your group.
 
-**Follow-up on the last 14 tracks** · Algeria, Tunisia and Bulgaria include subject-specific curricula from earlier editions. The IMAT record directs students to the 2026–27 ministerial decree and labels the earlier annex separately. Morocco and PFC have authority directories. Italy, Ethiopia, REC, SPM, Egypt, Zimbabwe and Hungary have subject lists, selection rules, example material or exam guidance. Direct access to several indexed documents was restricted during review. These references cannot establish a complete current syllabus. The indexed Iranian bulletin returned 404 on direct access, so Konkur includes its issue number and textbook selection steps instead of a broken link.
+**Scope of the refresh** · The January follow-up changes 41 exam references and 25 employer routes. Examples include Odisha Civil Services 2026, REET Level I subjects, the 2026 revision of Nepal’s bachelor entrance syllabus and the Bulgarian general education exam programmes. Use the separate notice for a different discipline or stage. The Gaokao analysis describes national papers. Province-specific choices still apply.
+
+**Remaining limits** · Some boards have no single published syllabus for all candidates. Earlier material remains where a newer applicable document could not be established, including the Algerian and Tunisian subject programmes, the Zimbabwe A Level paper index and the REC recruitment example. Some indexed documents restrict direct access. Checking the link in Exam Hub cannot establish availability on the publisher’s site or confirm that a later notice has not superseded it.
 
 The [original reference list](../frontend/app/center/exams/references.ts), reviewed sources and [GATE section links](../frontend/app/center/exams/guides.ts) are maintained by hand. When revising a source, verify the publisher, edition and scope, check access and update the label and guidance together. Personal and regional templates do not inherit a named exam’s references. The editable practice topics are independent of the linked documents.
 

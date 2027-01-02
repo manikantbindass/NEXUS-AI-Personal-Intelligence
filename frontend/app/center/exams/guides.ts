@@ -57,7 +57,7 @@ const guides: Record<string, Summary> = {
     ],
   },
   Gaokao: {
-    note: "Chinese, maths and a foreign language form the common core. The other subjects vary by province. Confirm your province, cohort and target programme before building your plan.",
+    note: "The linked national paper analysis is an example. Chinese, maths and a foreign language form the common core. The other subjects vary by province. Confirm your province, cohort and target programme before building your plan.",
     units: [
       "Chinese · Close reading and essay practice",
       "Mathematics · Functions, geometry and probability practice",
@@ -198,9 +198,12 @@ export function guideFor(exam: Exam): Guide | undefined {
   if (exam.personal || exam.template) return undefined;
   if (exam.name.endsWith("· GATE route"))
     return {
-      label: "IIT Madras · historical GATE users",
-      url: "https://gate2027.iitm.ac.in/opportunities",
-      note: "Employer history only. Check the current recruitment notice for the accepted discipline, score year and eligibility. Open the relevant GATE paper for its syllabus.",
+      label: "IIT Madras · GATE 2027 paper syllabi",
+      url: gateDirectory,
+      note: "Choose your GATE paper for the syllabus. Past use of GATE scores does not establish current hiring. Check the employer’s notice for eligible disciplines and score years.",
+      sections: [
+        { label: "IIT Madras · historical GATE users", url: "https://gate2027.iitm.ac.in/opportunities" },
+      ],
     };
   if (exam.institution === "GATE" || exam.name === "GATE") return gateGuide(exam.name);
   const review = reviewedMaterial(exam.name);

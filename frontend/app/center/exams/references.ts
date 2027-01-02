@@ -189,14 +189,24 @@ register(
   "https://www.icai.org/post/19126",
 );
 register(
-  ["CMA Foundation", "CMA Intermediate", "CMA Final"],
-  "ICMAI · CMA syllabus 2022 prospectus",
-  "https://cdn.icmai.in/upload/students/Syllabus2022/CMA_Prospectus_Syllabus_2022.pdf",
+  ["CMA Foundation"],
+  "ICMAI · CMA Foundation curriculum, Syllabus 2022",
+  "https://www.icmai.in/ClntStudents/Foundation_Course_Curriculum",
+);
+register(
+  ["CMA Intermediate"],
+  "ICMAI · CMA Intermediate curriculum, Syllabus 2022",
+  "https://icmai.in/ClntStudents/Intermediate_Course_Curriculum",
+);
+register(
+  ["CMA Final"],
+  "ICMAI · CMA Final curriculum, Syllabus 2022",
+  "https://www.icmai.in/ClntStudents/Final_Course_Curriculum",
 );
 register(
   ["Limited Insolvency Examination"],
-  "IBBI · insolvency syllabus effective March 2023",
-  "https://ibbi.gov.in/Syllabus-LIwef31march2023.pdf",
+  "IBBI · Limited Insolvency Examination, phase 9 from 5 May 2025",
+  "https://ibbi.gov.in/Syllabus-LIwef05may2025.pdf",
 );
 register(
   ["BPSC CCE"],
@@ -598,8 +608,8 @@ register(
 );
 register(
   ["RBI Grade B"],
-  "RBI · Grade B 2025 notice (Hindi)",
-  "https://www.rbi.org.in/hindi1/Upload/content/PDFs/GradeB10092025_AP2.pdf",
+  "RBI · Grade B General 2026 scheme and Phase II syllabus (Hindi)",
+  "https://www.rbi.org.in/hindi1/Upload/content/PDFs/DEPR29042026_HA2.pdf",
 );
 register(
   ["Rajasthan Judicial Service"],
@@ -735,8 +745,8 @@ register(
 );
 register(
   ["Gaokao"],
-  "China · National and provincial examples, 2024",
-  "https://english.www.gov.cn/news/202406/07/content_WS6662aefac6d0868f4e8e7e8f.html",
+  "Ministry of Education · Gaokao 2026 national paper analysis",
+  "https://www.moe.gov.cn/jyb_xwfb/xw_zt/moe_357/2026/2026_zt08/mtbd/202606/t20260610_1440059.html",
 );
 register(
   ["Abitur"],
@@ -750,8 +760,8 @@ register(
 );
 register(
   ["JAIIB"],
-  "IIBF · JAIIB syllabus and regulations",
-  "https://www.iibf.org.in/jaiib-junior-associate-IIBF",
+  "IIBF · JAIIB rules and syllabus 2026",
+  "https://www.iibf.org.in/documents/RulesSyllabus/2026/FlagshipCourses/21%20-%20JAIIB-Final_Exam_24.07.25_Final_23.02.2026.pdf",
 );
 register(
   ["CS Executive", "CS Professional"],
