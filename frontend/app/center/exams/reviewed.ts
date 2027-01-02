@@ -177,19 +177,30 @@ add(["Bacalaureat Moldova"], {
   url: "https://www.ance.gov.md/sites/default/files/ordinul_mec_2051_din_08.10.2026_orar_examene_sesiunea_27.pdf",
 });
 add(["Baccalauréat Algeria"], {
-  kind: "Selection needed",
-  label: "Algerian education ministry · examination notices",
-  note: "Check the ONEC Bac timetable and ministry programme for your stream. Match each written subject to its coefficient before allocating study time.",
+  kind: "Syllabus",
+  label: "Education ministry · archived 3AS mathematics programme",
+  note: "Direct access may be restricted. Use the maths, technical maths or experimental sciences column for your stream. Check the current annual progression with your school.",
+  url: "https://education.gov.dz/wp-content/uploads/2015/04/Maths-M-T.M-S-.pdf",
+  units: ["Final-year mathematics", "Statistics and probability"],
+  sections: [
+    {
+      label: "Ministry · philosophy for experimental sciences and mathematics",
+      url: "https://education.gov.dz/wp-content/uploads/2015/04/3-AS-M-SE-philo.pdf",
+    },
+  ],
 });
 add(["Baccalauréat Morocco"], {
-  kind: "Selection needed",
-  label: "Moroccan education ministry · examination notices",
-  note: "Find the ministry’s reference framework (cadre de référence) by series and subject. Distinguish the regional examination from the national examination.",
+  kind: "Authority directory",
+  label: "Education ministry · examination circulars",
+  note: "Direct access may be restricted. Look for the cadre de référence for your series. The ministry menu also lists Sujets des examens certificatifs. Distinguish regional papers from the national exam.",
+  url: "https://pw.men.gov.ma/index.php/fr/notes",
 });
 add(["Baccalauréat Tunisia"], {
-  kind: "Selection needed",
-  label: "Tunisian education portal",
-  note: "Choose the section and session in the ministry’s Bac materials. Check the written and practical requirements for each subject.",
+  kind: "Syllabus",
+  label: "Edunet · archived secondary life and earth sciences programme",
+  note: "Direct access may be restricted. Find the fourth-year programme for your section. Compare the 2009 programme with the current ministry adjustments before planning.",
+  url: "https://www.edunet.tn/ressources/pedagogie/programmes/sciences/sciences%20de%20la%20vie%20et%20de%20la%20terre/program_svt2009.pdf",
+  units: ["Experimental sciences section", "Mathematics section", "Letters section"],
 });
 add(["Balmer Lawrie recruitment"], {
   kind: "Authority directory",
@@ -387,9 +398,21 @@ add(["DSSSB"], {
   url: "https://dsssb.delhi.gov.in/doit/tab-content/indicative-syllabus",
 });
 add(["DZI Bulgaria"], {
-  kind: "Selection needed",
-  label: "Bulgarian education ministry · subject exam materials",
-  note: "Find Държавни зрелостни изпити, select the subject and profile, and compare the assessment programme with the ministry’s example tasks.",
+  kind: "Syllabus",
+  label: "Education ministry · 2021 Bulgarian language and literature profile",
+  note: "Direct access may be restricted. This is the additional examination for the profiled course. Check the current requirements for your graduation year and preparation level.",
+  url: "https://www.mon.bg/nfs/2021/09/bel_pp_16092021.pdf",
+  sections: [
+    {
+      label: "Ministry · history and civilisations, general preparation",
+      url: "https://www.mon.bg/nfs/2021/09/istoria_oop_16092021.pdf",
+    },
+    { label: "Ministry · visual arts profile", url: "https://www.mon.bg/nfs/2021/09/izizk_pp_16092021.pdf" },
+    {
+      label: "Ministry · entrepreneurship profile",
+      url: "https://www.mon.bg/nfs/2021/09/predpriemachestvo_pp_16092021.pdf",
+    },
+  ],
 });
 add(["Delhi Higher Judicial Service"], {
   kind: "Exam guide",
@@ -437,14 +460,21 @@ add(["English Olympiad"], {
   url: "https://sofworld.org/sof-international-english-olympiad-syllabus",
 });
 add(["Esame di maturità"], {
-  kind: "Selection needed",
-  label: "Italian education ministry · upper secondary final examination",
-  note: "Look for the Maturità notice for your school pathway. Check the first written paper, the pathway-specific second paper and the oral examination.",
+  kind: "Exam guide",
+  label: "MIM · Liceo scientifico LI02, 2025–26",
+  note: "For the LI02 pathway, compare the written subjects below with your own school code and the ministry’s annual subject list.",
+  url: "https://visualizzamaterieesame.static.istruzione.it/pdf/LI02.pdf",
+  units: ["First written paper · Italian language and literature", "Second written paper · mathematics"],
 });
 add(["Ethiopian university entrance"], {
-  kind: "Selection needed",
-  label: "Ethiopian Educational Assessment and Examinations Service",
-  note: "Locate the Grade 12 examination notice for your stream and cohort. Verify each registered paper against the current national curriculum.",
+  kind: "Exam guide",
+  label: "Ministry of Education · grades 11–12 curriculum framework",
+  note: "Use table 3 to identify the stream subjects. The framework covers school courses. Check the entrance examination notice separately.",
+  url: "https://moe.gov.et/resources/files/20/download",
+  units: [
+    "Natural sciences · biology, chemistry, physics and technical drawing",
+    "Social sciences · geography, history and economics",
+  ],
 });
 add(["Exames Finais Nacionais"], {
   kind: "Exam guide",
@@ -565,9 +595,16 @@ add(["IFSCA Grade A"], {
   url: "https://ifsca.gov.in/Document/Career/vacancy-notification-for-recruitment-of-assistant-manager-officer-grade-a-in-ifsca-202428032024113404.pdf",
 });
 add(["IMAT"], {
-  kind: "Selection needed",
-  label: "MUR · English-language medical admissions 2026–27",
-  note: "Find ministerial decree 1005 of 6 August 2026 and its annexes for English-language admissions in 2026–27. Check later amendments before selecting topics.",
+  kind: "Syllabus",
+  label: "MUR · 2026–27 English medical admissions, decree 1005",
+  note: "Direct access may be restricted. Look for Allegato A dated 6 August 2026. The ministry index lists this annex, but its full text could not be checked. The earlier annex is provided for comparison only.",
+  url: "https://www.mur.gov.it/it/atti-e-normativa/decreto-ministeriale-n-1005-del-06-08-2026",
+  sections: [
+    {
+      label: "MUR · earlier 2025 syllabus, Annex A",
+      url: "https://www.mur.gov.it/sites/default/files/2025-08/Decreto%20ministeriale%20n.%20599%20del%2007-08-2025%20-%20Allegato%20A.pdf",
+    },
+  ],
 });
 add(["IMU CET"], {
   kind: "Exam guide",
@@ -713,8 +750,12 @@ add(["Karnataka Civil Judge"], {
 });
 add(["Konkur"], {
   kind: "Selection needed",
-  label: "Sanjesh · national entrance examination notices",
-  note: "Select your examination group in the Sanjesh national entrance handbook. Identify the prescribed textbooks, editions and subject weights for the correct sitting.",
+  label: "Sanjesh · Peyk-e Sanjesh 1457, page 6",
+  note: "The 1405 bulletin lists prescribed books by group, grade, textbook code and print year. Its indexed copy is no longer available at the original address. Find issue 1457 on the Sanjesh portal and check the current year’s revisions.",
+  units: [
+    "Mathematics and technical sciences · match each mathematics volume to its grade",
+    "Confirm prescribed editions and exclusions before choosing exercises",
+  ],
 });
 add(["LEK"], {
   kind: "Syllabus",
@@ -1050,9 +1091,10 @@ add(["PAU"], {
   url: "https://www.educacionfpydeportes.gob.es/dam/jcr%3Ab39994b2-7842-4fd6-9754-4c7590551f18/rd-acceso-admision-universidad-b.pdf",
 });
 add(["PFC recruitment"], {
-  kind: "Selection needed",
-  label: "Power Finance Corporation · careers",
-  note: "Find the PFC advertisement number and post code. Check whether the selection method includes a written test and which professional discipline applies.",
+  kind: "Authority directory",
+  label: "Power Finance Corporation · jobs on offer",
+  note: "Identify the advertisement and post code. Check for cancellations and the selection stages listed for your engineering or non-technical role.",
+  url: "https://www.pfcindia.co.in/en/data/careers/jobs-on-offer",
 });
 add(["PFRDA Grade A"], {
   kind: "Exam guide",
@@ -1161,9 +1203,10 @@ add(["RCF recruitment"], {
   url: "https://rcfltd.com/hrrecruitment/recruitment-1",
 });
 add(["REC recruitment"], {
-  kind: "Selection needed",
-  label: "REC · careers",
-  note: "Match the REC vacancy and discipline to the detailed advertisement. Confirm the selection stages before preparing for a written paper.",
+  kind: "Exam guide",
+  label: "REC · archived advertisement 02/2024",
+  note: "Direct access may be restricted. See Selection Process for the written test or interview provisions. Confirm the discipline and selection method for your specific vacancy.",
+  url: "https://recindia.nic.in/uploads/files/co-hr-Detailed-Advertisement-02-2024.pdf",
 });
 add(["REET"], {
   kind: "Syllabus",
@@ -1264,9 +1307,11 @@ add(["SJVN recruitment"], {
   url: "https://www.sjvn.nic.in/en/current-job",
 });
 add(["SPM"], {
-  kind: "Selection needed",
-  label: "Malaysia · examinations syndicate",
-  note: "Match the registered subject and paper codes in the Lembaga Peperiksaan timetable to the assessment format and KSSM curriculum for that subject.",
+  kind: "Exam guide",
+  label: "Malaysian education ministry · 2025 assessment guide",
+  note: "Direct access may be restricted. See Pentaksiran Pusat Sijil Pelajaran Malaysia for assessment components. Use the KSSM curriculum and assessment format for each subject code.",
+  url: "https://moe.gov.my/storage/files/shares/pekeliling_dan_garis_panduan/Panduan%20Pengurusan%20PBS%20Edisi%201%20Tahun%202025.pdf",
+  units: ["Oral assessment", "Written assessment and presentations", "Coursework, projects and modules"],
 });
 add(["SSC MTS"], {
   kind: "Exam guide",
@@ -1407,9 +1452,11 @@ add(["Telangana Civil Judge"], {
   url: "https://tshc.gov.in/",
 });
 add(["Thanaweya Amma"], {
-  kind: "Selection needed",
-  label: "Egyptian education ministry · examination resources",
-  note: "Use the education ministry’s Grade 12 model papers for your stream. Check the applicable system and language before selecting subjects.",
+  kind: "Exam guide",
+  label: "Egyptian education ministry · applied maths model paper 5",
+  note: "Direct access may be restricted. English-language applied mathematics example. Choose your stream and check the current exam specifications before using this paper.",
+  url: "https://ellibrary.moe.gov.eg/sec3guideforms/publish5/Applid_Math_EN_Model_5.pdf",
+  units: ["Forces and moments", "Applied mechanics"],
 });
 add(["Toelatingsexamen arts"], {
   kind: "Authority directory",
@@ -1544,12 +1591,14 @@ add(["West Bengal Judicial Service"], {
   url: "https://psc.wb.gov.in/Download?param1=20250813164156_SS_WBJS_2023.pdf&param2=advertisement",
 });
 add(["ZIMSEC A Level"], {
-  kind: "Selection needed",
-  label: "ZIMSEC · examination administration",
-  note: "Select Advanced Level and match the examination year and subject code.",
+  kind: "Exam guide",
+  label: "ZIMSEC · archived November 2024 paper index",
+  note: "Direct access may be restricted. This timetable identifies subject and component codes only. Find the current Advanced Level syllabus for each code and check the current timetable separately.",
+  url: "https://www5.zimsec.co.zw/wp-content/uploads/2024/05/Nov-2024-A-level-final.pdf",
 });
 add(["Érettségi"], {
-  kind: "Selection needed",
-  label: "Hungary · school leaving examinations",
-  note: "Find the subject under Érettségi on the Oktatási Hivatal portal. Choose középszint or emelt szint and check the written and oral requirements.",
+  kind: "Exam guide",
+  label: "Hungarian legislation register · exam regulation 100/1997",
+  note: "Direct access may be restricted. Use the regulation to check the examination framework. Look up the subject requirements for középszint or emelt szint at Oktatási Hivatal.",
+  url: "https://njt.jog.gov.hu/jogszabaly/1997-100-20-22",
 });

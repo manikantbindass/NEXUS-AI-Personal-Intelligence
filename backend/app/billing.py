@@ -13,11 +13,12 @@ from uuid import UUID
 import httpx
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel
+from sqlalchemy import func, select
 
 from app import auth
 from app.database import DB, audit, set_owner
 from app.membership import Membership, Plan, read
-from app.models import Integration
+from app.models import AuditLog, Integration
 from app.schemas import Input
 
 router = APIRouter(tags=["Membership"])
@@ -35,6 +36,7 @@ class Selection(Input):
 
 
 class Status(BaseModel):
+    payments: int = 0
     member: bool
     checkout: bool
     trial_end: datetime | None = None
@@ -105,6 +107,18 @@ def status(db: DB, active: auth.Active) -> Status:
         return Status(member=False, checkout=False)
     state = entry[1]
     return Status(
+        payments=db.scalar(
+            select(func.count(AuditLog.id)).where(
+                AuditLog.owner_id == active.owner_id,
+                AuditLog.event.in_(
+                    (
+                        "billing.subscription.authenticated",
+                        "billing.subscription.charged",
+                    )
+                ),
+            )
+        )
+        or 0,
         member=True,
         checkout=configured(),
         trial_end=state.trial_end,

@@ -106,7 +106,18 @@ class ExamSession(Input):
     kind: Literal["Topic", "Study", "Revision", "Mock"]
 
 
+class PreviousSlot(ExamSession):
+    id: UUID
+    minutes: int = Field(ge=0, le=1440)
+
+
+class PlanRevision(Input):
+    subject: Name
+    slots: list[PreviousSlot] = Field(min_length=1, max_length=14)
+
+
 class ExamPlan(Input):
+    revision: PlanRevision | None = None
     exam: Annotated[str, Field(min_length=1, max_length=72)]
     minutes: int = Field(strict=True, ge=5, le=240)
     sessions: list[ExamSession] = Field(min_length=1, max_length=14)
@@ -409,11 +420,45 @@ def create_exam_plan(plan: ExamPlan, db: DB, active: Active) -> list[StudyEntry]
     if plan.sessions[0].day < now().astimezone(ZoneInfo(zone)).date():
         raise HTTPException(422, "Choose today or a future start date.")
     subject = "Exam · " + plan.exam
+    replaced: list[StudyEntry] = []
+    if plan.revision:
+        previous = plan.revision
+        expected = {slot.id: slot for slot in previous.slots}
+        if not previous.subject.startswith("Exam · ") or len(expected) != len(
+            previous.slots
+        ):
+            raise HTTPException(422, "Select distinct study sessions in one exam.")
+        replaced = list(
+            db.scalars(
+                select(StudyEntry)
+                .where(
+                    StudyEntry.owner_id == owner,
+                    StudyEntry.subject == previous.subject,
+                    StudyEntry.id.in_(expected.keys()),
+                    StudyEntry.exam_paper.is_(None),
+                )
+                .order_by(StudyEntry.id)
+                .with_for_update()
+            )
+        )
+        if len(replaced) != len(expected):
+            raise missing()
+        for old in replaced:
+            slot = expected[old.id]
+            if (
+                old.completed
+                or old.questions
+                or old.test_time is not None
+                or (old.day, old.title, old.kind, old.minutes)
+                != (slot.day, slot.title, slot.kind, slot.minutes)
+            ):
+                raise HTTPException(409, "The original plan changed. Reopen My plans.")
     conflict = db.scalar(
         select(StudyEntry.id)
         .where(
             StudyEntry.owner_id == owner,
             StudyEntry.subject == subject,
+            StudyEntry.id.not_in([old.id for old in replaced]),
             StudyEntry.test_time.is_(None),
             StudyEntry.day.in_([slot.day for slot in plan.sessions]),
         )
@@ -433,6 +478,9 @@ def create_exam_plan(plan: ExamPlan, db: DB, active: Active) -> list[StudyEntry]
         )
         for slot in plan.sessions
     ]
+    for old in replaced:
+        audit(db, owner, "study_entries.replaced", old.id)
+        db.delete(old)
     db.add_all(entries)
     db.flush()
     for entry in entries:

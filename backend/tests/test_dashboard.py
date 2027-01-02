@@ -165,6 +165,60 @@ def test_exam_plan_is_atomic_private_and_editable() -> None:
     assert {r["id"] for r in rows} <= audited
 
 
+def test_revise_plan_checks_snapshot_owner_scores_and_conflicts() -> None:
+    a, b = browser(), browser()
+    register(a)
+    register(b)
+    path = ROOT + "/exam-plans"
+    day = "2099-02-15"
+    slot = {"day": day, "title": "Polity", "kind": "Topic"}
+    plan: dict[str, Any] = {"exam": "CGPSC", "minutes": 30, "sessions": [slot]}
+    item = a.post(path, json=plan).json()[0]
+    revision = {
+        "subject": item["subject"],
+        "slots": [{**slot, "id": item["id"], "minutes": 30}],
+    }
+    updated = {**plan, "exam": "UPSC", "revision": revision}
+    assert b.post(path, json=updated).status_code == 404
+    assert (
+        a.post(
+            path,
+            json={**updated, "revision": {**revision, "slots": revision["slots"] * 2}},
+        ).status_code
+        == 422
+    )
+    assert a.post(path, json={**plan, "exam": "UPSC"}).status_code == 201
+    assert a.post(path, json=updated).status_code == 409
+    edit = ROOT + "/study/" + item["id"]
+    payload = {**slot, "minutes": 30, "subject": item["subject"]}
+    updated["sessions"] = [{**slot, "day": "2099-02-16"}]
+    for delta in ({"minutes": 50}, {"questions": 1}):
+        assert a.put(edit, json={**payload, **delta}).status_code == 200
+        assert a.post(path, json=updated).status_code == 409
+    assert a.put(edit, json=payload).status_code == 200
+    assert a.post(path, json=updated).status_code == 201
+    assert a.post(path, json=updated).status_code == 404
+    rows = a.get(ROOT).json()["study"]
+    assert len(rows) == 2 and all(r["subject"] == "Exam · UPSC" for r in rows)
+    assert b.get(ROOT).json()["study"] == []
+
+
+def test_private_contact_is_optional_and_not_a_login_identifier() -> None:
+    a, b = browser(), browser()
+    path = "/v1/profile/contact"
+    assert a.get(path).status_code == 401
+    register(a)
+    register(b)
+    assert a.put(path, json={"phone": "123"}).status_code == 422
+    for number in ("+12025550135", "+12025550136", ""):
+        assert a.put(path, json={"phone": number}).status_code == 200
+        assert a.get(path).json() == {"phone": number}
+        assert b.get(path).json() == {"phone": ""}
+        assert "phone" not in a.get("/v1/profile").json()
+        if number:
+            assert number not in a.get(ROOT + "/audit").text
+
+
 def test_exam_destination_and_private_syllabus() -> None:
     a, b = browser(), browser()
     register(a)

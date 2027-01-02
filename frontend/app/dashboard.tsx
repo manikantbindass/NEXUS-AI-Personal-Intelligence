@@ -476,7 +476,11 @@ export default function Dashboard({ initial }: { initial: Profile }) {
                 <div className="popover">
                   <strong>{user.display_name}</strong>
                   <p>{user.email}</p>
-                  <button onClick={() => go("settings")}>Account settings</button>
+                  <button onClick={() => go("settings")}>My learning profile</button>
+                  <button onClick={() => {
+                    go("settings");
+                    requestAnimationFrame(() => document.querySelector<HTMLInputElement>('input[name="display_name"]')?.focus());
+                  }}>Account settings</button>
                   <button onClick={logout}>
                     <LogOut size={15} />
                     Sign out

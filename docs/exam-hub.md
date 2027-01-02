@@ -66,20 +66,20 @@ The same selection produces a repeatable paper. A scheduled test stores its own 
 
 ### Syllabus source review
 
-As of January 2027, the 580 named tracks include 541 with an exam, institution or authority link, 25 historical GATE employer links and 14 with instructions only. Some links cover just one subject or a previous cycle. Match the document to your year, stage and paper, then check for corrections before you build a study plan.
+As of January 2027, the 580 named tracks include 554 with an exam, institution or authority link, 25 historical GATE employer links and one with instructions only. Some links cover just one subject or a previous cycle. Match the document to your year, stage and paper, then check for corrections before you build a study plan.
 
 The [reviewed sources](../frontend/app/center/exams/reviewed.ts) cover 294 previously unlinked tracks and 17 previously flagged references.
 
 | What the student sees | Previously unlinked | Flagged | How to use it |
 | --- | ---: | ---: | --- |
-| Syllabus | 45 | 5 | Read the specified syllabus, subject requirements or syllabus index. Check the scope in the label. |
-| Exam guide | 73 | 3 | Check the scheme, example paper, admission bulletin or examination rules. |
-| Authority directory | 119 | 9 | Locate the latest official notice for the correct intake or recruitment number. |
-| Selection needed | 57 | 0 | Choose a board, subject, role or institution. 43 have a starting link and 14 have search instructions only. |
+| Syllabus | 49 | 5 | Read the specified syllabus, subject requirements or syllabus index. Check the scope in the label. |
+| Exam guide | 80 | 3 | Check the scheme, example paper, admission bulletin or examination rules. |
+| Authority directory | 121 | 9 | Locate the latest official notice for the correct intake or recruitment number. |
+| Selection needed | 44 | 0 | Choose a board, subject, role or institution. 43 have a starting link. Konkur has instructions only. |
 
 **Access limits** · The 17 flagged references now have publisher destinations. Direct checks failed for CSS Pakistan and Saber 11, though indexed copies of both official PDFs could be read. The app warns when access may be restricted and includes subject summaries for both. A successful page load alone cannot establish that a publication is the latest complete syllabus.
 
-**No confirmed link** · Baccalauréat Algeria, Morocco and Tunisia, DZI Bulgaria, Esame di maturità, Ethiopian university entrance, IMAT, Konkur, PFC and REC recruitment, SPM, Thanaweya Amma, ZIMSEC A Level and Érettségi. Use the named authority and instructions shown for each track.
+**Follow-up on the last 14 tracks** · Algeria, Tunisia and Bulgaria include subject-specific curricula from earlier editions. The IMAT record directs students to the 2026–27 ministerial decree and labels the earlier annex separately. Morocco and PFC have authority directories. Italy, Ethiopia, REC, SPM, Egypt, Zimbabwe and Hungary have subject lists, selection rules, example material or exam guidance. Direct access to several indexed documents was restricted during review. These references cannot establish a complete current syllabus. The indexed Iranian bulletin returned 404 on direct access, so Konkur includes its issue number and textbook selection steps instead of a broken link.
 
 The [original reference list](../frontend/app/center/exams/references.ts), reviewed sources and [GATE section links](../frontend/app/center/exams/guides.ts) are maintained by hand. When revising a source, verify the publisher, edition and scope, check access and update the label and guidance together. Personal and regional templates do not inherit a named exam’s references. The editable practice topics are independent of the linked documents.
 
@@ -101,6 +101,14 @@ The [original reference list](../frontend/app/center/exams/references.ts), revie
 Use **Practice tests**, **My plans** or **Calendar** to reopen the paper. Scheduling uses your profile time zone. The time is a reminder in the private calendar. Practice is available from the scheduled day onward. Two tests cannot have the same start time on the same date. The timer is advisory. Exiting loses unsent answers and flags. Submit once to save your answers and score.
 
 Each exact objective answer earns one point. Multiple selections require the full set. Skips count as misses and carry no penalty. Compare written answers with the reference yourself. Written-only attempts add study time without affecting objective accuracy. Review the missed topics, then schedule a new attempt if needed. **Remove test** asks for confirmation before removing the paper and answers together.
+
+## Changing courses and reviewing progress
+
+Open **My plans** and pick an exam. **Edit curriculum** loads the pending topics into the planner. **Change course** opens the catalogue with filters cleared. Select a different exam, adjust the schedule, expand **Review sessions to replace** and confirm the replacement. **Cancel changes** leaves the original calendar untouched. Use **Explore** outside the change flow to add a second course independently.
+
+A revision covers the first 14 unfinished, unscored study sessions at most. Completed and scored entries, saved syllabi and practice tests are excluded. If the remaining plan has more sessions, review another block separately. Conflicts and stale edits reject the entire replacement. Reopen **My plans** to reload the current sessions.
+
+In **My learning profile**, the daily chart covers seven study dates in your account time zone. Minutes come from completed entries. Accuracy divides total correct answers by total attempted questions, and remains blank without scores. Course progress includes all recorded sessions. Premium payments include confirmed initial payments and renewals. Pending checkout attempts do not count.
 
 ## Saving a plan
 
